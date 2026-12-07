@@ -75,6 +75,7 @@
       /* がんばりスタンプ */
       .stampbar {
         display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap;
         gap: 10px; margin-bottom: 10px; flex: none;
       }
       .stamp-count {
@@ -93,6 +94,28 @@
       }
       .sound-btn svg { width: 26px; height: 26px; }
       .sound-btn:active { transform: translateY(2px); box-shadow: none; }
+      .reset-btn {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--surface); border: 3px solid var(--line);
+        display: grid; place-items: center; box-shadow: var(--shadow);
+        color: var(--ink);
+      }
+      .reset-btn svg { width: 24px; height: 24px; }
+      .reset-btn:active { transform: translateY(2px); box-shadow: none; }
+      /* きろくを けす かくにんバー */
+      .reset-confirm {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+        background: #fdeef4; border: 3px solid var(--pink); border-radius: 16px;
+        padding: 10px 14px; margin-bottom: 10px; font-size: 1.05rem; flex: none;
+      }
+      @media (prefers-color-scheme: dark) { .reset-confirm { background: #3d2432; } }
+      .reset-confirm button {
+        min-height: 44px; padding: 4px 18px; border-radius: 999px;
+        border: 3px solid var(--line); background: var(--surface);
+        font-size: 1rem; box-shadow: var(--shadow);
+      }
+      .reset-confirm button:active { transform: translateY(2px); box-shadow: none; }
+      .reset-confirm .reset-yes { background: var(--pink); border-color: var(--pink); color: #fff; }
       .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
       .fullscreen-btn {
         height: 46px; border-radius: 999px; padding: 0 14px 0 10px;
@@ -539,6 +562,9 @@
           がんばりスタンプ <b id="stampCount">0</b> こ
         </span>
         <div class="top-actions">
+          <button class="reset-btn" id="resetBtn" aria-label="スタンプと きろくを けす">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+          </button>
           <button class="fullscreen-btn" id="fullscreenBtn" aria-label="ぜんがめんにする">
             <svg id="fullscreenEnterIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4"/></svg>
             <svg id="fullscreenExitIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 4v4a1 1 0 01-1 1H4M20 9h-4a1 1 0 01-1-1V4M15 20v-4a1 1 0 011-1h4M4 15h4a1 1 0 011 1v4"/></svg>
@@ -549,6 +575,12 @@
             <svg id="soundOffIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path fill="#5b7186" d="M4 9v6h4l5 4V5L8 9H4z"/><path stroke="#ef5d8f" stroke-width="2.4" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg>
           </button>
         </div>
+      </div>
+
+      <div class="reset-confirm" id="resetConfirm" hidden>
+        <span>スタンプと さいこうきろくを ぜんぶ けす？</span>
+        <button class="reset-yes" id="resetYes">けす</button>
+        <button class="reset-no" id="resetNo">やめる</button>
       </div>
 
       <nav class="tabs" aria-label="きょうか を えらぶ">
@@ -872,14 +904,75 @@
         }
         return a;
       }
-      var stamps = 0;
+      /* ================= きろくの ほぞん（ブラウザに のこす） =================
+         スタンプ・さいこうきろく・おとの設定・えらんだ内容を localStorage に保存し、
+         ページを閉じて開き直しても続きから遊べるようにする。
+         保存できないブラウザ（シークレットモードや制限つきブラウザなど）では
+         エラーにせず、その回のメモリ上だけで今まで通り動作する。 */
+      var SAVE_KEY = "gakushuDrillSaveV1";
+      var saveData = {};
+      try {
+        var savedRaw = window.localStorage.getItem(SAVE_KEY);
+        if (savedRaw) {
+          var parsed = JSON.parse(savedRaw);
+          if (parsed && typeof parsed === "object") saveData = parsed;
+        }
+      } catch (e) { saveData = {}; }
+      function persistSave() {
+        saveData.stamps = stamps;
+        saveData.soundOn = soundOn;
+        if (typeof sansu !== "undefined" && sansu) {
+          saveData.bestSansu = sansu.best;
+          saveData.op = sansu.op;
+          saveData.level = sansu.level;
+          saveData.sansuStreak = sansu.streakMode;
+        }
+        if (typeof kanjiQuiz !== "undefined" && kanjiQuiz) {
+          saveData.bestKanji = kanjiQuiz.best;
+          saveData.kanjiStreak = kanjiQuiz.streakMode;
+        }
+        if (typeof englishQuiz !== "undefined" && englishQuiz) {
+          saveData.bestEnglish = englishQuiz.best;
+          saveData.englishStreak = englishQuiz.streakMode;
+        }
+        try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) { /* 保存できなくても遊べる */ }
+      }
+      function clearSave() {
+        saveData = {};
+        try { window.localStorage.removeItem(SAVE_KEY); } catch (e) { /* 保存できなくても遊べる */ }
+      }
+
+      var stamps = (typeof saveData.stamps === "number" && saveData.stamps > 0) ? Math.floor(saveData.stamps) : 0;
       function addStamp() {
         stamps++;
         $("stampCount").textContent = stamps;
+        persistSave();
       }
+      $("stampCount").textContent = stamps;
+
+      /* きろくを けす（2段階かくにん：まちがえて押しても すぐには消えない） */
+      $("resetBtn").addEventListener("click", function () {
+        $("resetConfirm").hidden = false;
+      });
+      $("resetNo").addEventListener("click", function () {
+        $("resetConfirm").hidden = true;
+      });
+      $("resetYes").addEventListener("click", function () {
+        clearSave();
+        stamps = 0;
+        $("stampCount").textContent = "0";
+        if (typeof sansu !== "undefined" && sansu) sansu.best = 0;
+        if (typeof kanjiQuiz !== "undefined" && kanjiQuiz) kanjiQuiz.best = 0;
+        if (typeof englishQuiz !== "undefined" && englishQuiz) englishQuiz.best = 0;
+        ["sansuBest", "kanjiBest", "englishBest"].forEach(function (id) {
+          var el = $(id);
+          if (el) el.textContent = "";
+        });
+        $("resetConfirm").hidden = true;
+      });
 
       /* おと */
-      var soundOn = true;
+      var soundOn = saveData.soundOn !== false;
       var audioCtx = null;
       function tone(freq, start, dur) {
         if (!audioCtx) return;
@@ -906,8 +999,12 @@
         soundOn = !soundOn;
         $("soundOnIcon").style.display = soundOn ? "" : "none";
         $("soundOffIcon").style.display = soundOn ? "none" : "";
+        persistSave();
         if (soundOn) playSound(true);
       });
+      /* ほぞんした おとの設定を アイコンに反映する */
+      $("soundOnIcon").style.display = soundOn ? "" : "none";
+      $("soundOffIcon").style.display = soundOn ? "none" : "";
 
       /* ぜんがめん（ピンクブラウザのアドレスバーを隠す） */
       function isFullscreen() {
@@ -963,6 +1060,8 @@
       function switchTab(name) {
         setQuizMode(false);
         stopSpeak();
+        saveData.tab = name;
+        persistSave();
         $("tabSansu").classList.toggle("active", name === "sansu");
         $("tabKanji").classList.toggle("active", name === "kanji");
         $("tabEnglish").classList.toggle("active", name === "english");
@@ -1105,7 +1204,7 @@
       var sansu = {
         op: "add", level: 1, q: null, input: "",
         index: 0, score: 0, total: 10, busy: false, hint: false, lastKey: "", combo: 0,
-        streakMode: false, best: 0
+        streakMode: false, best: (typeof saveData.bestSansu === "number" && saveData.bestSansu > 0) ? Math.floor(saveData.bestSansu) : 0
       };
       /* たしざん・ひきざん の えらぶボタン */
       (function () {
@@ -1113,6 +1212,7 @@
         btns.forEach(function (b) {
           b.addEventListener("click", function () {
             sansu.op = b.getAttribute("data-op");
+            persistSave();
             btns.forEach(function (x) { x.classList.toggle("selected", x === b); });
           });
         });
@@ -1120,6 +1220,7 @@
         lbs.forEach(function (b) {
           b.addEventListener("click", function () {
             sansu.level = Number(b.getAttribute("data-level"));
+            persistSave();
             lbs.forEach(function (x) { x.classList.toggle("selected", x === b); });
           });
         });
@@ -1131,12 +1232,32 @@
         btns.forEach(function (b) {
           b.addEventListener("click", function () {
             sansu.streakMode = b.getAttribute("data-smode") === "streak";
+            persistSave();
             btns.forEach(function (x) { x.classList.toggle("selected", x === b); });
             $("sansuNote").textContent = sansu.streakMode
               ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
               : "10もん に チャレンジしよう！";
           });
         });
+      })();
+
+      /* ほぞんした さんすうの えらびかたを もどす */
+      (function restoreSansuChoices() {
+        if (saveData.op === "add" || saveData.op === "sub" || saveData.op === "mix") sansu.op = saveData.op;
+        if (saveData.level === 1 || saveData.level === 2 || saveData.level === 3) sansu.level = saveData.level;
+        sansu.streakMode = !!saveData.sansuStreak;
+        $("opChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", x.getAttribute("data-op") === sansu.op);
+        });
+        $("levelChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", Number(x.getAttribute("data-level")) === sansu.level);
+        });
+        $("sansuModeChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", (x.getAttribute("data-smode") === "streak") === sansu.streakMode);
+        });
+        $("sansuNote").textContent = sansu.streakMode
+          ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+          : "10もん に チャレンジしよう！";
       })();
 
       function genSansu() {
@@ -1220,6 +1341,7 @@
         $("sansuScore").textContent = sansu.score;
         if (sansu.streakMode) {
           if (sansu.score > sansu.best) sansu.best = sansu.score;
+          persistSave();
           $("sansuScoreUnit").textContent = "れんぞく せいかい！";
           $("sansuStars").innerHTML = starHTMLStars(streakStars(sansu.score));
           $("sansuResultMsg").textContent = streakMsg(sansu.score);
@@ -1337,7 +1459,7 @@
       });
 
       /* ================= かんじ：クイズ ================= */
-      var kanjiQuiz = { mode: "yomi", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, streakMode: false, best: 0 };
+      var kanjiQuiz = { mode: "yomi", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, streakMode: !!saveData.kanjiStreak, best: (typeof saveData.bestKanji === "number" && saveData.bestKanji > 0) ? Math.floor(saveData.bestKanji) : 0 };
       (function () {
         var btns = $("kanjiModeChoices").querySelectorAll("button");
         btns.forEach(function (b) {
@@ -1366,9 +1488,14 @@
         lbs.forEach(function (b) {
           b.addEventListener("click", function () {
             kanjiQuiz.streakMode = b.getAttribute("data-klen") === "streak";
+            persistSave();
             lbs.forEach(function (x) { x.classList.toggle("selected", x === b); });
             if (!$("kanjiQuiz").hidden || !$("kanjiResult").hidden) startKanjiQuiz();
           });
+        });
+        /* ほぞんした ながさの えらびかたを もどす */
+        lbs.forEach(function (x) {
+          x.classList.toggle("selected", (x.getAttribute("data-klen") === "streak") === kanjiQuiz.streakMode);
         });
       })();
 
@@ -1482,6 +1609,7 @@
         $("kanjiScore").textContent = kanjiQuiz.score;
         if (kanjiQuiz.streakMode) {
           if (kanjiQuiz.score > kanjiQuiz.best) kanjiQuiz.best = kanjiQuiz.score;
+          persistSave();
           $("kanjiScoreUnit").textContent = "れんぞく せいかい！";
           $("kanjiStars").innerHTML = starHTMLStars(streakStars(kanjiQuiz.score));
           $("kanjiResultMsg").textContent = streakMsg(kanjiQuiz.score);
@@ -1636,7 +1764,7 @@
       })();
 
       /* えいご クイズ */
-      var englishQuiz = { mode: "listen", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, streakMode: false, best: 0 };
+      var englishQuiz = { mode: "listen", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, streakMode: !!saveData.englishStreak, best: (typeof saveData.bestEnglish === "number" && saveData.bestEnglish > 0) ? Math.floor(saveData.bestEnglish) : 0 };
       (function () {
         var btns = $("englishModeChoices").querySelectorAll("button");
         btns.forEach(function (b) {
@@ -1662,9 +1790,14 @@
         lbs.forEach(function (b) {
           b.addEventListener("click", function () {
             englishQuiz.streakMode = b.getAttribute("data-elen") === "streak";
+            persistSave();
             lbs.forEach(function (x) { x.classList.toggle("selected", x === b); });
             if (!$("englishQuiz").hidden || !$("englishResult").hidden) startEnglishQuiz();
           });
+        });
+        /* ほぞんした ながさの えらびかたを もどす */
+        lbs.forEach(function (x) {
+          x.classList.toggle("selected", (x.getAttribute("data-elen") === "streak") === englishQuiz.streakMode);
         });
       })();
 
@@ -1777,6 +1910,7 @@
         $("englishScore").textContent = englishQuiz.score;
         if (englishQuiz.streakMode) {
           if (englishQuiz.score > englishQuiz.best) englishQuiz.best = englishQuiz.score;
+          persistSave();
           $("englishScoreUnit").textContent = "れんぞく せいかい！";
           $("englishStars").innerHTML = starHTMLStars(streakStars(englishQuiz.score));
           $("englishResultMsg").textContent = streakMsg(englishQuiz.score);
@@ -1810,6 +1944,9 @@
         backToEnglishList();
       });
       $("englishBack").addEventListener("click", backToEnglishList);
+
+      /* 前回ひらいていた きょうかを もどす（さんすうのときは そのまま） */
+      if (saveData.tab === "kanji" || saveData.tab === "english") switchTab(saveData.tab);
     </script>
   </body>
 </html>

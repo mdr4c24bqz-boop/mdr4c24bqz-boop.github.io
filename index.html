@@ -60,9 +60,12 @@
       }
       button:focus-visible { outline: 4px solid var(--sun); outline-offset: 2px; }
       .app {
-        max-width: 720px; margin: 0 auto; padding: 10px 12px 12px;
+        max-width: 720px; margin: 0 auto; padding: 18px 22px 22px;
         height: 100vh; height: 100dvh;
         display: flex; flex-direction: column;
+      }
+      @media (max-width: 400px) {
+        .app { padding: 14px 16px 18px; }
       }
       #panelSansu, #panelKanji, #panelEnglish { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       #sansuQuiz, #kanjiQuiz, #englishQuiz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -113,8 +116,10 @@
       :fullscreen body, :-webkit-full-screen body { background: var(--bg); height: 100%; }
       :fullscreen .app, :-webkit-full-screen .app {
         height: 100%;
-        padding-top: max(16px, env(safe-area-inset-top, 0px));
-        padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+        padding-top: max(20px, env(safe-area-inset-top, 0px));
+        padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+        padding-left: max(22px, env(safe-area-inset-left, 0px));
+        padding-right: max(22px, env(safe-area-inset-right, 0px));
       }
       /* 全画面ではホーム・結果画面の余った縦幅を上下に分けて、コンテンツを中央に置く。
          内容がはみ出すときは auto マージンが 0 になり、通常どおり上からスクロールできる */
@@ -189,7 +194,7 @@
       .quiz-card {
         position: relative; background: var(--surface);
         border: 3px solid var(--line); border-radius: 24px;
-        padding: 14px 14px 16px; box-shadow: var(--shadow); overflow: hidden;
+        padding: 18px 18px 20px; box-shadow: var(--shadow); overflow: hidden;
         flex: 1; min-height: 0; display: flex; flex-direction: column;
       }
       .quiz-card > * { flex: none; }

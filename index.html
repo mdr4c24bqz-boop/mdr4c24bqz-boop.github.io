@@ -47,7 +47,7 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
         font-weight: 700;
         line-height: 1.5;
       }
@@ -93,6 +93,24 @@
       }
       .sound-btn svg { width: 26px; height: 26px; }
       .sound-btn:active { transform: translateY(2px); box-shadow: none; }
+      .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+      .fullscreen-btn {
+        height: 46px; border-radius: 999px; padding: 0 14px 0 10px;
+        background: var(--surface); border: 3px solid var(--line);
+        display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow);
+        font-size: 0.98rem; line-height: 1; white-space: nowrap;
+      }
+      .fullscreen-btn svg { width: 24px; height: 24px; flex: none; }
+      .fullscreen-btn:active { transform: translateY(2px); box-shadow: none; }
+      .fullscreen-btn.is-full { border-color: var(--teal); background: #e6f7f7; }
+      @media (prefers-color-scheme: dark) { .fullscreen-btn.is-full { background: #17393d; } }
+      @media (max-width: 400px) {
+        .fullscreen-btn { padding: 0 10px 0 8px; font-size: 0.88rem; }
+        .fullscreen-btn svg { width: 20px; height: 20px; }
+      }
+      /* 全画面のときは画面いっぱいに使う */
+      :fullscreen .app, :-webkit-full-screen .app { height: 100%; height: 100dvh; }
+      :fullscreen body, :-webkit-full-screen body { background: var(--bg); }
 
       /* 教科タブ */
       .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; flex: none; }
@@ -467,10 +485,17 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb703" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3 6 20.6l1.3-6.7-5-4.7 6.8-.8z"/></svg>
           がんばりスタンプ <b id="stampCount">0</b> こ
         </span>
-        <button class="sound-btn" id="soundBtn" aria-label="おと の オン・オフ">
-          <svg id="soundOnIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#243447" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="#243447" stroke-width="2" stroke-linecap="round" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
-          <svg id="soundOffIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path fill="#5b7186" d="M4 9v6h4l5 4V5L8 9H4z"/><path stroke="#ef5d8f" stroke-width="2.4" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg>
-        </button>
+        <div class="top-actions">
+          <button class="fullscreen-btn" id="fullscreenBtn" aria-label="ぜんがめんにする">
+            <svg id="fullscreenEnterIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4"/></svg>
+            <svg id="fullscreenExitIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 4v4a1 1 0 01-1 1H4M20 9h-4a1 1 0 01-1-1V4M15 20v-4a1 1 0 011-1h4M4 15h4a1 1 0 011 1v4"/></svg>
+            <span id="fullscreenLabel">ぜんがめん</span>
+          </button>
+          <button class="sound-btn" id="soundBtn" aria-label="おと の オン・オフ">
+            <svg id="soundOnIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#243447" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="#243447" stroke-width="2" stroke-linecap="round" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
+            <svg id="soundOffIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path fill="#5b7186" d="M4 9v6h4l5 4V5L8 9H4z"/><path stroke="#ef5d8f" stroke-width="2.4" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg>
+          </button>
+        </div>
       </div>
 
       <nav class="tabs" aria-label="きょうか を えらぶ">
@@ -830,6 +855,50 @@
         $("soundOffIcon").style.display = soundOn ? "none" : "";
         if (soundOn) playSound(true);
       });
+
+      /* ぜんがめん（ピンクブラウザのアドレスバーを隠す） */
+      function isFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+      function updateFullscreenBtn() {
+        var full = isFullscreen();
+        var btn = $("fullscreenBtn");
+        if (!btn) return;
+        btn.classList.toggle("is-full", full);
+        btn.setAttribute("aria-label", full ? "ぜんがめんを やめる" : "ぜんがめんにする");
+        $("fullscreenLabel").textContent = full ? "もどす" : "ぜんがめん";
+        $("fullscreenEnterIcon").style.display = full ? "none" : "";
+        $("fullscreenExitIcon").style.display = full ? "" : "none";
+      }
+      function toggleFullscreen() {
+        try {
+          if (isFullscreen()) {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) {
+              var p = exit.call(document);
+              if (p && p.catch) p.catch(function () {});
+            }
+          } else {
+            var el = document.documentElement;
+            var req = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (req) {
+              var r = req.call(el);
+              if (r && r.catch) r.catch(function () {});
+            } else {
+              /* 対応していないブラウザではボタンを一時的に知らせる */
+              var lbl = $("fullscreenLabel");
+              var old = lbl.textContent;
+              lbl.textContent = "できないよ";
+              setTimeout(function () { lbl.textContent = old; updateFullscreenBtn(); }, 1600);
+            }
+          }
+        } catch (e) { /* 全画面にできなくても遊べる */ }
+        setTimeout(updateFullscreenBtn, 80);
+      }
+      $("fullscreenBtn").addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", updateFullscreenBtn);
+      document.addEventListener("webkitfullscreenchange", updateFullscreenBtn);
+      updateFullscreenBtn();
 
       /* クイズ中はタブを隠して画面を広く使う */
       function setQuizMode(on) { document.body.classList.toggle("quiz-mode", on); }

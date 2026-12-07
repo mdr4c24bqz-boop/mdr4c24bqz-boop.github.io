@@ -474,6 +474,25 @@
         .quit-btn { min-height: 42px; }
       }
 
+      /* えいご ききとり：背の低い画面では再生ボタンを小さくして、
+         こたえのボタン3つが必ず画面に収まるようにする */
+      @media (max-height: 760px) {
+        .speak-big { width: 84px; height: 84px; }
+        .speak-big svg { width: 42px; height: 42px; }
+        .en-prompt { margin-top: 6px; }
+        .answer-choices { margin-top: 10px; gap: 8px; }
+      }
+      @media (max-height: 620px) {
+        .speak-big { width: 68px; height: 68px; }
+        .speak-big svg { width: 34px; height: 34px; }
+        .en-prompt { margin-top: 4px; }
+        .en-prompt .prompt-sub { margin-top: 4px; }
+        .en-big-word { font-size: clamp(2rem, 10vw, 3rem); }
+        .answer-choices { margin-top: 8px; }
+        .answer-choices button { min-height: 46px; font-size: 1.45rem; }
+        .quiz-card { padding: 10px 12px 12px; }
+      }
+
       /* 横向き（Fireタブレット横持ち想定）：問題と答える場所を左右に並べる */
       @media (orientation: landscape) and (min-width: 700px) {
         .app { max-width: 1060px; }
@@ -1597,6 +1616,7 @@
         setQuizMode(true);
         kanjiQuiz.index = 0; kanjiQuiz.score = 0; kanjiQuiz.busy = false; kanjiQuiz.used = []; kanjiQuiz.combo = 0;
         kanjiQuiz.total = kanjiQuiz.streakMode ? 99999 : 10;
+        $("kanjiHome").hidden = true;
         $("kanjiListView").hidden = true;
         $("kanjiResult").hidden = true;
         $("kanjiQuiz").hidden = false;
@@ -1629,6 +1649,7 @@
       $("kanjiAgain").addEventListener("click", startKanjiQuiz);
       function backToKanjiList() {
         setQuizMode(false);
+        $("kanjiHome").hidden = false;
         $("kanjiQuiz").hidden = true;
         $("kanjiResult").hidden = true;
         $("kanjiListView").hidden = false;
@@ -1897,6 +1918,7 @@
         setQuizMode(true);
         englishQuiz.index = 0; englishQuiz.score = 0; englishQuiz.busy = false; englishQuiz.used = []; englishQuiz.combo = 0;
         englishQuiz.total = englishQuiz.streakMode ? 99999 : 10;
+        $("englishHome").hidden = true;
         $("englishListView").hidden = true;
         $("englishResult").hidden = true;
         $("englishQuiz").hidden = false;
@@ -1931,6 +1953,7 @@
       function backToEnglishList() {
         setQuizMode(false);
         stopSpeak();
+        $("englishHome").hidden = false;
         $("englishQuiz").hidden = true;
         $("englishResult").hidden = true;
         $("englishListView").hidden = false;

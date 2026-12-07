@@ -60,12 +60,9 @@
       }
       button:focus-visible { outline: 4px solid var(--sun); outline-offset: 2px; }
       .app {
-        max-width: 720px; margin: 0 auto; padding: 18px 22px 22px;
+        max-width: 720px; margin: 0 auto; padding: 10px 12px 12px;
         height: 100vh; height: 100dvh;
         display: flex; flex-direction: column;
-      }
-      @media (max-width: 400px) {
-        .app { padding: 14px 16px 18px; }
       }
       #panelSansu, #panelKanji, #panelEnglish { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       #sansuQuiz, #kanjiQuiz, #englishQuiz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -111,25 +108,62 @@
         .fullscreen-btn { padding: 0 10px 0 8px; font-size: 0.88rem; }
         .fullscreen-btn svg { width: 20px; height: 20px; }
       }
-      /* 全画面のときは画面いっぱいに使い、上下の余白をそろえる */
-      :fullscreen, :-webkit-full-screen { height: 100%; }
-      :fullscreen body, :-webkit-full-screen body { background: var(--bg); height: 100%; }
-      :fullscreen .app, :-webkit-full-screen .app {
+      /* 余白を広げるのは全画面のときだけ。通常表示の .app の余白は元のまま変えない。
+         注意：:fullscreen と :-webkit-full-screen を同じセレクタリストに混ぜると、
+         片方を知らないブラウザがルール全体を捨ててしまい、全画面でも余白が効かなくなる。
+         そのため必ずルールを分けて書き、さらに JS が付ける html.fs-on クラスでも
+         同じ余白を当てる（ピンクブラウザなど疑似クラスが不安定な環境への保険） */
+      :fullscreen { height: 100%; }
+      :-webkit-full-screen { height: 100%; }
+      html.fs-on { height: 100%; }
+      :fullscreen body { background: var(--bg); height: 100%; }
+      :-webkit-full-screen body { background: var(--bg); height: 100%; }
+      html.fs-on body { background: var(--bg); height: 100%; }
+      :fullscreen .app {
         height: 100%;
-        padding-top: max(20px, env(safe-area-inset-top, 0px));
-        padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
-        padding-left: max(22px, env(safe-area-inset-left, 0px));
-        padding-right: max(22px, env(safe-area-inset-right, 0px));
+        padding-top: max(28px, env(safe-area-inset-top, 0px));
+        padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+        padding-left: max(32px, env(safe-area-inset-left, 0px));
+        padding-right: max(32px, env(safe-area-inset-right, 0px));
       }
+      :-webkit-full-screen .app {
+        height: 100%;
+        padding-top: max(28px, env(safe-area-inset-top, 0px));
+        padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+        padding-left: max(32px, env(safe-area-inset-left, 0px));
+        padding-right: max(32px, env(safe-area-inset-right, 0px));
+      }
+      html.fs-on .app {
+        height: 100%;
+        padding-top: max(28px, env(safe-area-inset-top, 0px));
+        padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+        padding-left: max(32px, env(safe-area-inset-left, 0px));
+        padding-right: max(32px, env(safe-area-inset-right, 0px));
+      }
+      /* 全画面ではクイズカードの内側も少し広げて、端に寄せない（全画面専用） */
+      :fullscreen .quiz-card { padding: 20px 22px 22px; }
+      :-webkit-full-screen .quiz-card { padding: 20px 22px 22px; }
+      html.fs-on .quiz-card { padding: 20px 22px 22px; }
       /* 全画面ではホーム・結果画面の余った縦幅を上下に分けて、コンテンツを中央に置く。
          内容がはみ出すときは auto マージンが 0 になり、通常どおり上からスクロールできる */
-      :fullscreen #sansuHome, :fullscreen #sansuResult, :fullscreen #kanjiResult, :fullscreen #englishResult,
+      :fullscreen #sansuHome, :fullscreen #sansuResult, :fullscreen #kanjiResult, :fullscreen #englishResult {
+        display: flex; flex-direction: column;
+      }
       :-webkit-full-screen #sansuHome, :-webkit-full-screen #sansuResult, :-webkit-full-screen #kanjiResult, :-webkit-full-screen #englishResult {
         display: flex; flex-direction: column;
       }
-      :fullscreen #sansuHome > :first-child, :-webkit-full-screen #sansuHome > :first-child { margin-top: auto; }
-      :fullscreen #sansuHome > :last-child, :-webkit-full-screen #sansuHome > :last-child { margin-bottom: auto; }
-      :fullscreen .result-card, :-webkit-full-screen .result-card { margin-top: auto; margin-bottom: auto; }
+      html.fs-on #sansuHome, html.fs-on #sansuResult, html.fs-on #kanjiResult, html.fs-on #englishResult {
+        display: flex; flex-direction: column;
+      }
+      :fullscreen #sansuHome > :first-child { margin-top: auto; }
+      :-webkit-full-screen #sansuHome > :first-child { margin-top: auto; }
+      html.fs-on #sansuHome > :first-child { margin-top: auto; }
+      :fullscreen #sansuHome > :last-child { margin-bottom: auto; }
+      :-webkit-full-screen #sansuHome > :last-child { margin-bottom: auto; }
+      html.fs-on #sansuHome > :last-child { margin-bottom: auto; }
+      :fullscreen .result-card { margin-top: auto; margin-bottom: auto; }
+      :-webkit-full-screen .result-card { margin-top: auto; margin-bottom: auto; }
+      html.fs-on .result-card { margin-top: auto; margin-bottom: auto; }
 
       /* 教科タブ */
       .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; flex: none; }
@@ -194,7 +228,7 @@
       .quiz-card {
         position: relative; background: var(--surface);
         border: 3px solid var(--line); border-radius: 24px;
-        padding: 18px 18px 20px; box-shadow: var(--shadow); overflow: hidden;
+        padding: 14px 14px 16px; box-shadow: var(--shadow); overflow: hidden;
         flex: 1; min-height: 0; display: flex; flex-direction: column;
       }
       .quiz-card > * { flex: none; }
@@ -881,6 +915,9 @@
       }
       function updateFullscreenBtn() {
         var full = isFullscreen();
+        /* 全画面のときだけ余白を広げるための目印クラス（CSS の html.fs-on ルール用）。
+           全画面でないときは必ず外れるので、通常表示の余白は元のままになる */
+        document.documentElement.classList.toggle("fs-on", full);
         var btn = $("fullscreenBtn");
         if (!btn) return;
         btn.classList.toggle("is-full", full);

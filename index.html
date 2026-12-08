@@ -42,21 +42,28 @@
         }
       }
       * { box-sizing: border-box; }
-      /* 画面全体が指でスライドしないようにする：
-         横方向のはみ出しを切り落とし、引っ張り（オーバースクロール）と
-         ピンチ・ダブルタップでの拡大を止める。縦スクロールは
-         ホーム画面・いちらん等の内側の領域だけが担う */
+      /* 画面全体が指でスライドしないようにする（縦方向が本命）：
+         横はみ出し対策だけでは、縦ドラッグでページ全体が上下に
+         ずれる・跳ね返る動きが残っていた。html/body を画面に固定して
+         ページ自体は一切スクロールさせず、縦スクロールはホーム画面・
+         いちらん等の内側の領域だけが担う。overscroll-behavior を
+         聞かないブラウザ（Fire等）向けに body の position:fixed と
+         JS の touchmove 抑止（スクリプト冒頭）も併用する */
       html {
         -webkit-text-size-adjust: 100%;
-        overflow-x: hidden; overflow-x: clip;
+        height: 100%;
+        overflow: hidden;
         overscroll-behavior: none;
       }
       body {
         margin: 0;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
         width: 100%;
-        overflow-x: hidden; overflow-x: clip;
+        height: 100%;
+        overflow: hidden;
         overscroll-behavior: none;
-        touch-action: pan-y;
+        touch-action: none;
         background: var(--bg);
         color: var(--ink);
         font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
@@ -76,16 +83,17 @@
       .app {
         width: 100%;
         max-width: 720px; margin: 0 auto; padding: 10px 12px 12px;
-        height: 100vh; height: 100dvh;
+        height: 100%;
         display: flex; flex-direction: column;
         overflow: hidden;
       }
       #panelSansu, #panelKanji, #panelEnglish { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       #sansuQuiz, #kanjiQuiz, #englishQuiz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-      /* 内側のスクロールはその領域の中だけで完結させ、全体へ伝わらせない。
-         横方向は常に隠して、横スライドの余地をなくす */
-      #sansuHome, #sansuResult, #kanjiResult, #englishResult { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
-      #kanjiListView, #englishListView { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+      /* 縦スクロールできるのはこの内側の領域だけ。スクロールは領域の
+         中で完結させ、端まで来ても全体へ伝わらせない（縦の突き抜け防止）。
+         横方向は常に隠して、横スライドの余地もなくす */
+      #sansuHome, #sansuResult, #kanjiResult, #englishResult { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+      #kanjiListView, #englishListView { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
       /* クイズ中は教科タブを隠して、答えるための縦幅を確保する */
       body.quiz-mode .tabs { display: none; }
       body.quiz-mode .stampbar { margin-bottom: 8px; }
@@ -850,6 +858,40 @@
          （viewport の user-scalable=no を聞かないブラウザ向けの保険） */
       document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
       document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+      /* 縦スライドの抑止（overscroll-behavior や position:fixed を
+         聞かないブラウザ向けの保険）：指のドラッグは、内側の
+         スクロール領域の中で実際にスクロールできる動きだけを通し、
+         それ以外（クイズ画面や余白でのドラッグ、領域の端での
+         引っ張り）は止めて、ページ全体が上下にずれないようにする */
+      var SCROLL_IDS = ["sansuHome", "sansuResult", "kanjiResult", "englishResult", "kanjiListView", "englishListView"];
+      var touchScroller = null;
+      var lastTouchY = null;
+      function findScroller(el) {
+        while (el && el !== document.body) {
+          if (el.id && SCROLL_IDS.indexOf(el.id) !== -1) return el;
+          el = el.parentElement;
+        }
+        return null;
+      }
+      document.addEventListener("touchstart", function (e) {
+        if (e.touches.length === 1) {
+          lastTouchY = e.touches[0].clientY;
+          touchScroller = findScroller(e.target);
+        } else {
+          lastTouchY = null;
+          touchScroller = null;
+        }
+      }, { passive: true });
+      document.addEventListener("touchmove", function (e) {
+        if (e.touches.length !== 1 || lastTouchY === null || !touchScroller) { e.preventDefault(); return; }
+        var sc = touchScroller;
+        if (sc.scrollHeight <= sc.clientHeight) { e.preventDefault(); return; }
+        var dy = e.touches[0].clientY - lastTouchY;
+        var atTop = sc.scrollTop <= 0;
+        var atBottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+        if ((dy > 0 && atTop) || (dy < 0 && atBottom)) { e.preventDefault(); return; }
+        lastTouchY = e.touches[0].clientY;
+      }, { passive: false });
       /* ================= データ：1ねんせいで ならう かんじ 80じ ================= */
       /* [かんじ, おんよみ, くんよみ, かくすう, ことば, ことばのよみ] */
       var KANJI = [

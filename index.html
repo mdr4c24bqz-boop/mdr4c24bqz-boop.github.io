@@ -96,7 +96,7 @@
       /* 縦スクロールできるのはこの内側の領域だけ。スクロールは領域の
          中で完結させ、端まで来ても全体へ伝わらせない（縦の突き抜け防止）。
          横方向は常に隠して、横スライドの余地もなくす */
-      #sansuHome, #sansuResult, #kanjiResult, #englishResult, #textbookView { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+      #sansuHome, #sansuResult, #kanjiResult, #englishResult, #textbookView, #tableView { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
       #kanjiListView, #englishListView { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
       /* クイズ中は教科タブを隠して、答えるための縦幅を確保する */
       body.quiz-mode .tabs { display: none; }
@@ -794,6 +794,67 @@
       .tb-overlay .tb-step { flex: none; }
       .tb-overlay .tb-controls { flex: none; }
 
+      /* ============ さんすう ひょう（たし算・九九） ============
+         表は #tableView の 枠の中だけが 縦スクロールする
+         （ページ全体は 固定のまま）。たし算表は 横に 広げず、
+         画面幅に ぴったり 収まる 固定レイアウトにする */
+      .book-open-btn.table { border-color: var(--coral); background: #fff0ea; margin-top: -8px; }
+      @media (prefers-color-scheme: dark) { .book-open-btn.table { background: #3a2a33; } }
+      .book-open-mark.table { background: var(--coral); }
+      .tbl-note { font-size: 1.05rem; color: var(--ink-soft); margin: 12px 4px 10px; line-height: 1.6; }
+      .add-table {
+        width: 100%; border-collapse: separate; border-spacing: 0;
+        table-layout: fixed; background: var(--surface);
+        border: 3px solid var(--line); border-radius: 16px; overflow: hidden;
+        font-size: clamp(0.95rem, 3.6vw, 1.3rem); text-align: center;
+      }
+      .add-table th, .add-table td { padding: 7px 0; border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); }
+      .add-table tr > *:last-child { border-right: none; }
+      .add-table tbody tr:last-child > * { border-bottom: none; }
+      .add-table thead th, .add-table tbody th {
+        background: #e6f7f7; color: var(--teal-dark); font-weight: 800;
+      }
+      @media (prefers-color-scheme: dark) {
+        .add-table thead th, .add-table tbody th { background: #17393d; color: #7fe3e3; }
+      }
+      .add-table thead th.corner { background: var(--teal); color: #fff; font-size: 1.15em; }
+      .add-table td.sum10 { background: #fff6e0; font-weight: 800; }
+      @media (prefers-color-scheme: dark) { .add-table td.sum10 { background: #3d3418; } }
+      .kuku-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 560px) { .kuku-grid { grid-template-columns: 1fr 1fr; } }
+      .kuku-dan {
+        background: var(--surface); border: 3px solid var(--line); border-radius: 18px;
+        padding: 12px 14px 14px; box-shadow: var(--shadow);
+      }
+      .kuku-dan h3 {
+        margin: 0 0 8px; font-size: 1.3rem; color: var(--coral-dark);
+        border-bottom: 3px solid var(--line); padding-bottom: 6px;
+      }
+      @media (prefers-color-scheme: dark) { .kuku-dan h3 { color: var(--sun); } }
+      .kuku-row {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+        padding: 5px 2px; border-bottom: 2px dotted var(--line);
+      }
+      .kuku-row:last-child { border-bottom: none; }
+      .kuku-eq { font-size: 1.12rem; white-space: nowrap; }
+      .kuku-yomi { font-size: 1.02rem; color: var(--teal-dark); text-align: right; }
+      @media (prefers-color-scheme: dark) { .kuku-yomi { color: #7fe3e3; } }
+      /* ドリルの フィードバックで となえかたを おおきく 見せる */
+      .feedback .chant {
+        margin: 14px auto 0; max-width: 520px;
+        background: #fff0ea; border: 3px solid var(--coral); border-radius: 16px;
+        padding: 10px 14px 12px; color: var(--coral-dark);
+        font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.35;
+      }
+      @media (prefers-color-scheme: dark) { .feedback .chant { background: #3a2a33; color: #ffb59f; } }
+      .feedback .chant .chant-label {
+        display: block; font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 2px;
+      }
+      @media (prefers-color-scheme: dark) { .feedback .chant .chant-label { color: var(--ink-soft); } }
+      /* 教科書の 九九ステップの 式に となえかたを 併記する */
+      .tb-eq .tb-chant { display: block; font-size: 0.62em; color: var(--teal-dark); margin-top: 2px; }
+      @media (prefers-color-scheme: dark) { .tb-eq .tb-chant { color: #7fe3e3; } }
+
       [hidden] { display: none !important; }
     </style>
   </head>
@@ -853,6 +914,10 @@
           <button class="book-open-btn" id="tbOpen">
             <span class="book-open-mark">本</span>
             <span class="book-open-text">きょうかしょ<small id="tbOpenSmall">アニメーションで まなぼう：くり上がり・くり下がり・時計</small></span>
+          </button>
+          <button class="book-open-btn table" id="tblOpen">
+            <span class="book-open-mark table">表</span>
+            <span class="book-open-text">ひょう<small>たし算の ひょう と 九九の ひょう（となえかた つき）</small></span>
           </button>
           <div id="sansuChoicesG1">
           <h2 class="q-title">なにを れんしゅう する？</h2>
@@ -928,6 +993,7 @@
                 <div class="mark" id="sansuMark">○</div>
                 <div class="msg" id="sansuMsg"></div>
                 <div class="sub" id="sansuSub"></div>
+                <div class="chant" id="sansuChant" hidden></div>
                 <div class="fb-clock" id="sansuFbClock" hidden></div>
                 <div class="explain" id="sansuExplain"></div>
                 <button class="next-btn" id="sansuNext">つぎへ ▶</button>
@@ -982,6 +1048,24 @@
               <button class="tb-play" id="tbPlay">▶<br />さいせい</button>
               <button id="tbNext">つぎ<br />▶</button>
             </div>
+          </div>
+        </div>
+
+        <!-- ============ さんすう ひょう（たし算・九九） ============ -->
+        <div id="tableView" hidden>
+          <button class="ghost-btn tb-back" id="tblBack">← ドリルに もどる</button>
+          <h2 class="q-title">ひょう</h2>
+          <div class="choice-row" id="tblKindChoices" role="group" aria-label="ひょうの しゅるい">
+            <button class="choice selected" data-tkind="add">たし算の ひょう<small>1〜9 の たし算</small></button>
+            <button class="choice" data-tkind="kuku">九九の ひょう<small>となえかた つき</small></button>
+          </div>
+          <div id="tblAddWrap">
+            <p class="tbl-note">たての かずと よこの かずを たした こたえが、マスの なかに あるよ。いろが ついた マスは、たすと 10 に なる 組み合わせ だよ。</p>
+            <div id="addTableBox"></div>
+          </div>
+          <div id="tblKukuWrap" hidden>
+            <p class="tbl-note">九九は こえに だして となえると おぼえやすいよ。右がわの ことばが「となえかた」だよ。</p>
+            <div class="kuku-grid" id="kukuTableBox"></div>
           </div>
         </div>
       </section>
@@ -1663,11 +1747,12 @@
       function switchTab(name) {
         setQuizMode(false);
         stopSpeak();
-        /* きょうかしょを ひらいていたら とじて、さんすうは ホームに もどす */
-        var tbWasOpen = !$("textbookView").hidden;
+        /* きょうかしょ・ひょうを ひらいていたら とじて、さんすうは ホームに もどす */
+        var tbWasOpen = !$("textbookView").hidden || !$("tableView").hidden;
         tbStop();
         tbCloseFS();
         $("textbookView").hidden = true;
+        $("tableView").hidden = true;
         if (tbWasOpen && name === "sansu") {
           $("sansuHome").hidden = false;
           $("sansuQuiz").hidden = true;
@@ -2018,6 +2103,22 @@
         return { a: a, b: b, op: op, ans: op === "+" ? a + b : a - b };
       }
 
+      /* ================= 九九の となえかた（全81式） =================
+         日本の 九九の 標準的な 唱え方。九九の表・ドリルの かいせつ・
+         教科書の 九九ステップで 共通に 使う。[段-1][かける数-1] で 引く */
+      var KUKU_YOMI = [
+        ["いんいちがいち", "いんにがに", "いんさんがさん", "いんしがし", "いんごがご", "いんろくがろく", "いんしちがしち", "いんはちがはち", "いんくがく"],
+        ["にいちがに", "ににんがし", "にさんがろく", "にしがはち", "にごじゅう", "にろくじゅうに", "にしちじゅうし", "にはちじゅうろく", "にくじゅうはち"],
+        ["さんいちがさん", "さんにがろく", "さざんがく", "さんしじゅうに", "さんごじゅうご", "さぶろくじゅうはち", "さんしちにじゅういち", "さんぱにじゅうし", "さんくにじゅうしち"],
+        ["しいちがし", "しにがはち", "しさんじゅうに", "ししじゅうろく", "しごにじゅう", "しろくにじゅうし", "ししちにじゅうしち", "しはちさんじゅうに", "しくさんじゅうろく"],
+        ["ごいちがご", "ごにじゅう", "ごさんじゅうご", "ごしにじゅう", "ごごにじゅうご", "ごろくさんじゅう", "ごしちさんじゅうご", "ごはちしじゅう", "ごっくしじゅうご"],
+        ["ろくいちがろく", "ろくにじゅうに", "ろくさんじゅうはち", "ろくしにじゅうし", "ろくごさんじゅう", "ろくろくさんじゅうろく", "ろくしちしじゅうに", "ろくはちしじゅうはち", "ろっくごじゅうし"],
+        ["しちいちがしち", "しちにじゅうし", "しちさんにじゅういち", "しちしにじゅうはち", "しちごさんじゅうご", "しちろくしじゅうに", "しちしちしじゅうく", "しちはごじゅうろく", "しちくろくじゅうさん"],
+        ["はちいちがはち", "はちにじゅうろく", "はちさんにじゅうし", "はちしさんじゅうに", "はちごしじゅう", "はちろくしじゅうはち", "はっぱごじゅうろく", "はっぱろくじゅうし", "はっくしちじゅうに"],
+        ["くいちがく", "くにじゅうはち", "くさんにじゅうしち", "くしさんじゅうろく", "くごしじゅうご", "くろくごじゅうし", "くしちろくじゅうさん", "くはちしちじゅうに", "くくはちじゅういち"]
+      ];
+      function kukuYomi(a, b) { return KUKU_YOMI[a - 1][b - 1]; }
+
       /* こたえの かいせつ（計算の かんがえかた） */
       function sansuExplain(q) {
         if (q.clock) {
@@ -2294,6 +2395,14 @@
         /* とけいの もんだいでは、こたえの 時計図も いっしょに 見せる */
         $("sansuFbClock").hidden = !isClock;
         $("sansuFbClock").innerHTML = isClock ? clockSVG(sansu.q.h, sansu.q.m) : "";
+        /* 九九の もんだいでは、せいかい・まちがい どちらでも
+           となえかたを おおきく 見せて、声に だして おぼえる きっかけに する */
+        var isMul = !isClock && sansu.q.op === "×";
+        $("sansuChant").hidden = !isMul;
+        $("sansuChant").innerHTML = isMul
+          ? '<span class="chant-label">となえかた（こえに だして よんでみよう）</span>' +
+            sansu.q.a + " × " + sansu.q.b + " ＝ " + kukuYomi(sansu.q.a, sansu.q.b)
+          : "";
         $("sansuExplain").textContent = sansuExplain(sansu.q);
         $("sansuNext").textContent = (!ok && sansu.streakMode) || sansu.index + 1 >= sansu.total ? "けっかを みる" : "つぎへ ▶";
       });
@@ -3276,9 +3385,11 @@
         s += "</svg>";
         var steps = [{ cap: n + " こずつの グループを " + m + " つ つくるよ。グループが ふえるたびに どうなるか みてみよう。", eq: n + " × " + m + " ＝ ？" }];
         for (i = 1; i <= m; i++) {
+          /* 各ステップの 式に、その 式の となえかたも いっしょに 見せる */
+          var chant = '<span class="tb-chant">となえかた：' + kukuYomi(n, i) + "</span>";
           steps.push({
             cap: n + " が " + i + " つで " + (n * i) + "。ごうけい " + (n * i) + " こ。" + (i === m ? " こたえが でたね！" : ""),
-            eq: i === m ? n + " × " + m + ' ＝ <span class="tb-ans">' + (n * m) + "</span>" : n + " × " + i + " ＝ " + (n * i)
+            eq: (i === m ? n + " × " + m + ' ＝ <span class="tb-ans">' + (n * m) + "</span>" : n + " × " + i + " ＝ " + (n * i)) + chant
           });
         }
         return {
@@ -3428,6 +3539,7 @@
         $("sansuHome").hidden = true;
         $("sansuQuiz").hidden = true;
         $("sansuResult").hidden = true;
+        $("tableView").hidden = true;
         $("textbookView").hidden = false;
         buildTextbook();
         window.scrollTo({ top: 0 });
@@ -3438,6 +3550,64 @@
         $("textbookView").hidden = true;
         $("sansuHome").hidden = false;
         window.scrollTo({ top: 0 });
+      });
+
+      /* ================= さんすう ひょう（たし算・九九） =================
+         表は 学年によらない 固定の 内容なので、最初に 1回だけ 組み立てる。
+         九九の となえかたは ドリル・教科書と 共通の KUKU_YOMI を 使う */
+      function buildTables() {
+        var s = '<table class="add-table"><thead><tr><th class="corner">＋</th>';
+        var r, c;
+        for (c = 1; c <= 9; c++) s += "<th>" + c + "</th>";
+        s += "</tr></thead><tbody>";
+        for (r = 1; r <= 9; r++) {
+          s += '<tr><th scope="row">' + r + "</th>";
+          for (c = 1; c <= 9; c++) {
+            /* たすと 10 に なる 組み合わせは 色を つけて 目立たせる */
+            s += "<td" + (r + c === 10 ? ' class="sum10"' : "") + ">" + (r + c) + "</td>";
+          }
+          s += "</tr>";
+        }
+        s += "</tbody></table>";
+        $("addTableBox").innerHTML = s;
+        var k = "";
+        for (var d = 1; d <= 9; d++) {
+          k += '<div class="kuku-dan"><h3>' + d + "の だん</h3>";
+          for (var m = 1; m <= 9; m++) {
+            k += '<div class="kuku-row"><span class="kuku-eq">' + d + " × " + m + " ＝ " + (d * m) +
+              '</span><span class="kuku-yomi">' + KUKU_YOMI[d - 1][m - 1] + "</span></div>";
+          }
+          k += "</div>";
+        }
+        $("kukuTableBox").innerHTML = k;
+      }
+      buildTables();
+      $("tblOpen").addEventListener("click", function () {
+        tbStop();
+        tbCloseFS();
+        $("sansuHome").hidden = true;
+        $("sansuQuiz").hidden = true;
+        $("sansuResult").hidden = true;
+        $("textbookView").hidden = true;
+        $("tableView").hidden = false;
+        $("tableView").scrollTop = 0;
+        window.scrollTo({ top: 0 });
+      });
+      $("tblBack").addEventListener("click", function () {
+        $("tableView").hidden = true;
+        $("sansuHome").hidden = false;
+        window.scrollTo({ top: 0 });
+      });
+      $("tblKindChoices").addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        var kind = b.getAttribute("data-tkind");
+        $("tblKindChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", x === b);
+        });
+        $("tblAddWrap").hidden = kind !== "add";
+        $("tblKukuWrap").hidden = kind !== "kuku";
+        $("tableView").scrollTop = 0;
       });
 
       /* ================= がくねん えらび ================= */
@@ -3469,6 +3639,7 @@
         stopSpeak();
         tbStop();
         $("textbookView").hidden = true;
+        $("tableView").hidden = true;
         $("sansuHome").hidden = false;
         $("sansuQuiz").hidden = true;
         $("sansuResult").hidden = true;

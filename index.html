@@ -690,6 +690,26 @@
       .tb-controls button:active { transform: translateY(2px); box-shadow: none; }
       .tb-controls button:disabled { opacity: 0.4; box-shadow: none; }
       .tb-controls .tb-play { background: var(--green); border-color: var(--green); color: #fff; }
+      /* ============ 通常画面では アニメーションを 見せない ============
+         教科書の 通常画面では 式・ステージ・せつめい文・ステップ表示と
+         まえ／つぎ／もういちど を 隠し、「さいせい」ボタンだけを 見せる。
+         カードは さいせい時に オーバーレイへ うつるので、その時点で
+         #textbookView の 子ではなくなり、この指定は 自動で 外れて
+         全画面側では アニメーションの 全部が 初めて 表示される */
+      .tb-launch-note {
+        text-align: center; font-size: 1.08rem; color: var(--ink-soft);
+        padding: 2px 8px 12px; line-height: 1.5;
+      }
+      .tb-overlay .tb-launch-note { display: none !important; }
+      #textbookView .tb-card .tb-eq,
+      #textbookView .tb-card .tb-stage,
+      #textbookView .tb-card .tb-caption,
+      #textbookView .tb-card .tb-step { display: none !important; }
+      #textbookView .tb-controls { grid-template-columns: 1fr; margin-top: 0; }
+      #textbookView .tb-controls #tbRestart,
+      #textbookView .tb-controls #tbPrev,
+      #textbookView .tb-controls #tbNext { display: none !important; }
+      #textbookView .tb-controls .tb-play { min-height: 72px; font-size: 1.35rem; }
       @media (max-width: 400px) {
         .tb-controls button { font-size: 0.98rem; }
         .tb-caption { font-size: 1.15rem; }
@@ -907,6 +927,7 @@
           <h3 class="tb-sub">れいだいを えらんでね</h3>
           <div class="choice-row" id="tbExChoices" role="group" aria-label="れいだい"></div>
           <div class="tb-card" id="tbCard">
+            <div class="tb-launch-note">ボタンを おすと、おおきな がめんで アニメーションが はじまるよ</div>
             <div class="tb-eq" id="tbEq"></div>
             <div class="tb-stage" id="tbStage" aria-hidden="true"></div>
             <div class="tb-caption" id="tbCaption"></div>
@@ -2802,12 +2823,35 @@
       };
       var tb = { unit: "kuriage", ex: 0, dan: 3, mul: 4, step: 0, steps: [], render: null, timer: null, playing: false, fsTimer: null, fsOpen: false };
 
-      function tbStop() {
+      /* 再生タイマーだけを止める（自動で閉じる予約は消さない）。
+         終了処理では「タイマーを止める → 自動クローズを予約する」の
+         順で呼ぶ必要があるため、予約を消す処理と分けておく */
+      function tbClearPlayTimer() {
         if (tb.timer) { clearInterval(tb.timer); tb.timer = null; }
-        if (tb.fsTimer) { clearTimeout(tb.fsTimer); tb.fsTimer = null; }
         tb.playing = false;
         var p = $("tbPlay");
         if (p) p.innerHTML = "▶<br />さいせい";
+      }
+      /* 手動の停止（とめる／まえ／つぎ／もういちど／画面切り替え）は
+         再生も自動クローズ予約も両方止める */
+      function tbStop() {
+        tbClearPlayTimer();
+        if (tb.fsTimer) { clearTimeout(tb.fsTimer); tb.fsTimer = null; }
+      }
+      /* 最終ステップを少し見せてから、必ず自動で閉じる予約。
+         予約したタイマー自身が tb.fsTimer を先に null にしてから
+         tbCloseFS を呼ぶので、tbCloseFS／tbStop 側の clearTimeout で
+         自分自身が打ち消されることはない */
+      function tbScheduleAutoClose() {
+        if (tb.fsTimer) { clearTimeout(tb.fsTimer); tb.fsTimer = null; }
+        tb.fsTimer = setTimeout(function () {
+          tb.fsTimer = null;
+          tbCloseFS();
+        }, 2600);
+      }
+      function tbFinishPlayback() {
+        tbClearPlayTimer();
+        tbScheduleAutoClose();
       }
       function tbSetStep(k) {
         tb.step = Math.max(0, Math.min(k, tb.steps.length - 1));
@@ -2820,22 +2864,34 @@
         $("tbStepLabel").textContent = "ステップ " + (tb.step + 1) + " / " + tb.steps.length;
         $("tbPrev").disabled = tb.step === 0;
         $("tbNext").disabled = tb.step >= tb.steps.length - 1;
-        if (tb.step >= tb.steps.length - 1) tbStop();
+        /* ここで tbStop() は呼ばない。以前は最終ステップ到達時に
+           tbSetStep 内から tbStop() が再生タイマー（interval）を
+           先に止めてしまい、再生ループ側の「最終ステップなら
+           自動クローズを予約する」判定に二度と到達できず、
+           終わっても全画面が閉じなかった。終了判定と自動クローズの
+           予約は再生ループ（tbPlayPause）側だけが担う */
       }
       function tbPlayPause() {
         if (tb.playing) { tbStop(); return; }
+        /* 前回の自動クローズ予約が残っていたら、始める前に消す */
+        if (tb.fsTimer) { clearTimeout(tb.fsTimer); tb.fsTimer = null; }
         if (tb.step >= tb.steps.length - 1) tbSetStep(0);
         tbOpenFS();
         tb.playing = true;
         $("tbPlay").innerHTML = "⏸<br />とめる";
         tb.timer = setInterval(function () {
           if (tb.step >= tb.steps.length - 1) {
-            tbStop();
-            /* さいごの こたえを 少し 見せてから、もとの 画面に もどる */
-            tb.fsTimer = setTimeout(tbCloseFS, 2400);
+            /* すでに最終ステップで始まった場合（ステップ数1など） */
+            tbFinishPlayback();
             return;
           }
           tbSetStep(tb.step + 1);
+          /* 最終ステップに到達した瞬間に再生を終え、自動クローズを
+             予約する。tbSetStep はもうタイマーを止めないので、
+             この判定には必ず到達する */
+          if (tb.step >= tb.steps.length - 1) {
+            tbFinishPlayback();
+          }
         }, 1700);
       }
       $("tbPlay").addEventListener("click", tbPlayPause);

@@ -322,6 +322,18 @@
 
       /* 漢字グリッド */
       .kanji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+      /* テーマごとの 見出し（いちらんを グループ分けする） */
+      .kanji-group-title {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        margin: 20px 0 8px; padding: 7px 14px;
+        background: #e6f7f7; color: var(--teal-dark);
+        border-radius: 12px; font-size: 1.12rem; line-height: 1.4;
+      }
+      .kanji-group-title:first-child { margin-top: 2px; }
+      .kanji-group-count { font-size: 0.95rem; color: var(--ink-soft); flex: none; }
+      @media (prefers-color-scheme: dark) {
+        .kanji-group-title { background: #17393d; color: #7fe3e3; }
+      }
       .kanji-cell {
         min-height: 60px; border-radius: 14px; border: 3px solid var(--line);
         background: var(--surface); font-size: 1.7rem; box-shadow: var(--shadow); padding: 2px;
@@ -759,7 +771,7 @@
 
         <div id="kanjiListView">
           <p class="note" id="kanjiListNote" style="text-align:left; margin:14px 4px 10px;">1ねんせいで ならう かんじは 80じ。タップすると よみかたが でるよ。</p>
-          <div class="kanji-grid" id="kanjiGrid"></div>
+          <div id="kanjiGrid"></div>
           <div class="kanji-detail" id="kanjiDetail" hidden>
             <div class="kanji-detail-top">
               <div class="kanji-big" id="detailKanji">山</div>
@@ -1906,6 +1918,39 @@
       });
 
       /* ================= かんじ：いちらん ================= */
+      /* いちらんの テーマ分け（見出しの 順番に 並べる）。
+         k は そのテーマに 入る かんじを 並べた文字列。グループに 入らなかった
+         かんじは buildKanjiGrid が「そのほか」に 自動で 足すので、1字も 落ちない */
+      var KANJI1_GROUPS = [
+        { t: "かず・おかね", k: "一二三四五六七八九十百千円金" },
+        { t: "いろ", k: "赤青白" },
+        { t: "しぜん・てんき", k: "山川木林森竹花草石土田空月天雨火水" },
+        { t: "いきもの", k: "犬虫貝" },
+        { t: "からだ", k: "目耳口手足力" },
+        { t: "ひと・かぞく", k: "王人子女男" },
+        { t: "がっこう・ことば", k: "学校字文音名本" },
+        { t: "うごき", k: "出入立見休生" },
+        { t: "おおきさ・ようす", k: "大小気正早" },
+        { t: "ばしょ・たてもの", k: "村町" },
+        { t: "むき", k: "右左上下中先" },
+        { t: "じかん・きせつ", k: "日年夕" },
+        { t: "もの・のりもの・たべもの", k: "車玉糸" }
+      ];
+      var KANJI2_GROUPS = [
+        { t: "かず・おかね", k: "数万半番才" },
+        { t: "いろ", k: "色黄黒" },
+        { t: "しぜん・てんき", k: "雲星晴雪風光海谷岩地池原野" },
+        { t: "いきもの", k: "牛馬魚鳥羽" },
+        { t: "からだ", k: "顔首心体頭毛" },
+        { t: "ひと・かぞく", k: "父母兄姉弟妹親友自" },
+        { t: "がっこう・ことば", k: "科算図書記絵画歌言話語読聞答声教組理何" },
+        { t: "うごき", k: "引帰行来歩走回会交合考思知作止切直通当売買食鳴用活" },
+        { t: "おおきさ・ようす", k: "遠近長太細広高丸形強弱新古多少同明楽元" },
+        { t: "ばしょ・たてもの", k: "家室戸門園寺社店場市京国道里公" },
+        { t: "むき", k: "東西南北前後内外" },
+        { t: "じかん・きせつ", k: "春夏秋冬朝昼夜今時週曜毎午間分方" },
+        { t: "もの・のりもの・たべもの", k: "船電汽弓矢刀紙線台点角計工茶米麦肉" }
+      ];
       /* 今の 学年の かんじリスト */
       function KJ() { return grade === 2 ? KANJI2 : KANJI; }
       function kanjiBun(k) { return k[6] || KANJI1_BUN[k[0]] || ""; }
@@ -1924,21 +1969,61 @@
         $("detailBun").textContent = bun;
         $("detailBunWrap").hidden = !bun;
         var cells = $("kanjiGrid").querySelectorAll(".kanji-cell");
-        cells.forEach(function (c, j) { c.classList.toggle("selected", j === i); });
+        cells.forEach(function (c) { c.classList.toggle("selected", Number(c.getAttribute("data-idx")) === i); });
         $("kanjiDetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
+      /* いちらんに 並んだ 順番（テーマ順）の かんじ番号。くわしく画面の
+         「まえ／つぎ」は この順番で 進む */
+      var kanjiDisplayOrder = [];
       function buildKanjiGrid() {
         var grid = $("kanjiGrid");
         grid.innerHTML = "";
         detailIndex = -1;
         $("kanjiDetail").hidden = true;
-        KJ().forEach(function (k, i) {
-          var b = document.createElement("button");
-          b.className = "kanji-cell";
-          b.textContent = k[0];
-          b.setAttribute("aria-label", k[0] + " の よみかたを みる");
-          b.addEventListener("click", function () { showDetail(i); });
-          grid.appendChild(b);
+        var list = KJ();
+        var indexOf = {};
+        list.forEach(function (k, i) { indexOf[k[0]] = i; });
+        var groups = grade === 2 ? KANJI2_GROUPS : KANJI1_GROUPS;
+        var placed = {};
+        kanjiDisplayOrder = [];
+        /* まず テーマごとに 入る かんじを 集める（重なり・漏れを 防ぐ） */
+        var renderGroups = [];
+        groups.forEach(function (g) {
+          var chars = [];
+          g.k.split("").forEach(function (ch) {
+            if (indexOf[ch] !== undefined && !placed[ch]) { chars.push(ch); placed[ch] = true; }
+          });
+          if (chars.length) renderGroups.push({ t: g.t, chars: chars });
+        });
+        /* テーマに 入らなかった かんじは「そのほか」に 足して 1字も 落とさない */
+        var rest = [];
+        list.forEach(function (k) { if (!placed[k[0]]) { rest.push(k[0]); placed[k[0]] = true; } });
+        if (rest.length) renderGroups.push({ t: "そのほか", chars: rest });
+        renderGroups.forEach(function (g) {
+          var title = document.createElement("h3");
+          title.className = "kanji-group-title";
+          var name = document.createElement("span");
+          name.textContent = g.t;
+          var cnt = document.createElement("span");
+          cnt.className = "kanji-group-count";
+          cnt.textContent = g.chars.length + "じ";
+          title.appendChild(name);
+          title.appendChild(cnt);
+          grid.appendChild(title);
+          var gg = document.createElement("div");
+          gg.className = "kanji-grid";
+          g.chars.forEach(function (ch) {
+            var i = indexOf[ch];
+            var b = document.createElement("button");
+            b.className = "kanji-cell";
+            b.textContent = ch;
+            b.setAttribute("data-idx", i);
+            b.setAttribute("aria-label", ch + " の よみかたを みる");
+            b.addEventListener("click", function () { showDetail(i); });
+            gg.appendChild(b);
+            kanjiDisplayOrder.push(i);
+          });
+          grid.appendChild(gg);
         });
       }
       buildKanjiGrid();
@@ -1949,10 +2034,12 @@
       }
       updateKanjiTexts();
       $("detailPrev").addEventListener("click", function () {
-        if (detailIndex > 0) showDetail(detailIndex - 1);
+        var p = kanjiDisplayOrder.indexOf(detailIndex);
+        if (p > 0) showDetail(kanjiDisplayOrder[p - 1]);
       });
       $("detailNext").addEventListener("click", function () {
-        if (detailIndex < KJ().length - 1) showDetail(detailIndex + 1);
+        var p = kanjiDisplayOrder.indexOf(detailIndex);
+        if (p >= 0 && p < kanjiDisplayOrder.length - 1) showDetail(kanjiDisplayOrder[p + 1]);
       });
 
       /* ================= かんじ：クイズ ================= */

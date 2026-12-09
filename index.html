@@ -908,7 +908,7 @@
         <h2 class="gate-title">がくねんを えらんでね</h2>
         <button class="grade-pick" data-grade="1" id="gateG1">
           <span class="grade-pick-name">1ねんせい</span>
-          <small>さんすう（10まで）・かんじ 80じ・えいご</small>
+          <small>さんすう（20まで）・かんじ 80じ・えいご</small>
           <span class="grade-pick-stamps" id="gateStamps1"></span>
         </button>
         <button class="grade-pick" data-grade="2" id="gateG2">
@@ -980,7 +980,7 @@
             <button class="choice" data-op="sub">ひきざん<small>2けた － 2けた</small></button>
             <button class="choice" data-op="mul">かけざん<small>九九</small></button>
             <button class="choice" data-op="mix">まぜまぜ<small>＋ － ×</small></button>
-            <button class="choice" data-op="clock">とけい<small>なんじ なんぷん？</small></button>
+            <button class="choice" data-op="clock">とけい<small>なんぷん？と じかん</small></button>
           </div>
           <h2 class="q-title">レベルを えらんでね</h2>
           <div class="choice-row" id="levelChoices2" role="group" aria-label="レベル">
@@ -2024,17 +2024,46 @@
       }
       refreshSansuChoices();
 
+      /* 2ねんせい：じかんの たんいの もんだい（学習指導要領の 2年生範囲：
+         1じかん＝60ふん、1日＝24じかん、ごぜん・ごご）。
+         時計を 読む もんだいと まぜて 出す（とけいを えらんだときの 一部） */
+      var TIME_UNITS = [
+        { text: "1じかんは なんぷん？", ans: 60, unit: "ふん",
+          hint: "ながい はりが ぐるっと 1しゅう すると 1じかん。ふんの めもりは いくつ あるかな？",
+          explain: "1じかんは 60ふん。ながい はりが ぐるっと 1しゅう すると、みじかい はりが 1つ すすんで 1じかんに なるよ。" },
+        { text: "1日（1にち）は なんじかん？", ans: 24, unit: "じかん",
+          hint: "1日は、ごぜんの 12じかん と ごごの 12じかんを あわせた ながさだよ。",
+          explain: "1日は 24じかん。ごぜんの 12じかん と ごごの 12じかんを あわせると、12 ＋ 12 ＝ 24じかんに なるよ。" },
+        { text: "はんじかんは なんぷん？", ans: 30, unit: "ふん",
+          hint: "「はん」は 1じかんの はんぶん。60ふんの はんぶんは いくつかな？",
+          explain: "はんじかんは 30ふん。1じかん（60ふん）の はんぶんが「はんじかん」で、とけいの「なんじ はん」と おなじ ながさだよ。" },
+        { text: "2じかんは なんぷん？", ans: 120, unit: "ふん",
+          hint: "1じかんは 60ふん。2じかんは 60ふんが 2つぶんだよ。",
+          explain: "2じかんは 120ふん。1じかんが 60ふん だから、60 ＋ 60 ＝ 120ふんに なるよ。" }
+      ];
+      function genTimeUnit() {
+        var item, key, tries = 0;
+        do {
+          item = TIME_UNITS[ri(0, TIME_UNITS.length - 1)];
+          key = "unit" + item.ans;
+          tries++;
+        } while (key === sansu.lastKey && tries < 8);
+        sansu.lastKey = key;
+        return { unit: true, text: item.text, ans: item.ans, unitLabel: item.unit, hint: item.hint, explain: item.explain };
+      }
       /* とけいの もんだい：アナログ時計を 見て「なんじ なんぷん」を こたえる。
-         学年と レベルで 分の 細かさが 変わる（1年：ちょうど／はん 中心、
-         2年：5ふんきざみ 中心、レベル3で 1ふんきざみも） */
+         学習指導要領の 学年配当に 合わせて、分の 細かさを 学年で かえる：
+         1年生は 日常生活の 時刻読み（なんじ・なんじはん まで）だけなので
+         全レベル「ちょうど」と「はん」に しぼる。15ふん・45ふんは
+         2年生の 範囲。2年生は 5ふんきざみ 中心、レベル3で 1ふんきざみも。
+         2年生では じかんの たんいの もんだいも まぜて 出す */
       function genClock() {
+        if (grade === 2 && Math.random() < 0.25) return genTimeUnit();
         var h, m, key, tries = 0;
         do {
           h = ri(1, 12);
           if (grade === 1) {
-            if (sansu.level === 1) m = Math.random() < 0.6 ? 0 : 30;
-            else if (sansu.level === 2) m = Math.random() < 0.5 ? 0 : 30;
-            else m = [0, 30, 15, 45][ri(0, 3)];
+            m = Math.random() < (sansu.level === 1 ? 0.6 : 0.5) ? 0 : 30;
           } else {
             if (sansu.level === 1) m = [0, 30, 15, 45][ri(0, 3)];
             else if (sansu.level === 2) m = ri(0, 11) * 5;
@@ -2188,6 +2217,7 @@
 
       /* こたえの かいせつ（計算の かんがえかた） */
       function sansuExplain(q) {
+        if (q.unit) return q.explain;
         if (q.clock) {
           var hPos = q.m === 0
             ? q.h + " の ところを さして いる"
@@ -2260,6 +2290,10 @@
         var area = $("sansuHint");
         if (!sansu.hint || !sansu.q) { area.innerHTML = ""; return; }
         var q = sansu.q;
+        if (q.unit) {
+          area.innerHTML = '<div class="clock-hint-text">' + q.hint + "</div>";
+          return;
+        }
         if (q.clock) {
           area.innerHTML = '<div class="clock-hint-text">' + (grade === 1
             ? "みじかい はりが「なんじ」を おしえるよ。ながい はりが 12 なら「ちょうど」、6 なら「はん（30ふん）」だよ。"
@@ -2310,6 +2344,13 @@
           $("clockHourField").classList.toggle("active", sansu.clockField === "h");
           $("clockMinField").classList.toggle("active", sansu.clockField === "m");
           $("sansuCheck").disabled = sansu.inputH === "" || sansu.inputM === "";
+        } else if (q.unit) {
+          /* じかんの たんいの もんだい：もんだい文と こたえらんを 見せる */
+          $("sansuEquation").innerHTML =
+            '<span style="font-size:0.58em">' + q.text + "</span><br />" +
+            '<span class="ans-box">' + (sansu.input === "" ? "？" : sansu.input) + "</span>" +
+            '<span style="font-size:0.5em"> ' + q.unitLabel + "</span>";
+          $("sansuCheck").disabled = sansu.input === "";
         } else {
           $("sansuEquation").innerHTML =
             q.a + " " + (q.op === "+" ? "＋" : q.op === "×" ? "×" : "－") + " " + q.b + " ＝ " +
@@ -2456,7 +2497,9 @@
           $("sansuMsg").textContent = "おしい！";
           $("sansuSub").textContent = isClock
             ? "こたえは " + clockLabel(sansu.q.h, sansu.q.m) + " だよ"
-            : "こたえは " + sansu.q.ans + " だよ";
+            : sansu.q.unit
+              ? "こたえは " + sansu.q.ans + sansu.q.unitLabel + " だよ"
+              : "こたえは " + sansu.q.ans + " だよ";
         }
         sansu.lastOk = ok;
         /* とけいの もんだいでは、こたえの 時計図も いっしょに 見せる */
@@ -3160,7 +3203,7 @@
         },
         clock: {
           1: "みじかい はりが「なんじ」、ながい はりが「なんふん」を おしえて くれるよ。ながい はりが 12 の ときが ちょうど、6 の ときが はん（30ふん）だよ。",
-          2: "ながい はりは、かずの ところで 5ふんずつ かぞえるよ（1 なら 5ふん、2 なら 10ふん、3 なら 15ふん）。みじかい はりは、じかんと ともに すこしずつ すすむよ。"
+          2: "ながい はりは、かずの ところで 5ふんずつ かぞえるよ（1 なら 5ふん、2 なら 10ふん、3 なら 15ふん）。みじかい はりは、じかんと ともに すこしずつ すすむよ。1じかんは 60ふん、1日は 24じかんだよ。おひるより まえが「ごぜん」、あとが「ごご」だよ。"
         }
       };
       /* れいだい：くり上がり・くり下がりは [a, b]、時計は [じ, ふん] */

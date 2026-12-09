@@ -258,6 +258,32 @@
         font-size: 1.05rem;
       }
 
+      /* とけいの もんだい：文字盤と「じ／ふん」の入力らん */
+      .clock-area { text-align: center; margin: 2px auto 0; width: 100%; }
+      .clock-face svg { width: min(228px, 58vw, 34vh); height: auto; display: block; margin: 0 auto; }
+      .ck-face { fill: var(--surface-2); stroke: var(--ink-soft); stroke-width: 4; }
+      .ck-tick { fill: var(--ink-soft); }
+      .ck-num { fill: var(--ink); font-size: 21px; font-weight: 800; }
+      .clock-q { font-size: 1.5rem; margin-top: 2px; }
+      .clock-input-row { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+      .clock-field {
+        min-width: 118px; min-height: 62px; padding: 4px 14px;
+        border-radius: 16px; border: 4px dashed var(--line); background: var(--surface);
+        font-size: 1.9rem; box-shadow: var(--shadow); color: var(--coral-dark);
+      }
+      @media (prefers-color-scheme: dark) { .clock-field { color: var(--sun); } }
+      .clock-field small { font-size: 1.05rem; color: var(--ink-soft); margin-left: 5px; font-weight: 800; }
+      .clock-field.active { border: 4px solid var(--sun); background: var(--surface-2); }
+      .clock-field:active { transform: translateY(2px); box-shadow: none; }
+      .clock-hint-text {
+        font-size: 1.12rem; line-height: 1.55; text-align: center;
+        background: var(--surface-2); border-radius: 14px; padding: 10px 14px;
+      }
+      /* フィードバックの中の こたえの とけい図 */
+      .fb-clock { margin-top: 10px; }
+      .fb-clock svg { width: 118px; height: auto; display: block; margin: 0 auto; }
+      @media (max-height: 620px) { .fb-clock svg { width: 84px; } }
+
       /* 数字パッド */
       .pad {
         display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr);
@@ -478,6 +504,7 @@
         }
         #sansuQuiz .quiz-head { grid-area: head; }
         #sansuQuiz .equation { grid-area: eq; align-self: center; font-size: clamp(3rem, 6vw, 4.6rem); }
+        #sansuQuiz .clock-area { grid-area: eq; align-self: center; }
         #sansuQuiz .hint-area { grid-area: hint; align-self: start; }
         #sansuQuiz .hint-toggle { grid-area: toggle; justify-self: center; }
         #sansuQuiz .pad { grid-area: pad; margin-top: 10px; }
@@ -672,6 +699,12 @@
          なめらかに つなぐ（ステップを 切り替えたときに 動きに 見える） */
       .tb-stage .mv { transition: transform 0.85s ease, opacity 0.6s ease; transform-box: fill-box; transform-origin: center; }
       .tb-stage .hand { transition: transform 1s ease; transform-box: view-box; transform-origin: center; }
+      /* じどうさいせい中（.tb-autoplay）は ステップ内の うごきも ゆっくりに
+         する：せつめい文を よみながらでも おいかけられる はやさに のばす。
+         手動の まえ／つぎ では この クラスが 付かないので、今まで通りの
+         はやさで すぐ うごく */
+      .tb-stage.tb-autoplay .mv { transition: transform 1.7s ease, opacity 1.3s ease; }
+      .tb-stage.tb-autoplay .hand { transition: transform 2.2s ease; }
       @media (prefers-reduced-motion: reduce) {
         .tb-stage .mv, .tb-stage .hand { transition-duration: 0.01s; }
       }
@@ -827,6 +860,7 @@
             <button class="choice selected" data-op="add">たしざん<small>＋</small></button>
             <button class="choice" data-op="sub">ひきざん<small>－</small></button>
             <button class="choice" data-op="mix">まぜまぜ<small>＋ と －</small></button>
+            <button class="choice" data-op="clock">とけい<small>なんじ かな？</small></button>
           </div>
           <h2 class="q-title">レベルを えらんでね</h2>
           <div class="choice-row" id="levelChoices" role="group" aria-label="レベル">
@@ -842,6 +876,7 @@
             <button class="choice" data-op="sub">ひきざん<small>2けた － 2けた</small></button>
             <button class="choice" data-op="mul">かけざん<small>九九</small></button>
             <button class="choice" data-op="mix">まぜまぜ<small>＋ － ×</small></button>
+            <button class="choice" data-op="clock">とけい<small>なんじ なんぷん？</small></button>
           </div>
           <h2 class="q-title">レベルを えらんでね</h2>
           <div class="choice-row" id="levelChoices2" role="group" aria-label="レベル">
@@ -871,6 +906,14 @@
               <button class="quit-btn" id="sansuQuit">やめる</button>
             </div>
             <div class="equation" id="sansuEquation"></div>
+            <div class="clock-area" id="sansuClock" hidden>
+              <div class="clock-face" id="sansuClockFace"></div>
+              <div class="clock-q">なんじ なんぷん ですか？</div>
+              <div class="clock-input-row">
+                <button type="button" class="clock-field" id="clockHourField" aria-label="じ を いれる"></button>
+                <button type="button" class="clock-field" id="clockMinField" aria-label="ふん を いれる"></button>
+              </div>
+            </div>
             <div class="hint-area" id="sansuHint"></div>
             <button class="hint-toggle" id="sansuHintBtn">ヒントを みる</button>
             <div class="pad" id="sansuPad">
@@ -885,6 +928,7 @@
                 <div class="mark" id="sansuMark">○</div>
                 <div class="msg" id="sansuMsg"></div>
                 <div class="sub" id="sansuSub"></div>
+                <div class="fb-clock" id="sansuFbClock" hidden></div>
                 <div class="explain" id="sansuExplain"></div>
                 <button class="next-btn" id="sansuNext">つぎへ ▶</button>
               </div>
@@ -1491,7 +1535,7 @@
             gradeRecords[g].bestSansu = numOr0(r.bestSansu);
             gradeRecords[g].bestKanji = numOr0(r.bestKanji);
             gradeRecords[g].bestEnglish = numOr0(r.bestEnglish);
-            if (r.op === "add" || r.op === "sub" || r.op === "mul" || r.op === "mix") gradeRecords[g].op = r.op;
+            if (r.op === "add" || r.op === "sub" || r.op === "mul" || r.op === "mix" || r.op === "clock") gradeRecords[g].op = r.op;
             if (r.level === 1 || r.level === 2 || r.level === 3) gradeRecords[g].level = r.level;
             gradeRecords[g].sansuStreak = !!r.sansuStreak;
             gradeRecords[g].kanjiStreak = !!r.kanjiStreak;
@@ -1503,7 +1547,7 @@
         gradeRecords[1].bestSansu = numOr0(saveData.bestSansu);
         gradeRecords[1].bestKanji = numOr0(saveData.bestKanji);
         gradeRecords[1].bestEnglish = numOr0(saveData.bestEnglish);
-        if (saveData.op === "add" || saveData.op === "sub" || saveData.op === "mix") gradeRecords[1].op = saveData.op;
+        if (saveData.op === "add" || saveData.op === "sub" || saveData.op === "mix" || saveData.op === "clock") gradeRecords[1].op = saveData.op;
         if (saveData.level === 1 || saveData.level === 2 || saveData.level === 3) gradeRecords[1].level = saveData.level;
         gradeRecords[1].sansuStreak = !!saveData.sansuStreak;
         gradeRecords[1].kanjiStreak = !!saveData.kanjiStreak;
@@ -1772,6 +1816,7 @@
       /* ================= さんすう ================= */
       var sansu = {
         op: gradeRecords[grade].op, level: gradeRecords[grade].level, q: null, input: "",
+        inputH: "", inputM: "", clockField: "h",
         index: 0, score: 0, total: 10, busy: false, hint: false, lastKey: "", combo: 0, lastOk: false,
         streakMode: gradeRecords[grade].sansuStreak, best: gradeRecords[grade].bestSansu
       };
@@ -1846,12 +1891,61 @@
       }
       refreshSansuChoices();
 
+      /* とけいの もんだい：アナログ時計を 見て「なんじ なんぷん」を こたえる。
+         学年と レベルで 分の 細かさが 変わる（1年：ちょうど／はん 中心、
+         2年：5ふんきざみ 中心、レベル3で 1ふんきざみも） */
+      function genClock() {
+        var h, m, key, tries = 0;
+        do {
+          h = ri(1, 12);
+          if (grade === 1) {
+            if (sansu.level === 1) m = Math.random() < 0.6 ? 0 : 30;
+            else if (sansu.level === 2) m = Math.random() < 0.5 ? 0 : 30;
+            else m = [0, 30, 15, 45][ri(0, 3)];
+          } else {
+            if (sansu.level === 1) m = [0, 30, 15, 45][ri(0, 3)];
+            else if (sansu.level === 2) m = ri(0, 11) * 5;
+            else m = Math.random() < 0.6 ? ri(0, 11) * 5 : ri(0, 59);
+          }
+          key = "clock" + h + ":" + m;
+          tries++;
+        } while (key === sansu.lastKey && tries < 8);
+        sansu.lastKey = key;
+        return { clock: true, h: h, m: m };
+      }
+      /* とけいの 文字盤（SVG）。教科書の 時計と 同じ 見た目で、
+         みじかい はり＝じ、ながい はり（ティール色）＝ふん */
+      function clockSVG(h, m) {
+        var s = '<svg viewBox="0 0 240 240" role="img" aria-label="' + h + "じ " + m + 'ふん の とけい">';
+        s += '<circle class="ck-face" cx="120" cy="120" r="106"></circle>';
+        for (var i = 1; i <= 12; i++) {
+          var rad = i * 30 * Math.PI / 180;
+          var sn = Math.sin(rad), cs = Math.cos(rad);
+          s += '<circle class="ck-tick" cx="' + (120 + 97 * sn).toFixed(1) + '" cy="' + (120 - 97 * cs).toFixed(1) + '" r="3"></circle>';
+          s += '<text class="ck-num" x="' + (120 + 84 * sn).toFixed(1) + '" y="' + (120 - 84 * cs + 8).toFixed(1) + '" text-anchor="middle">' + i + "</text>";
+        }
+        var hourDeg = (h % 12) * 30 + m * 0.5;
+        var minDeg = m * 6;
+        s += '<line x1="120" y1="120" x2="120" y2="70" stroke="var(--ink)" stroke-width="11" stroke-linecap="round" transform="rotate(' + hourDeg + ' 120 120)"></line>';
+        s += '<line x1="120" y1="120" x2="120" y2="44" stroke="var(--teal)" stroke-width="7" stroke-linecap="round" transform="rotate(' + minDeg + ' 120 120)"></line>';
+        s += '<circle cx="120" cy="120" r="9" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"></circle>';
+        s += "</svg>";
+        return s;
+      }
+      function clockLabel(h, m) {
+        if (m === 0) return h + "じ";
+        if (m === 30) return h + "じ はん（30ふん）";
+        return h + "じ " + m + "ふん";
+      }
+
       /* 2ねんせい：2けたの たしざん・ひきざん と 九九 */
       function genSansu2() {
         var op = sansu.op;
+        if (op === "clock") return genClock();
         if (op === "mix") {
           var r = Math.random();
-          op = r < 0.4 ? "add" : r < 0.8 ? "sub" : "mul";
+          op = r < 0.3 ? "add" : r < 0.6 ? "sub" : r < 0.8 ? "mul" : "clock";
+          if (op === "clock") return genClock();
         }
         var a, b, sym, key, tries = 0;
         do {
@@ -1899,7 +1993,12 @@
       function genSansu() {
         if (grade === 2) return genSansu2();
         var op = sansu.op;
-        if (op === "mix") op = Math.random() < 0.5 ? "+" : "-";
+        if (op === "clock") return genClock();
+        if (op === "mix") {
+          var rm = Math.random();
+          if (rm < 0.34) return genClock();
+          op = rm < 0.67 ? "+" : "-";
+        }
         else op = op === "add" ? "+" : "-";
         var a, b, tries = 0;
         do {
@@ -1921,6 +2020,18 @@
 
       /* こたえの かいせつ（計算の かんがえかた） */
       function sansuExplain(q) {
+        if (q.clock) {
+          var hPos = q.m === 0
+            ? q.h + " の ところを さして いる"
+            : q.h + " と " + (q.h === 12 ? 1 : q.h + 1) + " の あいだに ある";
+          var cs = "みじかい はりは " + hPos + " から、「" + q.h + "じ」。";
+          if (q.m === 0) cs += "ながい はりは 12 の ところで、ちょうど（0ふん）。こたえは " + q.h + "じ だよ。";
+          else if (q.m === 30) cs += "ながい はりは 6 の ところで 30ふん。30ふんは「はん」とも いうよ。こたえは " + q.h + "じ はん だよ。";
+          else if (q.m % 5 === 0) cs += "ながい はりは " + (q.m / 5) + " の ところ。ふんは かず × 5 で かぞえるから、" + (q.m / 5) + " × 5 ＝ " + q.m + "ふん。こたえは " + q.h + "じ " + q.m + "ふん だよ。";
+          else if (q.m < 5) cs += "ながい はりは 12 を すこし すぎた ところで " + q.m + "ふん。こたえは " + q.h + "じ " + q.m + "ふん だよ。";
+          else cs += "ながい はりは " + Math.floor(q.m / 5) + "（" + Math.floor(q.m / 5) * 5 + "ふん）を すこし すぎた ところで " + q.m + "ふん。こたえは " + q.h + "じ " + q.m + "ふん だよ。";
+          return cs;
+        }
         var a = q.a, b = q.b, ans = q.ans;
         if (q.op === "×") {
           var parts = [];
@@ -1981,6 +2092,12 @@
         var area = $("sansuHint");
         if (!sansu.hint || !sansu.q) { area.innerHTML = ""; return; }
         var q = sansu.q;
+        if (q.clock) {
+          area.innerHTML = '<div class="clock-hint-text">' + (grade === 1
+            ? "みじかい はりが「なんじ」を おしえるよ。ながい はりが 12 なら「ちょうど」、6 なら「はん（30ふん）」だよ。"
+            : "みじかい はりが「なんじ」、ながい はりが「なんふん」。ふんは、はりが さした かず × 5 で かぞえるよ（3 なら 15ふん）。") + "</div>";
+          return;
+        }
         if (grade === 2) {
           if (q.op === "×") {
             var gs = "";
@@ -2015,10 +2132,22 @@
           $("sansuProgress").textContent = (sansu.index + 1) + "もんめ / " + sansu.total + "もん";
           renderDots($("sansuDots"), sansu.total, sansu.index, sansu.index);
         }
-        $("sansuEquation").innerHTML =
-          q.a + " " + (q.op === "+" ? "＋" : q.op === "×" ? "×" : "－") + " " + q.b + " ＝ " +
-          '<span class="ans-box">' + (sansu.input === "" ? "？" : sansu.input) + "</span>";
-        $("sansuCheck").disabled = sansu.input === "";
+        var isClock = !!(q && q.clock);
+        $("sansuEquation").hidden = isClock;
+        $("sansuClock").hidden = !isClock;
+        if (isClock) {
+          $("sansuClockFace").innerHTML = clockSVG(q.h, q.m);
+          $("clockHourField").innerHTML = (sansu.inputH === "" ? "？" : sansu.inputH) + "<small>じ</small>";
+          $("clockMinField").innerHTML = (sansu.inputM === "" ? "？" : sansu.inputM) + "<small>ふん</small>";
+          $("clockHourField").classList.toggle("active", sansu.clockField === "h");
+          $("clockMinField").classList.toggle("active", sansu.clockField === "m");
+          $("sansuCheck").disabled = sansu.inputH === "" || sansu.inputM === "";
+        } else {
+          $("sansuEquation").innerHTML =
+            q.a + " " + (q.op === "+" ? "＋" : q.op === "×" ? "×" : "－") + " " + q.b + " ＝ " +
+            '<span class="ans-box">' + (sansu.input === "" ? "？" : sansu.input) + "</span>";
+          $("sansuCheck").disabled = sansu.input === "";
+        }
         renderSansuHint();
         $("sansuHintBtn").textContent = sansu.hint ? "ヒントを かくす" : "ヒントを みる";
       }
@@ -2026,6 +2155,7 @@
       function nextSansu() {
         sansu.q = genSansu();
         sansu.input = "";
+        sansu.inputH = ""; sansu.inputM = ""; sansu.clockField = "h";
         /* ヒントは レベルに よらず 最初は かくす。「ヒントを みる」で 表示 */
         sansu.hint = false;
         setMascot("sansuMascot", "sansuBubble", "cheer", startCheers[ri(0, startCheers.length - 1)]);
@@ -2084,9 +2214,42 @@
         sansu.hint = !sansu.hint;
         renderSansu();
       });
+      /* とけいの「じ／ふん」らんを タップすると、パッドの 入力先が 切り替わる */
+      $("clockHourField").addEventListener("click", function () {
+        if (sansu.busy) return;
+        sansu.clockField = "h";
+        renderSansu();
+      });
+      $("clockMinField").addEventListener("click", function () {
+        if (sansu.busy) return;
+        sansu.clockField = "m";
+        renderSansu();
+      });
       $("sansuPad").addEventListener("click", function (e) {
         var b = e.target.closest("button");
         if (!b || sansu.busy) return;
+        /* とけいの もんだいでは、パッドは えらばれている「じ／ふん」らんに 入る */
+        if (sansu.q && sansu.q.clock) {
+          var isH = sansu.clockField === "h";
+          var cur = isH ? sansu.inputH : sansu.inputM;
+          if (b.id === "padBack") { cur = cur.slice(0, -1); }
+          else if (b.id === "padClear") { sansu.inputH = ""; sansu.inputM = ""; renderSansu(); return; }
+          else {
+            var dc = b.getAttribute("data-d");
+            if (dc !== null) {
+              if (isH) {
+                if (cur.length < 2 && !(cur === "" && dc === "0")) cur += dc;
+                if (cur.length >= 2) sansu.clockField = "m";
+              } else {
+                if (cur === "" || cur === "0") cur = dc;
+                else if (cur.length < 2) cur += dc;
+              }
+            }
+          }
+          if (isH) sansu.inputH = cur; else sansu.inputM = cur;
+          renderSansu();
+          return;
+        }
         if (b.id === "padBack") { sansu.input = sansu.input.slice(0, -1); }
         else if (b.id === "padClear") { sansu.input = ""; }
         else {
@@ -2098,9 +2261,13 @@
         renderSansu();
       });
       $("sansuCheck").addEventListener("click", function () {
-        if (sansu.busy || sansu.input === "") return;
+        if (sansu.busy || !sansu.q) return;
+        var isClock = !!sansu.q.clock;
+        if (isClock ? (sansu.inputH === "" || sansu.inputM === "") : sansu.input === "") return;
         sansu.busy = true;
-        var ok = Number(sansu.input) === sansu.q.ans;
+        var ok = isClock
+          ? (Number(sansu.inputH) === sansu.q.h && Number(sansu.inputM) === sansu.q.m)
+          : Number(sansu.input) === sansu.q.ans;
         var fb = $("sansuFeedback");
         if (ok) {
           sansu.score++;
@@ -2119,9 +2286,14 @@
           fb.className = "feedback show ng";
           $("sansuMark").textContent = "✕";
           $("sansuMsg").textContent = "おしい！";
-          $("sansuSub").textContent = "こたえは " + sansu.q.ans + " だよ";
+          $("sansuSub").textContent = isClock
+            ? "こたえは " + clockLabel(sansu.q.h, sansu.q.m) + " だよ"
+            : "こたえは " + sansu.q.ans + " だよ";
         }
         sansu.lastOk = ok;
+        /* とけいの もんだいでは、こたえの 時計図も いっしょに 見せる */
+        $("sansuFbClock").hidden = !isClock;
+        $("sansuFbClock").innerHTML = isClock ? clockSVG(sansu.q.h, sansu.q.m) : "";
         $("sansuExplain").textContent = sansuExplain(sansu.q);
         $("sansuNext").textContent = (!ok && sansu.streakMode) || sansu.index + 1 >= sansu.total ? "けっかを みる" : "つぎへ ▶";
       });
@@ -2829,6 +3001,9 @@
       function tbClearPlayTimer() {
         if (tb.timer) { clearInterval(tb.timer); tb.timer = null; }
         tb.playing = false;
+        /* さいせいが 止まったら ゆっくり うごきの 指定も はずす */
+        var st = $("tbStage");
+        if (st) st.classList.remove("tb-autoplay");
         var p = $("tbPlay");
         if (p) p.innerHTML = "▶<br />さいせい";
       }
@@ -2878,6 +3053,9 @@
         if (tb.step >= tb.steps.length - 1) tbSetStep(0);
         tbOpenFS();
         tb.playing = true;
+        /* じどうさいせい中は ステップ内の うごきも ゆっくりに する
+           （CSS の .tb-autoplay 側で transition を のばしている） */
+        $("tbStage").classList.add("tb-autoplay");
         $("tbPlay").innerHTML = "⏸<br />とめる";
         tb.timer = setInterval(function () {
           if (tb.step >= tb.steps.length - 1) {
@@ -2892,7 +3070,9 @@
           if (tb.step >= tb.steps.length - 1) {
             tbFinishPlayback();
           }
-        }, 1700);
+        }, 3000);
+        /* ステップ間は 3000ms：せつめい文を 声に 出して よめる
+           くらいの 余裕を 持たせた ゆっくり ペース（以前は 1700ms） */
       }
       $("tbPlay").addEventListener("click", tbPlayPause);
       $("tbNext").addEventListener("click", function () { tbStop(); tbSetStep(tb.step + 1); });

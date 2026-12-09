@@ -823,6 +823,24 @@
       .add-table thead th.corner { background: var(--teal); color: #fff; font-size: 1.15em; }
       .add-table td.sum10 { background: #fff6e0; font-weight: 800; }
       @media (prefers-color-scheme: dark) { .add-table td.sum10 { background: #3d3418; } }
+      /* 段（行）を 読み違えない 工夫：
+         ・行ごとに うすい 色を 交互に つける（ゼブラ）。背景は tr に つけるので、
+           セル 自身の 色（10の 組み合わせ・ななめ）は その 上に 重なって 見える
+         ・行見出しと 列見出しは、同じ かずには 同じ 色（3色を くりかえし）を つけて、
+           たてと よこを たどりやすくする
+         ・ななめ（おなじ かず どうし）の マスは みどりで 目立たせる */
+      .add-table tbody tr:nth-child(even) { background: #f2f9ff; }
+      @media (prefers-color-scheme: dark) { .add-table tbody tr:nth-child(even) { background: #243a4f; } }
+      .add-table th.acc-a { background: #d7f3f3; color: var(--teal-dark); }
+      .add-table th.acc-b { background: #ffedb8; color: #8a5a00; }
+      .add-table th.acc-c { background: #ffddd2; color: var(--coral-dark); }
+      @media (prefers-color-scheme: dark) {
+        .add-table th.acc-a { background: #17393d; color: #7fe3e3; }
+        .add-table th.acc-b { background: #4a3a12; color: #ffd97a; }
+        .add-table th.acc-c { background: #4a2c22; color: #ffb59f; }
+      }
+      .add-table td.diag { background: #dcf2e3; font-weight: 800; }
+      @media (prefers-color-scheme: dark) { .add-table td.diag { background: #1f4030; } }
       .kuku-grid { display: grid; grid-template-columns: 1fr; gap: 14px; min-width: 0; }
       @media (min-width: 560px) { .kuku-grid { grid-template-columns: 1fr 1fr; } }
       .kuku-dan {
@@ -831,14 +849,32 @@
       }
       .kuku-dan h3 {
         margin: 0 0 8px; font-size: 1.3rem; color: var(--coral-dark);
-        border-bottom: 3px solid var(--line); padding-bottom: 6px;
+        border-bottom: 3px solid var(--line); padding: 6px 10px; border-radius: 10px;
       }
       @media (prefers-color-scheme: dark) { .kuku-dan h3 { color: var(--sun); } }
+      /* 九九は 段ごとに 見出しの 色を かえる（5色を くりかえし）。
+         どの 段を 見ているかが ひと目で 分かるようにする */
+      .kuku-dan.dan-c1 h3 { background: #d9f4f4; color: var(--teal-dark); border-bottom-color: var(--teal); }
+      .kuku-dan.dan-c2 h3 { background: #ffedb8; color: #8a5a00; border-bottom-color: var(--sun); }
+      .kuku-dan.dan-c3 h3 { background: #ffddd2; color: var(--coral-dark); border-bottom-color: var(--coral); }
+      .kuku-dan.dan-c4 h3 { background: #dcf2e3; color: var(--green-dark); border-bottom-color: var(--green); }
+      .kuku-dan.dan-c5 h3 { background: #ffdfea; color: #c93a6e; border-bottom-color: var(--pink); }
+      @media (prefers-color-scheme: dark) {
+        .kuku-dan.dan-c1 h3 { background: #17393d; color: #7fe3e3; }
+        .kuku-dan.dan-c2 h3 { background: #4a3a12; color: #ffd97a; }
+        .kuku-dan.dan-c3 h3 { background: #4a2c22; color: #ffb59f; }
+        .kuku-dan.dan-c4 h3 { background: #1f4030; color: #8fe0ae; }
+        .kuku-dan.dan-c5 h3 { background: #472233; color: #ff9ec2; }
+      }
       .kuku-row {
         display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px;
-        padding: 5px 2px; border-bottom: 2px dotted var(--line);
+        padding: 5px 6px; border-bottom: 2px dotted var(--line); border-radius: 8px;
       }
       .kuku-row:last-child { border-bottom: none; }
+      /* 段の 中でも 行ごとに うすい 色を 交互に つけて、行を 読み違えないようにする
+         （h3 が 1番目の 子要素なので、最初の 行は nth-child(2) に なる） */
+      .kuku-dan .kuku-row:nth-child(even) { background: #f4faff; }
+      @media (prefers-color-scheme: dark) { .kuku-dan .kuku-row:nth-child(even) { background: #243a4f; } }
       .kuku-eq { font-size: 1.12rem; white-space: nowrap; }
       .kuku-yomi { font-size: 1.02rem; color: var(--teal-dark); text-align: right; min-width: 0; }
       @media (prefers-color-scheme: dark) { .kuku-yomi { color: #7fe3e3; } }
@@ -1064,15 +1100,15 @@
             <button class="choice" data-tkind="kuku">九九の ひょう<small>となえかた つき</small></button>
           </div>
           <div id="tblAddWrap">
-            <p class="tbl-note">たての かずと よこの かずを たした こたえが、マスの なかに あるよ。いろが ついた マスは、たすと 10 に なる 組み合わせ だよ。</p>
+            <p class="tbl-note">たての かずと よこの かずを たした こたえが、マスの なかに あるよ。ぎょうごとに うすい いろが ついていて、たてと よこの おなじ かずは おなじ いろだよ。きいろい マスは たすと 10 に なる 組み合わせ、みどりの マスは おなじ かず どうしの たし算だよ。</p>
             <div id="addTableBox"></div>
           </div>
           <div id="tblSubWrap" hidden>
-            <p class="tbl-note">たての かずから よこの かずを ひいた こたえが、マスの なかに あるよ。からの マスは、まだ ひけない 組み合わせ だよ。</p>
+            <p class="tbl-note">たての かずから よこの かずを ひいた こたえが、マスの なかに あるよ。ぎょうごとに うすい いろが ついていて、たてと よこの おなじ かずは おなじ いろだよ。みどりの マスは おなじ かずを ひくので こたえは 0 だよ。からの マスは、まだ ひけない 組み合わせ だよ。</p>
             <div id="subTableBox"></div>
           </div>
           <div id="tblKukuWrap" hidden>
-            <p class="tbl-note">九九は こえに だして となえると おぼえやすいよ。右がわの ことばが「となえかた」だよ。</p>
+            <p class="tbl-note">九九は こえに だして となえると おぼえやすいよ。右がわの ことばが「となえかた」だよ。だんごとに いろが かわるよ。</p>
             <div class="kuku-grid" id="kukuTableBox"></div>
           </div>
         </div>
@@ -3598,29 +3634,35 @@
          見せる 表は 学年に 連動する：1ねんせいは たし算・ひき算、
          2ねんせいは 九九だけ（buildTableView で 切り替える） */
       function buildTables() {
+        /* 見出しの 色は 3色を くりかえす。行見出しと 列見出しで 同じ かずに
+           同じ 色が つくので、たてと よこを 色で たどれる */
+        var acc = ["acc-a", "acc-b", "acc-c"];
         var s = '<table class="add-table"><thead><tr><th class="corner">＋</th>';
         var r, c;
-        for (c = 1; c <= 9; c++) s += "<th>" + c + "</th>";
+        for (c = 1; c <= 9; c++) s += '<th class="' + acc[(c - 1) % 3] + '">' + c + "</th>";
         s += "</tr></thead><tbody>";
         for (r = 1; r <= 9; r++) {
-          s += '<tr><th scope="row">' + r + "</th>";
+          s += '<tr><th scope="row" class="' + acc[(r - 1) % 3] + '">' + r + "</th>";
           for (c = 1; c <= 9; c++) {
-            /* たすと 10 に なる 組み合わせは 色を つけて 目立たせる */
-            s += "<td" + (r + c === 10 ? ' class="sum10"' : "") + ">" + (r + c) + "</td>";
+            /* たすと 10 に なる 組み合わせと、ななめ（おなじ かず どうし）は
+               色を つけて 目立たせる。5＋5 は 両方に あたるので diag を 優先する */
+            var cls = r === c ? "diag" : (r + c === 10 ? "sum10" : "");
+            s += "<td" + (cls ? ' class="' + cls + '"' : "") + ">" + (r + c) + "</td>";
           }
           s += "</tr>";
         }
         s += "</tbody></table>";
         $("addTableBox").innerHTML = s;
         /* ひき算の 表：たての かずから よこの かずを ひく。
-           ひけない 組み合わせ（こたえが マイナスに なる）は 空っぽに する */
+           ひけない 組み合わせ（こたえが マイナスに なる）は 空っぽに する。
+           ななめ（おなじ かず どうし＝こたえ 0）は 色を つけて 目立たせる */
         var t = '<table class="add-table"><thead><tr><th class="corner">－</th>';
-        for (c = 1; c <= 9; c++) t += "<th>" + c + "</th>";
+        for (c = 1; c <= 9; c++) t += '<th class="' + acc[(c - 1) % 3] + '">' + c + "</th>";
         t += "</tr></thead><tbody>";
         for (r = 1; r <= 9; r++) {
-          t += '<tr><th scope="row">' + r + "</th>";
+          t += '<tr><th scope="row" class="' + acc[(r - 1) % 3] + '">' + r + "</th>";
           for (c = 1; c <= 9; c++) {
-            t += "<td>" + (r >= c ? String(r - c) : "") + "</td>";
+            t += "<td" + (r === c ? ' class="diag"' : "") + ">" + (r >= c ? String(r - c) : "") + "</td>";
           }
           t += "</tr>";
         }
@@ -3628,7 +3670,8 @@
         $("subTableBox").innerHTML = t;
         var k = "";
         for (var d = 1; d <= 9; d++) {
-          k += '<div class="kuku-dan"><h3>' + d + "の だん</h3>";
+          /* 段ごとに 見出しの 色を かえる（5色を くりかえし） */
+          k += '<div class="kuku-dan dan-c' + ((d - 1) % 5 + 1) + '"><h3>' + d + "の だん</h3>";
           for (var m = 1; m <= 9; m++) {
             k += '<div class="kuku-row"><span class="kuku-eq">' + d + " × " + m + " ＝ " + (d * m) +
               '</span><span class="kuku-yomi">' + KUKU_YOMI_SPACED[d - 1][m - 1] + "</span></div>";

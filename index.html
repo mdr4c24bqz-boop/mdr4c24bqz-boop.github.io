@@ -1294,7 +1294,11 @@
          動きだけを通し、それ以外（クイズ画面や余白でのドラッグ、領域の
          端での追加の引っ張り）は止める。指の位置は毎回更新して、
          端で止めた直後に逆方向へ動かしたときも正しく判定できるようにする */
-      var SCROLL_IDS = ["sansuHome", "sansuResult", "kanjiResult", "englishResult", "kanjiListView", "englishListView", "textbookView"];
+      /* 注意：CSS で overflow-y:auto にした 領域は 全部 ここに 入れること。
+         漏れた 領域は タッチで スクロールできず、下の 項目が 見切れたままに
+         なる（「ひょう」の tableView が 漏れていて Fire で 下まで 見られ
+         なかった 前例あり） */
+      var SCROLL_IDS = ["sansuHome", "sansuResult", "kanjiResult", "englishResult", "kanjiListView", "englishListView", "textbookView", "tableView"];
       var touchScroller = null;
       var lastTouchY = null;
       function findScroller(el) {

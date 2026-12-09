@@ -698,6 +698,49 @@
         .tb-stage { max-width: 620px; }
       }
 
+      /* ============ きょうかしょ 全画面（おおきく みる）表示 ============
+         さいせい中は カードごと 画面いっぱいの オーバーレイへ うつし、
+         アニメーション・せつめい文・ボタンの 全部が 画面に 収まるように
+         する。本物の フルスクリーンAPI が 使えない 環境（Fire の
+         キッズブラウザ等）でも 動くよう、API には 依存しない */
+      .tb-overlay {
+        position: fixed; inset: 0; z-index: 50;
+        background: var(--bg);
+        display: flex; flex-direction: column;
+        padding: 10px 12px;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+      }
+      .tb-overlay[hidden] { display: none; }
+      .tb-overlay-bar {
+        flex: none; display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; margin-bottom: 8px;
+      }
+      .tb-overlay-title { font-size: 1.15rem; }
+      .tb-overlay-title .tb-grade { margin-left: 6px; }
+      .tb-close {
+        min-height: 54px; padding: 6px 20px; border-radius: 999px;
+        border: 3px solid var(--line); background: var(--surface);
+        font-size: 1.15rem; box-shadow: var(--shadow);
+      }
+      .tb-close:active { transform: translateY(2px); box-shadow: none; }
+      .tb-overlay-slot { flex: 1; min-height: 0; display: flex; }
+      /* オーバーレイの中では カードを 枠いっぱいに 広げ、ステージが
+         のこりの 高さを 使い切る。SVG は 縦横比を 保ったまま
+         （preserveAspectRatio の meet）枠内に 全部 収まる */
+      .tb-overlay .tb-card {
+        flex: 1; min-height: 0; width: 100%; margin-top: 0;
+        display: flex; flex-direction: column;
+      }
+      .tb-overlay .tb-eq { flex: none; }
+      .tb-overlay .tb-stage {
+        flex: 1 1 auto; min-height: 0; width: 100%; max-width: 980px;
+        margin: 4px auto 0; display: flex;
+      }
+      .tb-overlay .tb-stage svg { width: 100%; height: 100%; }
+      .tb-overlay .tb-caption { flex: none; }
+      .tb-overlay .tb-step { flex: none; }
+      .tb-overlay .tb-controls { flex: none; }
+
       [hidden] { display: none !important; }
     </style>
   </head>
@@ -863,7 +906,7 @@
           </div>
           <h3 class="tb-sub">れいだいを えらんでね</h3>
           <div class="choice-row" id="tbExChoices" role="group" aria-label="れいだい"></div>
-          <div class="tb-card">
+          <div class="tb-card" id="tbCard">
             <div class="tb-eq" id="tbEq"></div>
             <div class="tb-stage" id="tbStage" aria-hidden="true"></div>
             <div class="tb-caption" id="tbCaption"></div>
@@ -1035,6 +1078,16 @@
         </div>
       </section>
     </main>
+
+    <!-- きょうかしょの アニメーションを 画面いっぱいに 見せる オーバーレイ。
+         さいせいすると 教科書カード（#tbCard）が ここへ うつってくる -->
+    <div class="tb-overlay" id="tbOverlay" hidden>
+      <div class="tb-overlay-bar">
+        <span class="tb-overlay-title">さんすう きょうかしょ<span class="tb-grade" id="tbOverlayGrade">1ねんせい</span></span>
+        <button class="tb-close" id="tbClose">✕ とじる</button>
+      </div>
+      <div class="tb-overlay-slot" id="tbOverlaySlot"></div>
+    </div>
 
     <script>
       "use strict";
@@ -1548,6 +1601,7 @@
         /* きょうかしょを ひらいていたら とじて、さんすうは ホームに もどす */
         var tbWasOpen = !$("textbookView").hidden;
         tbStop();
+        tbCloseFS();
         $("textbookView").hidden = true;
         if (tbWasOpen && name === "sansu") {
           $("sansuHome").hidden = false;
@@ -2746,10 +2800,11 @@
         kurisage: { 1: [[13, 5], [15, 7], [12, 4], [16, 9]], 2: [[52, 28], [73, 46], [91, 35], [64, 37]] },
         clock: { 1: [[3, 0], [9, 0], [5, 30], [11, 30]], 2: [[3, 15], [8, 40], [10, 5], [6, 50]] }
       };
-      var tb = { unit: "kuriage", ex: 0, dan: 3, mul: 4, step: 0, steps: [], render: null, timer: null, playing: false };
+      var tb = { unit: "kuriage", ex: 0, dan: 3, mul: 4, step: 0, steps: [], render: null, timer: null, playing: false, fsTimer: null, fsOpen: false };
 
       function tbStop() {
         if (tb.timer) { clearInterval(tb.timer); tb.timer = null; }
+        if (tb.fsTimer) { clearTimeout(tb.fsTimer); tb.fsTimer = null; }
         tb.playing = false;
         var p = $("tbPlay");
         if (p) p.innerHTML = "▶<br />さいせい";
@@ -2770,10 +2825,16 @@
       function tbPlayPause() {
         if (tb.playing) { tbStop(); return; }
         if (tb.step >= tb.steps.length - 1) tbSetStep(0);
+        tbOpenFS();
         tb.playing = true;
         $("tbPlay").innerHTML = "⏸<br />とめる";
         tb.timer = setInterval(function () {
-          if (tb.step >= tb.steps.length - 1) { tbStop(); return; }
+          if (tb.step >= tb.steps.length - 1) {
+            tbStop();
+            /* さいごの こたえを 少し 見せてから、もとの 画面に もどる */
+            tb.fsTimer = setTimeout(tbCloseFS, 2400);
+            return;
+          }
           tbSetStep(tb.step + 1);
         }, 1700);
       }
@@ -2781,6 +2842,46 @@
       $("tbNext").addEventListener("click", function () { tbStop(); tbSetStep(tb.step + 1); });
       $("tbPrev").addEventListener("click", function () { tbStop(); tbSetStep(tb.step - 1); });
       $("tbRestart").addEventListener("click", function () { tbStop(); tbSetStep(0); });
+
+      /* ---- 全画面（オーバーレイ）表示 ----
+         カードを そのまま オーバーレイへ うつすので、ボタンや
+         ステップ表示は 今まで通り 全部 動く。もどすときは
+         プレースホルダの 場所へ カードを 差し戻す */
+      var tbCardHome = document.createElement("div");
+      function tbOpenFS() {
+        if (tb.fsOpen) return;
+        tb.fsOpen = true;
+        var card = $("tbCard");
+        card.parentNode.replaceChild(tbCardHome, card);
+        $("tbOverlaySlot").appendChild(card);
+        $("tbOverlayGrade").textContent = grade + "ねんせい";
+        $("tbOverlay").hidden = false;
+        /* 本物の フルスクリーンが 使える 環境では ついでに 使う。
+           使えなくても オーバーレイだけで 画面いっぱいに なる */
+        try {
+          var ov = $("tbOverlay");
+          if (ov.requestFullscreen) {
+            var r = ov.requestFullscreen();
+            if (r && r.catch) r.catch(function () {});
+          }
+        } catch (e) { /* フルスクリーン不可でも オーバーレイで 続ける */ }
+      }
+      function tbCloseFS() {
+        if (tb.fsTimer) { clearTimeout(tb.fsTimer); tb.fsTimer = null; }
+        if (!tb.fsOpen) return;
+        tb.fsOpen = false;
+        tbStop();
+        var card = $("tbCard");
+        tbCardHome.parentNode.replaceChild(card, tbCardHome);
+        $("tbOverlay").hidden = true;
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            var r2 = document.exitFullscreen();
+            if (r2 && r2.catch) r2.catch(function () {});
+          }
+        } catch (e) { /* そのまま 続ける */ }
+      }
+      $("tbClose").addEventListener("click", tbCloseFS);
 
       /* ---- 位取りの 場面（くり上がり・くり下がり共通の 土台） ---- */
       function tbSlotPos(i) { return { x: 30 + (i % 2) * 58, y: 58 + Math.floor(i / 2) * 40 }; }
@@ -3097,6 +3198,7 @@
       });
       $("tbBack").addEventListener("click", function () {
         tbStop();
+        tbCloseFS();
         $("textbookView").hidden = true;
         $("sansuHome").hidden = false;
         window.scrollTo({ top: 0 });

@@ -286,7 +286,7 @@
       }
       @media (prefers-color-scheme: dark) { .feedback { background: rgba(18, 32, 46, 0.9); } }
       .feedback.show { display: grid; }
-      .feedback .mark { font-size: 6.5rem; line-height: 1; font-weight: 800; }
+      .feedback .mark { font-size: 5rem; line-height: 1; font-weight: 800; }
       .feedback.ok .mark { color: var(--green); }
       .feedback.ng .mark { color: var(--pink); }
       .feedback .msg { font-size: 1.5rem; margin-top: 6px; }
@@ -531,17 +531,100 @@
       .speak-mini svg { width: 28px; height: 28px; }
       #englishChoices button .wpic { font-size: 1.9rem; margin-right: 6px; }
 
+      /* フィードバック内の かいせつ と つぎへボタン */
+      .feedback .explain {
+        font-size: 1.12rem; line-height: 1.6; margin: 12px auto 0; max-width: 520px;
+        background: var(--surface-2); border-radius: 14px; padding: 10px 14px;
+      }
+      .next-btn {
+        display: block; margin-left: auto; margin-right: auto;
+        margin-top: 14px; min-height: 58px; padding: 6px 38px;
+        border: none; border-radius: 999px;
+        background: var(--green); color: #fff; font-size: 1.35rem;
+        box-shadow: 0 5px 0 var(--green-dark);
+      }
+      .next-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-dark); }
+      .feedback .speak-mini { margin-left: 0; margin-top: 12px; }
+
+      /* がくねんを えらぶ画面（さいしょの画面） */
+      body:not(.entered) .stampbar, body:not(.entered) .reset-confirm,
+      body:not(.entered) .tabs, body:not(.entered) #panelSansu,
+      body:not(.entered) #panelKanji, body:not(.entered) #panelEnglish { display: none !important; }
+      body.entered #gradeGate { display: none; }
+      #gradeGate { padding-top: 12px; }
+      .gate-title { text-align: center; font-size: 1.55rem; margin: 4px 0 18px; }
+      .grade-pick {
+        display: block; width: 100%; text-align: left; margin: 0 0 14px;
+        padding: 18px 22px; border-radius: var(--radius);
+        border: 3px solid var(--line); background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .grade-pick:active { transform: translateY(2px); box-shadow: none; }
+      .grade-pick.last { border-color: var(--sun); }
+      .grade-pick-name { display: block; font-size: 1.9rem; }
+      .grade-pick small { display: block; color: var(--ink-soft); font-size: 1rem; margin-top: 2px; font-weight: 700; }
+      .grade-pick-stamps { display: block; color: var(--coral-dark); font-size: 1rem; margin-top: 4px; min-height: 1.2em; }
+      @media (prefers-color-scheme: dark) { .grade-pick-stamps { color: var(--sun); } }
+      .grade-btn {
+        min-height: 46px; padding: 4px 16px; border-radius: 999px;
+        background: var(--surface); border: 3px solid var(--line);
+        box-shadow: var(--shadow); font-size: 1rem;
+      }
+      .grade-btn:active { transform: translateY(2px); box-shadow: none; }
+
+      /* 2ねんせいの ヒント：10の まとまりブロック */
+      .ten-block {
+        display: inline-grid; place-items: center; min-width: 46px; height: 34px;
+        border-radius: 9px; font-size: 1.05rem; font-weight: 800; padding: 0 4px;
+        border: 3px solid var(--teal); color: var(--teal-dark); background: #e6f7f7;
+        position: relative; flex: none;
+      }
+      .ten-block.b { border-color: var(--coral); color: var(--coral-dark); background: #fff0ea; }
+      @media (prefers-color-scheme: dark) {
+        .ten-block { background: #17393d; color: #7fe3e3; }
+        .ten-block.b { background: #3a2a33; color: #ffb59f; }
+      }
+      .ten-block.cut { opacity: 0.3; }
+      .ten-block.cut::after {
+        content: "✕"; position: absolute; inset: 0; display: grid; place-items: center;
+        color: var(--ink); font-size: 1.1rem; font-weight: 800; opacity: 1;
+      }
+      .hint-group.tens { max-width: 300px; align-items: center; }
+      .hint-groups.mul .hint-group { max-width: 158px; gap: 4px; }
+      .hint-groups.mul .dot { width: 15px; height: 15px; }
+      #sansuChoicesG2 .choice { flex: 1 1 40%; }
+
       [hidden] { display: none !important; }
     </style>
   </head>
   <body>
     <main class="app">
+      <!-- ============ がくねんを えらぶ（さいしょの画面） ============ -->
+      <div id="gradeGate">
+        <div class="mascot-bar center">
+          <div class="mascot mood-cheer"><span class="mascot-art"></span></div>
+          <div class="bubble">なんねんせい かな？</div>
+        </div>
+        <h2 class="gate-title">がくねんを えらんでね</h2>
+        <button class="grade-pick" data-grade="1" id="gateG1">
+          <span class="grade-pick-name">1ねんせい</span>
+          <small>さんすう（10まで）・かんじ 80じ・えいご</small>
+          <span class="grade-pick-stamps" id="gateStamps1"></span>
+        </button>
+        <button class="grade-pick" data-grade="2" id="gateG2">
+          <span class="grade-pick-name">2ねんせい</span>
+          <small>2けたの けいさん・九九・かんじ 160じ・えいご</small>
+          <span class="grade-pick-stamps" id="gateStamps2"></span>
+        </button>
+      </div>
+
       <div class="stampbar">
         <span class="stamp-count">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb703" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3 6 20.6l1.3-6.7-5-4.7 6.8-.8z"/></svg>
           がんばりスタンプ <b id="stampCount">0</b> こ
         </span>
         <div class="top-actions">
+          <button class="grade-btn" id="gradeBtn">1ねんせい</button>
           <button class="reset-btn" id="resetBtn" aria-label="スタンプと きろくを けす">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
           </button>
@@ -567,6 +650,7 @@
       <!-- ============ さんすう ============ -->
       <section id="panelSansu">
         <div id="sansuHome">
+          <div id="sansuChoicesG1">
           <h2 class="q-title">なにを れんしゅう する？</h2>
           <div class="choice-row" id="opChoices" role="group" aria-label="けいさん の しゅるい">
             <button class="choice selected" data-op="add">たしざん<small>＋</small></button>
@@ -578,6 +662,22 @@
             <button class="choice selected" data-level="1">やさしい<small>10 まで</small></button>
             <button class="choice" data-level="2">ふつう<small>くりあがり・くりさがり</small></button>
             <button class="choice" data-level="3">チャレンジ<small>20 まで</small></button>
+          </div>
+          </div>
+          <div id="sansuChoicesG2" hidden>
+          <h2 class="q-title">なにを れんしゅう する？</h2>
+          <div class="choice-row" id="opChoices2" role="group" aria-label="けいさん の しゅるい">
+            <button class="choice selected" data-op="add">たしざん<small>2けた ＋ 2けた</small></button>
+            <button class="choice" data-op="sub">ひきざん<small>2けた － 2けた</small></button>
+            <button class="choice" data-op="mul">かけざん<small>九九</small></button>
+            <button class="choice" data-op="mix">まぜまぜ<small>＋ － ×</small></button>
+          </div>
+          <h2 class="q-title">レベルを えらんでね</h2>
+          <div class="choice-row" id="levelChoices2" role="group" aria-label="レベル">
+            <button class="choice selected" data-level="1">やさしい<small>くりあがり・くりさがり なし</small></button>
+            <button class="choice" data-level="2">ふつう<small>くりあがり・くりさがり あり</small></button>
+            <button class="choice" data-level="3">チャレンジ<small>おおきい かず・九九 ぜんぶ</small></button>
+          </div>
           </div>
           <h2 class="q-title">モードを えらんでね</h2>
           <div class="choice-row" id="sansuModeChoices" role="group" aria-label="モード">
@@ -614,6 +714,8 @@
                 <div class="mark" id="sansuMark">○</div>
                 <div class="msg" id="sansuMsg"></div>
                 <div class="sub" id="sansuSub"></div>
+                <div class="explain" id="sansuExplain"></div>
+                <button class="next-btn" id="sansuNext">つぎへ ▶</button>
               </div>
             </div>
           </div>
@@ -642,7 +744,7 @@
         <div id="kanjiHome">
           <h2 class="q-title">どうやって あそぶ？</h2>
           <div class="choice-row" id="kanjiModeChoices" role="group" aria-label="かんじ の あそびかた">
-            <button class="choice teal selected" data-kmode="list">いちらん<small>80じ ぜんぶ</small></button>
+            <button class="choice teal selected" data-kmode="list">いちらん<small id="kanjiCountSmall">80じ ぜんぶ</small></button>
             <button class="choice teal" data-kmode="yomi">よみかた<br />クイズ</button>
             <button class="choice teal" data-kmode="kaki">かんじ<br />クイズ</button>
           </div>
@@ -656,7 +758,7 @@
         </div>
 
         <div id="kanjiListView">
-          <p class="note" style="text-align:left; margin:14px 4px 10px;">1ねんせいで ならう かんじは 80じ。タップすると よみかたが でるよ。</p>
+          <p class="note" id="kanjiListNote" style="text-align:left; margin:14px 4px 10px;">1ねんせいで ならう かんじは 80じ。タップすると よみかたが でるよ。</p>
           <div class="kanji-grid" id="kanjiGrid"></div>
           <div class="kanji-detail" id="kanjiDetail" hidden>
             <div class="kanji-detail-top">
@@ -668,6 +770,7 @@
               </div>
             </div>
             <div class="kanji-word"><span class="label" style="color:var(--teal-dark); font-size:0.95rem;">つかう ことば：</span><span id="detailWord"></span><span class="wr" id="detailWordReading"></span></div>
+            <div class="kanji-word" id="detailBunWrap"><span class="label" style="color:var(--teal-dark); font-size:0.95rem;">れいぶん：</span><span id="detailBun"></span></div>
             <div class="detail-nav">
               <button id="detailPrev">← まえ</button>
               <button id="detailNext">つぎ →</button>
@@ -693,6 +796,8 @@
                 <div class="mark" id="kanjiMark">○</div>
                 <div class="msg" id="kanjiMsg"></div>
                 <div class="sub" id="kanjiSub"></div>
+                <div class="explain" id="kanjiExplain"></div>
+                <button class="next-btn" id="kanjiNext">つぎへ ▶</button>
               </div>
             </div>
           </div>
@@ -757,6 +862,9 @@
                 <div class="mark" id="englishMark">○</div>
                 <div class="msg" id="englishMsg"></div>
                 <div class="sub" id="englishSub"></div>
+                <div class="explain" id="englishExplain"></div>
+                <button class="speak-mini" id="englishFbSpeak" aria-label="はつおんを きく"></button>
+                <button class="next-btn" id="englishNext">つぎへ ▶</button>
               </div>
             </div>
           </div>
@@ -925,6 +1033,203 @@
         ["六","ロク","むっつ",4,"六つ","むっつ"]
       ];
 
+      /* 1ねんせい かんじの れいぶん（かんじを キーにした 対応表） */
+      var KANJI1_BUN = {
+        "一": "わたしは 一年生です。", "右": "右手を あげる。", "雨": "雨の日に かさを さす。",
+        "円": "一円玉を ひろった。", "王": "王さまの おしろ。", "音": "音を きく。",
+        "下": "木の下で やすむ。", "火": "火を つける。", "花": "花火が きれい。",
+        "貝": "貝がらを ひろった。", "学": "学校へ いく。", "気": "気持ちが いい。",
+        "九": "九つ かぞえた。", "休": "休みの 日に あそぶ。", "玉": "水玉の かさ。",
+        "金": "金曜日に あう。", "空": "青空が ひろがる。", "月": "月が でた。",
+        "犬": "子犬が はしる。", "見": "空を 見る。", "五": "五つ ある。",
+        "口": "口を あける。", "校": "学校から かえる。", "左": "左手を あげる。",
+        "三": "三つ かぞえる。", "山": "山に のぼる。", "子": "子どもが あそぶ。",
+        "四": "四つ ある。", "糸": "糸を とおす。", "字": "漢字を かく。",
+        "耳": "耳を すます。", "七": "七つ かぞえた。", "車": "車が はしる。",
+        "手": "手を あらう。", "十": "十まで かぞえる。", "出": "外へ 出る。",
+        "女": "女の子が いる。", "小": "小さい 手。", "上": "上を みる。",
+        "森": "森を あるく。", "人": "人が いる。", "水": "水を のむ。",
+        "正": "正しい こたえ。", "生": "先生に きく。", "青": "青い 空。",
+        "夕": "夕方に なった。", "石": "石を ひろう。", "赤": "赤い りんご。",
+        "千": "千円さつが ある。", "川": "川で あそぶ。", "先": "先に いく。",
+        "早": "早く おきる。", "草": "草が のびる。", "足": "足が はやい。",
+        "村": "村に すむ。", "大": "大きい 犬。", "男": "男の子が いる。",
+        "竹": "竹を わる。", "中": "中に はいる。", "虫": "虫を みつけた。",
+        "町": "町を あるく。", "天": "天気が いい。", "田": "田んぼに いく。",
+        "土": "土を さわる。", "二": "二つ ある。", "日": "日が のぼる。",
+        "入": "部屋に 入る。", "年": "一年が たった。", "白": "白い 雲。",
+        "八": "八つ かぞえる。", "百": "百円玉を もらった。", "文": "作文を かく。",
+        "木": "木に のぼる。", "本": "本を よむ。", "名": "名前を かく。",
+        "目": "目を あける。", "立": "ここに 立つ。", "力": "力が ある。",
+        "林": "林を あるく。", "六": "六つ ある。"
+      };
+
+      /* ================= データ：2ねんせいで ならう かんじ 160じ ================= */
+      /* 学習指導要領「学年別漢字配当表」第2学年の 160字。
+         [かんじ, おんよみ, くんよみ, かくすう, ことば, ことばのよみ, れいぶん] */
+      var KANJI2 = [
+        ["引","イン","ひく・ひける",4,"引く","ひく","つなを ひく。"],
+        ["羽","ウ","は・はね",6,"羽","はね","とりの 羽は しろい。"],
+        ["雲","ウン","くも",12,"雲","くも","そらに 雲が うかぶ。"],
+        ["園","エン","その",13,"動物園","どうぶつえん","動物園に いく。"],
+        ["遠","エン・オン","とおい",13,"遠い","とおい","遠い 山が みえる。"],
+        ["何","カ","なに・なん",7,"何","なに","これは 何ですか。"],
+        ["科","カ","―",9,"理科","りか","理科の じっけん。"],
+        ["夏","カ・ゲ","なつ",10,"夏休み","なつやすみ","夏休みが たのしみ。"],
+        ["家","カ・ケ","いえ・や",10,"家","いえ","家に かえる。"],
+        ["歌","カ","うた・うたう",14,"歌","うた","歌を うたう。"],
+        ["画","ガ・カク","えがく",8,"映画","えいが","映画を みる。"],
+        ["回","カイ・エ","まわる・まわす",6,"回る","まわる","こまが 回る。"],
+        ["会","カイ・エ","あう",6,"会う","あう","ともだちに 会う。"],
+        ["海","カイ","うみ",9,"海","うみ","海で およぐ。"],
+        ["絵","カイ・エ","―",12,"絵","え","絵を かく。"],
+        ["外","ガイ・ゲ","そと・ほか・はずす・はずれる",5,"外","そと","外で あそぶ。"],
+        ["角","カク","かど・つの",7,"角","かど","角を まがる。"],
+        ["楽","ガク・ラク","たのしい",13,"楽しい","たのしい","楽しい 一日。"],
+        ["活","カツ","―",9,"生活","せいかつ","生活の しかた。"],
+        ["間","カン・ケン","あいだ・ま",12,"時間","じかん","時間を まもる。"],
+        ["丸","ガン","まる・まるい",3,"丸い","まるい","丸い ボール。"],
+        ["岩","ガン","いわ",8,"岩","いわ","大きな 岩。"],
+        ["顔","ガン","かお",18,"顔","かお","顔を あらう。"],
+        ["汽","キ","―",7,"汽車","きしゃ","汽車に のる。"],
+        ["記","キ","しるす",10,"日記","にっき","日記を かく。"],
+        ["帰","キ","かえる・かえす",10,"帰る","かえる","家に 帰る。"],
+        ["弓","キュウ","ゆみ",3,"弓","ゆみ","弓を ひく。"],
+        ["牛","ギュウ","うし",4,"牛","うし","牛が 草を たべる。"],
+        ["魚","ギョ","うお・さかな",11,"魚","さかな","魚を つる。"],
+        ["京","キョウ・ケイ","―",8,"東京","とうきょう","東京に いく。"],
+        ["強","キョウ・ゴウ","つよい・つよく",11,"強い","つよい","強い かぜ。"],
+        ["教","キョウ","おしえる・おそわる",11,"教える","おしえる","べんきょうを 教える。"],
+        ["近","キン・コン","ちかい",7,"近い","ちかい","近い みせ。"],
+        ["兄","ケイ・キョウ","あに",5,"兄","あに","兄と あそぶ。"],
+        ["形","ケイ・ギョウ","かた・かたち",7,"形","かたち","丸い 形。"],
+        ["計","ケイ","はかる・はからう",9,"時計","とけい","時計を みる。"],
+        ["元","ゲン","もと",4,"元気","げんき","元気に あいさつ。"],
+        ["言","ゲン・ゴン","いう・こと",7,"言う","いう","名まえを 言う。"],
+        ["原","ゲン","はら",10,"野原","のはら","野原を はしる。"],
+        ["戸","コ","と",4,"戸","と","戸を しめる。"],
+        ["古","コ","ふるい",5,"古い","ふるい","古い 本。"],
+        ["午","ゴ","―",4,"午前","ごぜん","午前に でかける。"],
+        ["後","ゴ・コウ","のち・うしろ・あと",9,"後ろ","うしろ","後ろを みる。"],
+        ["語","ゴ","かたる・かたらう",14,"国語","こくご","国語の じゅぎょう。"],
+        ["工","コウ・ク","―",3,"工作","こうさく","工作を する。"],
+        ["公","コウ","おおやけ",4,"公園","こうえん","公園で あそぶ。"],
+        ["広","コウ","ひろい・ひろまる・ひろめる・ひろがる・ひろげる",5,"広い","ひろい","広い へや。"],
+        ["交","コウ","まじわる・まじえる・まじる・まざる・かう・かわす",6,"交番","こうばん","交番の 前。"],
+        ["光","コウ","ひかる・ひかり",6,"光","ひかり","光が さす。"],
+        ["考","コウ","かんがえる",6,"考える","かんがえる","よく 考える。"],
+        ["行","コウ・ギョウ","いく・ゆく・おこなう",6,"行く","いく","学校へ 行く。"],
+        ["高","コウ","たかい・たか・たかまる・たかめる",10,"高い","たかい","高い 山。"],
+        ["黄","オウ・コウ","き・きいろ",11,"黄色","きいろ","黄色い 花。"],
+        ["合","ゴウ・ガッ・カッ","あう・あわせる",6,"合う","あう","こたえが 合う。"],
+        ["谷","コク","たに",7,"谷","たに","谷を のぼる。"],
+        ["国","コク","くに",8,"国","くに","大きな 国。"],
+        ["黒","コク","くろ・くろい",11,"黒い","くろい","黒い ねこ。"],
+        ["今","コン・キン","いま",4,"今","いま","今は 何時ですか。"],
+        ["才","サイ","―",3,"八才","はっさい","わたしは 八才です。"],
+        ["細","サイ","ほそい・ほそく・こまかい・こまか",11,"細い","ほそい","細い 糸。"],
+        ["作","サク・サ","つくる",7,"作る","つくる","おかしを 作る。"],
+        ["算","サン","―",14,"算数","さんすう","算数の べんきょう。"],
+        ["止","シ","とまる・とめる",4,"止まる","とまる","車が 止まる。"],
+        ["市","シ","いち",5,"市場","いちば","市場で かいもの。"],
+        ["矢","シ","や",5,"矢","や","矢を はなつ。"],
+        ["姉","シ","あね",8,"姉","あね","姉と でかける。"],
+        ["思","シ","おもう",9,"思う","おもう","そう 思う。"],
+        ["紙","シ","かみ",10,"紙","かみ","紙に かく。"],
+        ["寺","ジ","てら",6,"寺","てら","寺へ いく。"],
+        ["自","ジ・シ","みずから",6,"自分","じぶん","自分で する。"],
+        ["時","ジ","とき",10,"時","とき","楽しい 時。"],
+        ["室","シツ","むろ",9,"教室","きょうしつ","教室に 入る。"],
+        ["社","シャ","やしろ",7,"神社","じんじゃ","神社に いく。"],
+        ["弱","ジャク","よわい・よわる・よわまる・よわめる",10,"弱い","よわい","弱い かぜ。"],
+        ["首","シュ","くび",9,"首","くび","首を まわす。"],
+        ["秋","シュウ","あき",9,"秋","あき","秋に さく 花。"],
+        ["週","シュウ","―",11,"一週間","いっしゅうかん","一週間は 七日。"],
+        ["春","シュン","はる",9,"春","はる","春に 花が さく。"],
+        ["書","ショ","かく",10,"書く","かく","字を 書く。"],
+        ["少","ショウ","すくない・すこし",4,"少し","すこし","少し まつ。"],
+        ["場","ジョウ","ば",12,"広場","ひろば","広場で あそぶ。"],
+        ["色","ショク・シキ","いろ",6,"色","いろ","赤い 色。"],
+        ["食","ショク","くう・くらう・たべる",9,"食べる","たべる","ごはんを 食べる。"],
+        ["心","シン","こころ",4,"心","こころ","やさしい 心。"],
+        ["新","シン","あたらしい・あらた・にい",13,"新しい","あたらしい","新しい くつ。"],
+        ["親","シン","おや・したしい・したしむ",16,"親","おや","親と はなす。"],
+        ["図","ズ・ト","はかる",7,"地図","ちず","地図を みる。"],
+        ["数","スウ・ス","かず・かぞえる",13,"数","かず","数を かぞえる。"],
+        ["西","セイ・サイ","にし",6,"西","にし","西に 日が しずむ。"],
+        ["声","セイ・ショウ","こえ",7,"声","こえ","大きな 声。"],
+        ["星","セイ・ショウ","ほし",9,"星","ほし","星が ひかる。"],
+        ["晴","セイ","はれる・はらす",12,"晴れる","はれる","空が 晴れる。"],
+        ["切","セツ・サイ","きる・きれる",4,"切る","きる","紙を 切る。"],
+        ["雪","セツ","ゆき",11,"雪","ゆき","雪が ふる。"],
+        ["船","セン","ふね・ふな",11,"船","ふね","船に のる。"],
+        ["線","セン","―",15,"線","せん","線を ひく。"],
+        ["前","ゼン","まえ",9,"前","まえ","前を みる。"],
+        ["組","ソ","くむ・くみ",11,"組","くみ","二年一組です。"],
+        ["走","ソウ","はしる",7,"走る","はしる","速く 走る。"],
+        ["多","タ","おおい",6,"多い","おおい","人が 多い。"],
+        ["太","タイ・タ","ふとい・ふとる",4,"太い","ふとい","太い えんぴつ。"],
+        ["体","タイ・テイ","からだ",7,"体","からだ","体を うごかす。"],
+        ["台","ダイ・タイ","―",5,"台","だい","台の 上に のせる。"],
+        ["地","チ・ジ","―",6,"地面","じめん","地面に すわる。"],
+        ["池","チ","いけ",6,"池","いけ","池に こいが いる。"],
+        ["知","チ","しる",8,"知る","しる","こたえを 知る。"],
+        ["茶","チャ・サ","―",9,"お茶","おちゃ","お茶を のむ。"],
+        ["昼","チュウ","ひる",9,"昼","ひる","昼ごはんを 食べる。"],
+        ["長","チョウ","ながい",8,"長い","ながい","長い 線。"],
+        ["鳥","チョウ","とり",11,"鳥","とり","鳥が とぶ。"],
+        ["朝","チョウ","あさ",12,"朝","あさ","朝 おきる。"],
+        ["直","チョク・ジキ","ただちに・なおす・なおる",8,"直す","なおす","まちがいを 直す。"],
+        ["通","ツウ","とおる・とおす・かよう",10,"通る","とおる","道を 通る。"],
+        ["弟","テイ・ダイ・デ","おとうと",7,"弟","おとうと","弟と あそぶ。"],
+        ["店","テン","みせ",8,"店","みせ","店で 買う。"],
+        ["点","テン","―",9,"点","てん","点を うつ。"],
+        ["電","デン","―",13,"電車","でんしゃ","電車に のる。"],
+        ["刀","トウ","かたな",2,"刀","かたな","刀を もつ。"],
+        ["冬","トウ","ふゆ",5,"冬","ふゆ","冬は さむい。"],
+        ["当","トウ","あたる・あてる",6,"当たる","あたる","たまが 当たる。"],
+        ["東","トウ","ひがし",8,"東","ひがし","東から 日が のぼる。"],
+        ["答","トウ","こたえる・こたえ",12,"答え","こたえ","答えを かく。"],
+        ["頭","トウ・ズ","あたま・かしら",16,"頭","あたま","頭を さげる。"],
+        ["同","ドウ","おなじ",6,"同じ","おなじ","同じ 色。"],
+        ["道","ドウ","みち",12,"道","みち","道を あるく。"],
+        ["読","ドク・トク","よむ",14,"読む","よむ","本を 読む。"],
+        ["内","ナイ・ダイ","うち",4,"内","うち","家の 内。"],
+        ["南","ナン","みなみ",9,"南","みなみ","南に むかう。"],
+        ["肉","ニク","―",6,"肉","にく","肉を やく。"],
+        ["馬","バ","うま",10,"馬","うま","馬が はしる。"],
+        ["売","バイ","うる・うれる",7,"売る","うる","花を 売る。"],
+        ["買","バイ","かう",12,"買う","かう","パンを 買う。"],
+        ["麦","バク","むぎ",7,"麦","むぎ","麦が ゆれる。"],
+        ["半","ハン","なかば",5,"半分","はんぶん","半分に わける。"],
+        ["番","バン","―",12,"一番","いちばん","一番 はやい。"],
+        ["父","フ","ちち",4,"父","ちち","父と はなす。"],
+        ["風","フウ","かぜ・かざ",9,"風","かぜ","風が ふく。"],
+        ["分","ブン・フン","わける・わかる・わかれる",4,"分かる","わかる","問題が 分かる。"],
+        ["聞","ブン","きく・きこえる",14,"聞く","きく","歌を 聞く。"],
+        ["米","ベイ・マイ","こめ",6,"米","こめ","米を とぐ。"],
+        ["歩","ホ","あるく・あゆむ",8,"歩く","あるく","道を 歩く。"],
+        ["母","ボ","はは",5,"母","はは","母と かいもの。"],
+        ["方","ホウ","かた",4,"夕方","ゆうがた","夕方に かえる。"],
+        ["北","ホク","きた",5,"北","きた","北に むかう。"],
+        ["毎","マイ","―",6,"毎日","まいにち","毎日 べんきょうする。"],
+        ["妹","マイ","いもうと",8,"妹","いもうと","妹と あそぶ。"],
+        ["万","マン・バン","―",3,"一万","いちまん","一万えんを もらう。"],
+        ["明","メイ・ミョウ","あかるい・あける・あく",8,"明るい","あかるい","明るい へや。"],
+        ["鳴","メイ","なく・なる・ならす",14,"鳴く","なく","鳥が 鳴く。"],
+        ["毛","モウ","け",4,"毛","け","毛が ふわふわ。"],
+        ["門","モン","かど",8,"門","もん","門を くぐる。"],
+        ["夜","ヤ","よる・よ",8,"夜","よる","夜 星を みる。"],
+        ["野","ヤ","の",11,"野菜","やさい","野菜を 食べる。"],
+        ["友","ユウ","とも",4,"友だち","ともだち","友だちと あそぶ。"],
+        ["用","ヨウ","もちいる",5,"用事","ようじ","用事が ある。"],
+        ["曜","ヨウ","―",18,"日曜日","にちようび","日曜日は 休み。"],
+        ["来","ライ","くる・きたる・きたす",7,"来る","くる","バスが 来る。"],
+        ["里","リ","さと",7,"里","さと","里へ かえる。"],
+        ["理","リ","―",11,"理由","りゆう","理由を はなす。"],
+        ["話","ワ","はなす・はなし",13,"話す","はなす","友だちと 話す。"]
+      ];
+
       /* ================= 共通 ================= */
       var $ = function (id) { return document.getElementById(id); };
       function ri(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
@@ -950,23 +1255,69 @@
           if (parsed && typeof parsed === "object") saveData = parsed;
         }
       } catch (e) { saveData = {}; }
+      /* きろくは 学年ごとに 分けて 持つ。移行前の きろく（トップレベルの
+         stamps / best○○ など）は 1年生の きろくとして 引き継ぐ */
+      function blankGradeRecord() {
+        return { stamps: 0, bestSansu: 0, bestKanji: 0, bestEnglish: 0, op: "add", level: 1, sansuStreak: false, kanjiStreak: false, englishStreak: false };
+      }
+      function numOr0(v) { return (typeof v === "number" && v > 0) ? Math.floor(v) : 0; }
+      var gradeRecords = { 1: blankGradeRecord(), 2: blankGradeRecord() };
+      if (saveData.grades && typeof saveData.grades === "object") {
+        [1, 2].forEach(function (g) {
+          var r = saveData.grades[g];
+          if (r && typeof r === "object") {
+            gradeRecords[g].stamps = numOr0(r.stamps);
+            gradeRecords[g].bestSansu = numOr0(r.bestSansu);
+            gradeRecords[g].bestKanji = numOr0(r.bestKanji);
+            gradeRecords[g].bestEnglish = numOr0(r.bestEnglish);
+            if (r.op === "add" || r.op === "sub" || r.op === "mul" || r.op === "mix") gradeRecords[g].op = r.op;
+            if (r.level === 1 || r.level === 2 || r.level === 3) gradeRecords[g].level = r.level;
+            gradeRecords[g].sansuStreak = !!r.sansuStreak;
+            gradeRecords[g].kanjiStreak = !!r.kanjiStreak;
+            gradeRecords[g].englishStreak = !!r.englishStreak;
+          }
+        });
+      } else {
+        gradeRecords[1].stamps = numOr0(saveData.stamps);
+        gradeRecords[1].bestSansu = numOr0(saveData.bestSansu);
+        gradeRecords[1].bestKanji = numOr0(saveData.bestKanji);
+        gradeRecords[1].bestEnglish = numOr0(saveData.bestEnglish);
+        if (saveData.op === "add" || saveData.op === "sub" || saveData.op === "mix") gradeRecords[1].op = saveData.op;
+        if (saveData.level === 1 || saveData.level === 2 || saveData.level === 3) gradeRecords[1].level = saveData.level;
+        gradeRecords[1].sansuStreak = !!saveData.sansuStreak;
+        gradeRecords[1].kanjiStreak = !!saveData.kanjiStreak;
+        gradeRecords[1].englishStreak = !!saveData.englishStreak;
+      }
+      var grade = saveData.grade === 2 ? 2 : 1;
       function persistSave() {
-        saveData.stamps = stamps;
-        saveData.soundOn = soundOn;
+        gradeRecords[grade].stamps = stamps;
         if (typeof sansu !== "undefined" && sansu) {
-          saveData.bestSansu = sansu.best;
-          saveData.op = sansu.op;
-          saveData.level = sansu.level;
-          saveData.sansuStreak = sansu.streakMode;
+          gradeRecords[grade].bestSansu = sansu.best;
+          gradeRecords[grade].op = sansu.op;
+          gradeRecords[grade].level = sansu.level;
+          gradeRecords[grade].sansuStreak = sansu.streakMode;
         }
         if (typeof kanjiQuiz !== "undefined" && kanjiQuiz) {
-          saveData.bestKanji = kanjiQuiz.best;
-          saveData.kanjiStreak = kanjiQuiz.streakMode;
+          gradeRecords[grade].bestKanji = kanjiQuiz.best;
+          gradeRecords[grade].kanjiStreak = kanjiQuiz.streakMode;
         }
         if (typeof englishQuiz !== "undefined" && englishQuiz) {
-          saveData.bestEnglish = englishQuiz.best;
-          saveData.englishStreak = englishQuiz.streakMode;
+          gradeRecords[grade].bestEnglish = englishQuiz.best;
+          gradeRecords[grade].englishStreak = englishQuiz.streakMode;
         }
+        saveData.grades = gradeRecords;
+        saveData.grade = grade;
+        saveData.soundOn = soundOn;
+        /* 旧フィールドは 1年生の きろくの ミラーとして 残す */
+        saveData.stamps = gradeRecords[1].stamps;
+        saveData.bestSansu = gradeRecords[1].bestSansu;
+        saveData.bestKanji = gradeRecords[1].bestKanji;
+        saveData.bestEnglish = gradeRecords[1].bestEnglish;
+        saveData.op = gradeRecords[1].op;
+        saveData.level = gradeRecords[1].level;
+        saveData.sansuStreak = gradeRecords[1].sansuStreak;
+        saveData.kanjiStreak = gradeRecords[1].kanjiStreak;
+        saveData.englishStreak = gradeRecords[1].englishStreak;
         try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) { /* 保存できなくても遊べる */ }
       }
       function clearSave() {
@@ -974,7 +1325,7 @@
         try { window.localStorage.removeItem(SAVE_KEY); } catch (e) { /* 保存できなくても遊べる */ }
       }
 
-      var stamps = (typeof saveData.stamps === "number" && saveData.stamps > 0) ? Math.floor(saveData.stamps) : 0;
+      var stamps = gradeRecords[grade].stamps;
       function addStamp() {
         stamps++;
         $("stampCount").textContent = stamps;
@@ -991,6 +1342,7 @@
       });
       $("resetYes").addEventListener("click", function () {
         clearSave();
+        gradeRecords = { 1: blankGradeRecord(), 2: blankGradeRecord() };
         stamps = 0;
         $("stampCount").textContent = "0";
         if (typeof sansu !== "undefined" && sansu) sansu.best = 0;
@@ -1000,6 +1352,7 @@
           var el = $(id);
           if (el) el.textContent = "";
         });
+        if (typeof updateGateStamps === "function") updateGateStamps();
         $("resetConfirm").hidden = true;
       });
 
@@ -1187,26 +1540,35 @@
 
       /* ================= さんすう ================= */
       var sansu = {
-        op: "add", level: 1, q: null, input: "",
-        index: 0, score: 0, total: 10, busy: false, hint: false, lastKey: "", combo: 0,
-        streakMode: false, best: (typeof saveData.bestSansu === "number" && saveData.bestSansu > 0) ? Math.floor(saveData.bestSansu) : 0
+        op: gradeRecords[grade].op, level: gradeRecords[grade].level, q: null, input: "",
+        index: 0, score: 0, total: 10, busy: false, hint: false, lastKey: "", combo: 0, lastOk: false,
+        streakMode: gradeRecords[grade].sansuStreak, best: gradeRecords[grade].bestSansu
       };
-      /* たしざん・ひきざん の えらぶボタン */
+      if (grade === 1 && sansu.op === "mul") sansu.op = "add";
+      /* たしざん・ひきざん の えらぶボタン（1ねんせい／2ねんせい 両方の行） */
       (function () {
-        var btns = $("opChoices").querySelectorAll("button");
-        btns.forEach(function (b) {
-          b.addEventListener("click", function () {
-            sansu.op = b.getAttribute("data-op");
-            persistSave();
-            btns.forEach(function (x) { x.classList.toggle("selected", x === b); });
+        ["opChoices", "opChoices2"].forEach(function (cid) {
+          var box = $(cid);
+          if (!box) return;
+          var btns = box.querySelectorAll("button");
+          btns.forEach(function (b) {
+            b.addEventListener("click", function () {
+              sansu.op = b.getAttribute("data-op");
+              persistSave();
+              refreshSansuChoices();
+            });
           });
         });
-        var lbs = $("levelChoices").querySelectorAll("button");
-        lbs.forEach(function (b) {
-          b.addEventListener("click", function () {
-            sansu.level = Number(b.getAttribute("data-level"));
-            persistSave();
-            lbs.forEach(function (x) { x.classList.toggle("selected", x === b); });
+        ["levelChoices", "levelChoices2"].forEach(function (cid) {
+          var box = $(cid);
+          if (!box) return;
+          var lbs = box.querySelectorAll("button");
+          lbs.forEach(function (b) {
+            b.addEventListener("click", function () {
+              sansu.level = Number(b.getAttribute("data-level"));
+              persistSave();
+              refreshSansuChoices();
+            });
           });
         });
       })();
@@ -1226,16 +1588,21 @@
         });
       })();
 
-      /* ほぞんした さんすうの えらびかたを もどす */
-      (function restoreSansuChoices() {
-        if (saveData.op === "add" || saveData.op === "sub" || saveData.op === "mix") sansu.op = saveData.op;
-        if (saveData.level === 1 || saveData.level === 2 || saveData.level === 3) sansu.level = saveData.level;
-        sansu.streakMode = !!saveData.sansuStreak;
-        $("opChoices").querySelectorAll("button").forEach(function (x) {
-          x.classList.toggle("selected", x.getAttribute("data-op") === sansu.op);
+      /* さんすうの えらびかたを 画面に 反映する（学年切り替え時にも使う） */
+      function refreshSansuChoices() {
+        ["opChoices", "opChoices2"].forEach(function (cid) {
+          var box = $(cid);
+          if (!box) return;
+          box.querySelectorAll("button").forEach(function (x) {
+            x.classList.toggle("selected", x.getAttribute("data-op") === sansu.op);
+          });
         });
-        $("levelChoices").querySelectorAll("button").forEach(function (x) {
-          x.classList.toggle("selected", Number(x.getAttribute("data-level")) === sansu.level);
+        ["levelChoices", "levelChoices2"].forEach(function (cid) {
+          var box = $(cid);
+          if (!box) return;
+          box.querySelectorAll("button").forEach(function (x) {
+            x.classList.toggle("selected", Number(x.getAttribute("data-level")) === sansu.level);
+          });
         });
         $("sansuModeChoices").querySelectorAll("button").forEach(function (x) {
           x.classList.toggle("selected", (x.getAttribute("data-smode") === "streak") === sansu.streakMode);
@@ -1243,9 +1610,63 @@
         $("sansuNote").textContent = sansu.streakMode
           ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
           : "10もん に チャレンジしよう！";
-      })();
+        $("sansuChoicesG1").hidden = grade !== 1;
+        $("sansuChoicesG2").hidden = grade !== 2;
+      }
+      refreshSansuChoices();
+
+      /* 2ねんせい：2けたの たしざん・ひきざん と 九九 */
+      function genSansu2() {
+        var op = sansu.op;
+        if (op === "mix") {
+          var r = Math.random();
+          op = r < 0.4 ? "add" : r < 0.8 ? "sub" : "mul";
+        }
+        var a, b, sym, key, tries = 0;
+        do {
+          if (op === "add") {
+            sym = "+";
+            if (sansu.level === 1) {
+              var aT = ri(1, 8), aO = ri(0, 9);
+              var bT = ri(1, 9 - aT), bO = ri(0, 9 - aO);
+              a = aT * 10 + aO; b = bT * 10 + bO;
+            } else if (sansu.level === 2) {
+              a = ri(15, 89);
+              var guardA = 0;
+              do { b = ri(15, 89); guardA++; } while ((a % 10) + (b % 10) < 10 && guardA < 30);
+            } else {
+              a = ri(35, 99); b = ri(35, 99);
+            }
+          } else if (op === "sub") {
+            sym = "-";
+            if (sansu.level === 1) {
+              var aT2 = ri(2, 9), aO2 = ri(0, 9);
+              var bT2 = ri(1, aT2), bO2 = ri(0, aO2);
+              a = aT2 * 10 + aO2; b = bT2 * 10 + bO2;
+              if (b >= a) b = a - 10;
+            } else if (sansu.level === 2) {
+              a = ri(25, 95);
+              var guardS = 0;
+              do { b = ri(15, a - 5); guardS++; } while ((a % 10) >= (b % 10) && guardS < 30);
+            } else {
+              a = ri(45, 99); b = ri(25, a - 5);
+            }
+          } else {
+            sym = "×";
+            if (sansu.level === 1) a = ri(2, 5);
+            else if (sansu.level === 2) a = ri(6, 9);
+            else a = ri(2, 9);
+            b = ri(2, 9);
+          }
+          key = a + sym + b;
+          tries++;
+        } while (key === sansu.lastKey && tries < 8);
+        sansu.lastKey = key;
+        return { a: a, b: b, op: sym, ans: sym === "+" ? a + b : sym === "-" ? a - b : a * b };
+      }
 
       function genSansu() {
+        if (grade === 2) return genSansu2();
         var op = sansu.op;
         if (op === "mix") op = Math.random() < 0.5 ? "+" : "-";
         else op = op === "add" ? "+" : "-";
@@ -1267,6 +1688,48 @@
         return { a: a, b: b, op: op, ans: op === "+" ? a + b : a - b };
       }
 
+      /* こたえの かいせつ（計算の かんがえかた） */
+      function sansuExplain(q) {
+        var a = q.a, b = q.b, ans = q.ans;
+        if (q.op === "×") {
+          var parts = [];
+          for (var i = 0; i < b; i++) parts.push(a);
+          return a + " × " + b + " は、" + a + " を " + b + " かい たすのと おなじ。" +
+            parts.join(" + ") + " = " + ans + "。" + a + " の グループが " + b + " つ あると かんがえよう。";
+        }
+        if (grade === 2) {
+          var aT = Math.floor(a / 10), aO = a % 10, bT = Math.floor(b / 10), bO = b % 10;
+          if (q.op === "+") {
+            if (aO + bO < 10) {
+              return "十のくらいは " + aT + " + " + bT + " = " + (aT + bT) + "、一のくらいは " + aO + " + " + bO + " = " + (aO + bO) + "。あわせて " + ans + "。";
+            }
+            return "一のくらいは " + aO + " + " + bO + " = " + (aO + bO) + "。10 を 十のくらいに くりあげると、十のくらいは " + aT + " + " + bT + " + 1 = " + Math.floor(ans / 10) + "。だから " + ans + "。";
+          }
+          if (aO >= bO) {
+            return "十のくらいは " + aT + " − " + bT + " = " + (aT - bT) + "、一のくらいは " + aO + " − " + bO + " = " + (aO - bO) + "。だから " + ans + "。";
+          }
+          var tensPart = aT - 1 - bT;
+          var s = "一のくらいは " + aO + " から " + bO + " が ひけないので、十のくらいから 10 を かりて " + (aO + 10) + " − " + bO + " = " + (aO + 10 - bO) + "。";
+          s += tensPart > 0 ? "十のくらいは " + (aT - 1) + " − " + bT + " = " + tensPart + "。だから " + ans + "。" : "だから " + ans + "。";
+          return s;
+        }
+        if (q.op === "+") {
+          if (a < 10 && b < 10) {
+            if (a + b <= 10) return a + " と " + b + " を あわせると " + ans + "。ヒントの まるを かぞえて みよう。";
+            var need = 10 - a;
+            return "まず 10 を つくろう。" + a + " に " + need + " を たすと 10。" + b + " は " + need + " と " + (b - need) + " だから、10 と " + (b - need) + " で " + ans + "。";
+          }
+          var ones = a - 10, s2 = ones + b;
+          if (s2 < 10) return a + " は 10 と " + ones + "。" + ones + " と " + b + " を たすと " + s2 + "。10 と あわせて " + ans + "。";
+          return a + " は 10 と " + ones + "。" + ones + " と " + b + " で 10 に なるから、10 が 2つで " + ans + "。";
+        }
+        if (a <= 10) return a + " から " + b + " を とると " + ans + "。ヒントの まるを かぞえて かくにん しよう。";
+        if (a === 20) return "20 は 10 が 2つ。" + b + " を ひくと のこりは " + ans + "。10 の まとまりで かんがえよう。";
+        var rest = a - 10;
+        if (rest >= b) return a + " は 10 と " + rest + "。" + rest + " から " + b + " を ひくと " + (rest - b) + "。10 と あわせて " + ans + "。";
+        return a + " は 10 と " + rest + "。まず 10 から " + b + " を ひくと " + (10 - b) + "。のこりの " + rest + " を たすと " + ans + "。";
+      }
+
       function dotsHTML(n, cls, cutFrom) {
         var s = "";
         for (var i = 0; i < n; i++) {
@@ -1274,10 +1737,37 @@
         }
         return s;
       }
+      /* 2ねんせい用：10の まとまりブロック と ばらの まる */
+      function tenBlocksHTML(n, cls, cutTens, cutOnes) {
+        var tens = Math.floor(n / 10), ones = n % 10, s = "";
+        for (var i = 0; i < tens; i++) {
+          s += '<span class="ten-block ' + cls + (i >= tens - cutTens ? " cut" : "") + '">10</span>';
+        }
+        s += dotsHTML(ones, cls, cutOnes > 0 ? ones - cutOnes : null);
+        return s;
+      }
       function renderSansuHint() {
         var area = $("sansuHint");
         if (!sansu.hint || !sansu.q) { area.innerHTML = ""; return; }
         var q = sansu.q;
+        if (grade === 2) {
+          if (q.op === "×") {
+            var gs = "";
+            for (var gi = 0; gi < q.a; gi++) {
+              if (gi > 0) gs += '<div class="hint-sign">＋</div>';
+              gs += '<div class="hint-group">' + dotsHTML(q.b, "b", null) + "</div>";
+            }
+            area.innerHTML = '<div class="hint-groups mul">' + gs + "</div>";
+          } else if (q.op === "+") {
+            area.innerHTML = '<div class="hint-groups"><div class="hint-group tens">' + tenBlocksHTML(q.a, "a", 0, 0) +
+              '</div><div class="hint-sign">＋</div><div class="hint-group tens">' + tenBlocksHTML(q.b, "b", 0, 0) + "</div></div>";
+          } else {
+            var cutT = Math.floor(q.b / 10) + ((q.a % 10) < (q.b % 10) ? 1 : 0);
+            var cutO = Math.min(q.b % 10, q.a % 10);
+            area.innerHTML = '<div class="hint-groups"><div class="hint-group tens">' + tenBlocksHTML(q.a, "a", cutT, cutO) + "</div></div>";
+          }
+          return;
+        }
         if (q.op === "+") {
           area.innerHTML = '<div class="hint-groups"><div class="hint-group">' + dotsHTML(q.a, "a", null) +
             '</div><div class="hint-sign">＋</div><div class="hint-group">' + dotsHTML(q.b, "b", null) + "</div></div>";
@@ -1295,7 +1785,7 @@
           renderDots($("sansuDots"), sansu.total, sansu.index, sansu.index);
         }
         $("sansuEquation").innerHTML =
-          q.a + " " + (q.op === "+" ? "＋" : "－") + " " + q.b + " ＝ " +
+          q.a + " " + (q.op === "+" ? "＋" : q.op === "×" ? "×" : "－") + " " + q.b + " ＝ " +
           '<span class="ans-box">' + (sansu.input === "" ? "？" : sansu.input) + "</span>";
         $("sansuCheck").disabled = sansu.input === "";
         renderSansuHint();
@@ -1305,7 +1795,8 @@
       function nextSansu() {
         sansu.q = genSansu();
         sansu.input = "";
-        sansu.hint = sansu.level === 1;
+        /* ヒントは レベルに よらず 最初は かくす。「ヒントを みる」で 表示 */
+        sansu.hint = false;
         setMascot("sansuMascot", "sansuBubble", "cheer", startCheers[ri(0, startCheers.length - 1)]);
         renderSansu();
       }
@@ -1369,7 +1860,7 @@
         else if (b.id === "padClear") { sansu.input = ""; }
         else {
           var d = b.getAttribute("data-d");
-          if (d !== null && sansu.input.length < 2) {
+          if (d !== null && sansu.q && sansu.input.length < String(sansu.q.ans).length) {
             if (!(sansu.input === "" && d === "0")) sansu.input += d;
           }
         }
@@ -1399,21 +1890,29 @@
           $("sansuMsg").textContent = "おしい！";
           $("sansuSub").textContent = "こたえは " + sansu.q.ans + " だよ";
         }
-        setTimeout(function () {
-          fb.className = "feedback";
-          sansu.busy = false;
-          if (!ok && sansu.streakMode) { finishSansu(); return; }
-          sansu.index++;
-          if (sansu.index >= sansu.total) finishSansu();
-          else nextSansu();
-        }, ok ? 950 : 1600);
+        sansu.lastOk = ok;
+        $("sansuExplain").textContent = sansuExplain(sansu.q);
+        $("sansuNext").textContent = (!ok && sansu.streakMode) || sansu.index + 1 >= sansu.total ? "けっかを みる" : "つぎへ ▶";
+      });
+      /* フィードバックは 自動では 消えない。「つぎへ」で すすむ */
+      $("sansuNext").addEventListener("click", function () {
+        if (!sansu.busy) return;
+        $("sansuFeedback").className = "feedback";
+        sansu.busy = false;
+        if (!sansu.lastOk && sansu.streakMode) { finishSansu(); return; }
+        sansu.index++;
+        if (sansu.index >= sansu.total) finishSansu();
+        else nextSansu();
       });
 
       /* ================= かんじ：いちらん ================= */
+      /* 今の 学年の かんじリスト */
+      function KJ() { return grade === 2 ? KANJI2 : KANJI; }
+      function kanjiBun(k) { return k[6] || KANJI1_BUN[k[0]] || ""; }
       var detailIndex = -1;
       function showDetail(i) {
         detailIndex = i;
-        var k = KANJI[i];
+        var k = KJ()[i];
         $("kanjiDetail").hidden = false;
         $("detailKanji").textContent = k[0];
         $("detailOn").textContent = k[1];
@@ -1421,13 +1920,19 @@
         $("detailStrokes").textContent = k[3] + " かく";
         $("detailWord").textContent = k[4];
         $("detailWordReading").textContent = "（" + k[5] + "）";
+        var bun = kanjiBun(k);
+        $("detailBun").textContent = bun;
+        $("detailBunWrap").hidden = !bun;
         var cells = $("kanjiGrid").querySelectorAll(".kanji-cell");
         cells.forEach(function (c, j) { c.classList.toggle("selected", j === i); });
         $("kanjiDetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
-      (function buildGrid() {
+      function buildKanjiGrid() {
         var grid = $("kanjiGrid");
-        KANJI.forEach(function (k, i) {
+        grid.innerHTML = "";
+        detailIndex = -1;
+        $("kanjiDetail").hidden = true;
+        KJ().forEach(function (k, i) {
           var b = document.createElement("button");
           b.className = "kanji-cell";
           b.textContent = k[0];
@@ -1435,16 +1940,23 @@
           b.addEventListener("click", function () { showDetail(i); });
           grid.appendChild(b);
         });
-      })();
+      }
+      buildKanjiGrid();
+      function updateKanjiTexts() {
+        var n = KJ().length;
+        $("kanjiListNote").textContent = grade + "ねんせいで ならう かんじは " + n + "じ。タップすると よみかたが でるよ。";
+        $("kanjiCountSmall").textContent = n + "じ ぜんぶ";
+      }
+      updateKanjiTexts();
       $("detailPrev").addEventListener("click", function () {
         if (detailIndex > 0) showDetail(detailIndex - 1);
       });
       $("detailNext").addEventListener("click", function () {
-        if (detailIndex < KANJI.length - 1) showDetail(detailIndex + 1);
+        if (detailIndex < KJ().length - 1) showDetail(detailIndex + 1);
       });
 
       /* ================= かんじ：クイズ ================= */
-      var kanjiQuiz = { mode: "yomi", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, streakMode: !!saveData.kanjiStreak, best: (typeof saveData.bestKanji === "number" && saveData.bestKanji > 0) ? Math.floor(saveData.bestKanji) : 0 };
+      var kanjiQuiz = { mode: "yomi", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, lastOk: false, streakMode: gradeRecords[grade].kanjiStreak, best: gradeRecords[grade].bestKanji };
       (function () {
         var btns = $("kanjiModeChoices").querySelectorAll("button");
         btns.forEach(function (b) {
@@ -1485,17 +1997,18 @@
       })();
 
       function pickKanji(excludeWr) {
-        var pool = KANJI.map(function (k, i) { return i; }).filter(function (i) {
-          return kanjiQuiz.used.indexOf(i) === -1 && (!excludeWr || KANJI[i][5] !== excludeWr);
+        var list = KJ();
+        var pool = list.map(function (k, i) { return i; }).filter(function (i) {
+          return kanjiQuiz.used.indexOf(i) === -1 && (!excludeWr || list[i][5] !== excludeWr);
         });
-        if (!pool.length) pool = KANJI.map(function (k, i) { return i; });
+        if (!pool.length) pool = list.map(function (k, i) { return i; });
         return pool[ri(0, pool.length - 1)];
       }
       function nextKanji() {
         setMascot("kanjiMascot", "kanjiBubble", "cheer", startCheers[ri(0, startCheers.length - 1)]);
         var idx = pickKanji(null);
         kanjiQuiz.used.push(idx);
-        kanjiQuiz.current = KANJI[idx];
+        kanjiQuiz.current = KJ()[idx];
         var prompt = $("kanjiPrompt");
         var choices = $("kanjiChoices");
         if (kanjiQuiz.streakMode) {
@@ -1514,7 +2027,7 @@
           var guard = 0;
           while (opts.length < 3 && guard < 60) {
             guard++;
-            var cand = KANJI[pickKanji(kanjiQuiz.current[5])];
+            var cand = KJ()[pickKanji(kanjiQuiz.current[5])];
             if (opts.indexOf(cand) === -1 && cand[5] !== kanjiQuiz.current[5]) opts.push(cand);
           }
           shuffle(opts).forEach(function (k) {
@@ -1533,7 +2046,7 @@
           var guard2 = 0;
           while (opts2.length < 3 && guard2 < 60) {
             guard2++;
-            var cand2 = KANJI[ri(0, KANJI.length - 1)];
+            var cand2 = KJ()[ri(0, KJ().length - 1)];
             if (opts2.indexOf(cand2) === -1) opts2.push(cand2);
           }
           shuffle(opts2).forEach(function (k) {
@@ -1544,6 +2057,13 @@
             choices.appendChild(b);
           });
         }
+      }
+      /* かんじの かいせつ：よみかた と つかう ことば・れいぶん */
+      function kanjiExplain(k) {
+        var s = "「" + k[0] + "」の よみかた： おんよみ " + k[1] + "、くんよみ " + k[2] + "。つかう ことばは「" + k[4] + "（" + k[5] + "）」。";
+        var bun = kanjiBun(k);
+        if (bun) s += "れいぶん：" + bun;
+        return s;
       }
       function answerKanji(ok, picked) {
         if (kanjiQuiz.busy) return;
@@ -1569,15 +2089,20 @@
           $("kanjiMsg").textContent = "おしい！";
           $("kanjiSub").textContent = "こたえは 「" + (kanjiQuiz.mode === "yomi" ? cur[5] : cur[0]) + "」：" + cur[4] + "（" + cur[5] + "）";
         }
-        setTimeout(function () {
-          fb.className = "feedback";
-          kanjiQuiz.busy = false;
-          if (!ok && kanjiQuiz.streakMode) { finishKanjiQuiz(); return; }
-          kanjiQuiz.index++;
-          if (kanjiQuiz.index >= kanjiQuiz.total) finishKanjiQuiz();
-          else nextKanji();
-        }, ok ? 1100 : 1900);
+        kanjiQuiz.lastOk = ok;
+        $("kanjiExplain").textContent = kanjiExplain(cur);
+        $("kanjiNext").textContent = (!ok && kanjiQuiz.streakMode) || kanjiQuiz.index + 1 >= kanjiQuiz.total ? "けっかを みる" : "つぎへ ▶";
       }
+      /* フィードバックは 自動では 消えない。「つぎへ」で すすむ */
+      $("kanjiNext").addEventListener("click", function () {
+        if (!kanjiQuiz.busy) return;
+        $("kanjiFeedback").className = "feedback";
+        kanjiQuiz.busy = false;
+        if (!kanjiQuiz.lastOk && kanjiQuiz.streakMode) { finishKanjiQuiz(); return; }
+        kanjiQuiz.index++;
+        if (kanjiQuiz.index >= kanjiQuiz.total) finishKanjiQuiz();
+        else nextKanji();
+      });
       function startKanjiQuiz() {
         setQuizMode(true);
         kanjiQuiz.index = 0; kanjiQuiz.score = 0; kanjiQuiz.busy = false; kanjiQuiz.used = []; kanjiQuiz.combo = 0;
@@ -1751,7 +2276,12 @@
       })();
 
       /* えいご クイズ */
-      var englishQuiz = { mode: "listen", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, streakMode: !!saveData.englishStreak, best: (typeof saveData.bestEnglish === "number" && saveData.bestEnglish > 0) ? Math.floor(saveData.bestEnglish) : 0 };
+      var englishQuiz = { mode: "listen", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, lastOk: false, streakMode: gradeRecords[grade].englishStreak, best: gradeRecords[grade].bestEnglish };
+      /* フィードバック内の スピーカーボタン（埋め込み音声があれば それを、なければ 読み上げで 再生） */
+      $("englishFbSpeak").innerHTML = SPEAKER_SVG;
+      $("englishFbSpeak").addEventListener("click", function () {
+        if (englishQuiz.current) speakEn(englishQuiz.current[0]);
+      });
       (function () {
         var btns = $("englishModeChoices").querySelectorAll("button");
         btns.forEach(function (b) {
@@ -1871,15 +2401,21 @@
           $("englishMsg").textContent = "おしい！";
           $("englishSub").textContent = "こたえは " + cur[0] + "（" + cur[1] + "）";
         }
-        setTimeout(function () {
-          fb.className = "feedback";
-          englishQuiz.busy = false;
-          if (!ok && englishQuiz.streakMode) { finishEnglishQuiz(); return; }
-          englishQuiz.index++;
-          if (englishQuiz.index >= englishQuiz.total) finishEnglishQuiz();
-          else nextEnglish();
-        }, ok ? 1100 : 1900);
+        englishQuiz.lastOk = ok;
+        $("englishExplain").textContent = cur[0] + " は 「" + cur[1] + "」と いう いみ。スピーカーを おして おとを きいて、まねして いってみよう。";
+        $("englishNext").textContent = (!ok && englishQuiz.streakMode) || englishQuiz.index + 1 >= englishQuiz.total ? "けっかを みる" : "つぎへ ▶";
       }
+      /* フィードバックは 自動では 消えない。「つぎへ」で すすむ */
+      $("englishNext").addEventListener("click", function () {
+        if (!englishQuiz.busy) return;
+        stopSpeak();
+        $("englishFeedback").className = "feedback";
+        englishQuiz.busy = false;
+        if (!englishQuiz.lastOk && englishQuiz.streakMode) { finishEnglishQuiz(); return; }
+        englishQuiz.index++;
+        if (englishQuiz.index >= englishQuiz.total) finishEnglishQuiz();
+        else nextEnglish();
+      });
       function startEnglishQuiz() {
         setQuizMode(true);
         englishQuiz.index = 0; englishQuiz.score = 0; englishQuiz.busy = false; englishQuiz.used = []; englishQuiz.combo = 0;
@@ -1933,6 +2469,92 @@
         backToEnglishList();
       });
       $("englishBack").addEventListener("click", backToEnglishList);
+
+      /* ================= がくねん えらび ================= */
+      function updateGateStamps() {
+        [1, 2].forEach(function (g) {
+          var el = $("gateStamps" + g);
+          if (el) el.textContent = gradeRecords[g].stamps > 0 ? "がんばりスタンプ " + gradeRecords[g].stamps + " こ" : "";
+          var btn = $("gateG" + g);
+          if (btn) btn.classList.toggle("last", g === grade);
+        });
+        $("gradeBtn").textContent = grade + "ねんせい";
+      }
+      function refreshLenChoices() {
+        $("kanjiLenChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", (x.getAttribute("data-klen") === "streak") === kanjiQuiz.streakMode);
+        });
+        $("englishLenChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", (x.getAttribute("data-elen") === "streak") === englishQuiz.streakMode);
+        });
+      }
+      function resetAllViews() {
+        setQuizMode(false);
+        stopSpeak();
+        $("sansuHome").hidden = false;
+        $("sansuQuiz").hidden = true;
+        $("sansuResult").hidden = true;
+        $("kanjiHome").hidden = false;
+        $("kanjiListView").hidden = false;
+        $("kanjiQuiz").hidden = true;
+        $("kanjiResult").hidden = true;
+        $("kanjiLenRow").hidden = true;
+        $("kanjiModeChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", x.getAttribute("data-kmode") === "list");
+        });
+        $("englishHome").hidden = false;
+        $("englishListView").hidden = false;
+        $("englishQuiz").hidden = true;
+        $("englishResult").hidden = true;
+        $("englishLenRow").hidden = true;
+        $("englishModeChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", x.getAttribute("data-emode") === "list");
+        });
+      }
+      /* えらんだ 学年の きろく・設定を 読み込んで 画面に 反映する */
+      function loadGradeState() {
+        stamps = gradeRecords[grade].stamps;
+        $("stampCount").textContent = stamps;
+        sansu.best = gradeRecords[grade].bestSansu;
+        kanjiQuiz.best = gradeRecords[grade].bestKanji;
+        englishQuiz.best = gradeRecords[grade].bestEnglish;
+        sansu.op = gradeRecords[grade].op;
+        sansu.level = gradeRecords[grade].level;
+        sansu.streakMode = gradeRecords[grade].sansuStreak;
+        if (grade === 1 && sansu.op === "mul") sansu.op = "add";
+        kanjiQuiz.streakMode = gradeRecords[grade].kanjiStreak;
+        englishQuiz.streakMode = gradeRecords[grade].englishStreak;
+        refreshSansuChoices();
+        refreshLenChoices();
+        buildKanjiGrid();
+        updateKanjiTexts();
+        updateGateStamps();
+      }
+      function enterGrade(g) {
+        persistSave();
+        grade = g;
+        loadGradeState();
+        resetAllViews();
+        document.body.classList.add("entered");
+        var t = saveData.tab;
+        switchTab(t === "kanji" || t === "english" ? t : "sansu");
+        persistSave();
+        window.scrollTo({ top: 0 });
+      }
+      $("gateG1").addEventListener("click", function () { enterGrade(1); });
+      $("gateG2").addEventListener("click", function () { enterGrade(2); });
+      /* あとから 学年を かえる ボタン：いったん えらぶ画面に もどる */
+      $("gradeBtn").addEventListener("click", function () {
+        persistSave();
+        setQuizMode(false);
+        stopSpeak();
+        ["sansuFeedback", "kanjiFeedback", "englishFeedback"].forEach(function (id) { $(id).className = "feedback"; });
+        sansu.busy = false; kanjiQuiz.busy = false; englishQuiz.busy = false;
+        updateGateStamps();
+        document.body.classList.remove("entered");
+        window.scrollTo({ top: 0 });
+      });
+      updateGateStamps();
 
       /* 前回ひらいていた きょうかを もどす（さんすうのときは そのまま） */
       if (saveData.tab === "kanji" || saveData.tab === "english") switchTab(saveData.tab);

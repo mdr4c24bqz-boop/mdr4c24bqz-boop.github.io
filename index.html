@@ -767,6 +767,10 @@
               <button class="choice teal" data-klen="streak">れんぞくチャレンジ<small>まちがえるまで つづく</small></button>
             </div>
           </div>
+          <div id="kanjiStartRow" hidden>
+            <button class="big-start teal" id="kanjiStart">▶ スタート</button>
+            <p class="note" id="kanjiStartNote">10もん に チャレンジしよう！</p>
+          </div>
         </div>
 
         <div id="kanjiListView">
@@ -848,6 +852,10 @@
               <button class="choice pink selected" data-elen="normal">10もん<small>きまった かずで おわり</small></button>
               <button class="choice pink" data-elen="streak">れんぞくチャレンジ<small>まちがえるまで つづく</small></button>
             </div>
+          </div>
+          <div id="englishStartRow" hidden>
+            <button class="big-start pink" id="englishStart">▶ スタート</button>
+            <p class="note" id="englishStartNote">10もん に チャレンジしよう！</p>
           </div>
         </div>
 
@@ -2056,10 +2064,11 @@
               $("kanjiResult").hidden = true;
               $("kanjiListView").hidden = false;
               $("kanjiLenRow").hidden = true;
+              $("kanjiStartRow").hidden = true;
             } else {
               kanjiQuiz.mode = m;
               $("kanjiLenRow").hidden = false;
-              startKanjiQuiz();
+              $("kanjiStartRow").hidden = false;
             }
             window.scrollTo({ top: 0 });
           });
@@ -2074,13 +2083,18 @@
             kanjiQuiz.streakMode = b.getAttribute("data-klen") === "streak";
             persistSave();
             lbs.forEach(function (x) { x.classList.toggle("selected", x === b); });
-            if (!$("kanjiQuiz").hidden || !$("kanjiResult").hidden) startKanjiQuiz();
+            $("kanjiStartNote").textContent = kanjiQuiz.streakMode
+              ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+              : "10もん に チャレンジしよう！";
           });
         });
         /* ほぞんした ながさの えらびかたを もどす */
         lbs.forEach(function (x) {
           x.classList.toggle("selected", (x.getAttribute("data-klen") === "streak") === kanjiQuiz.streakMode);
         });
+        $("kanjiStartNote").textContent = kanjiQuiz.streakMode
+          ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+          : "10もん に チャレンジしよう！";
       })();
 
       function pickKanji(excludeWr) {
@@ -2224,6 +2238,7 @@
         }
         window.scrollTo({ top: 0 });
       }
+      $("kanjiStart").addEventListener("click", startKanjiQuiz);
       $("kanjiAgain").addEventListener("click", startKanjiQuiz);
       function backToKanjiList() {
         setQuizMode(false);
@@ -2232,6 +2247,7 @@
         $("kanjiResult").hidden = true;
         $("kanjiListView").hidden = false;
         $("kanjiLenRow").hidden = true;
+        $("kanjiStartRow").hidden = true;
         var btns = $("kanjiModeChoices").querySelectorAll("button");
         btns.forEach(function (x) { x.classList.toggle("selected", x.getAttribute("data-kmode") === "list"); });
         window.scrollTo({ top: 0 });
@@ -2382,10 +2398,11 @@
               $("englishResult").hidden = true;
               $("englishListView").hidden = false;
               $("englishLenRow").hidden = true;
+              $("englishStartRow").hidden = true;
             } else {
               englishQuiz.mode = m;
               $("englishLenRow").hidden = false;
-              startEnglishQuiz();
+              $("englishStartRow").hidden = false;
             }
             window.scrollTo({ top: 0 });
           });
@@ -2396,13 +2413,18 @@
             englishQuiz.streakMode = b.getAttribute("data-elen") === "streak";
             persistSave();
             lbs.forEach(function (x) { x.classList.toggle("selected", x === b); });
-            if (!$("englishQuiz").hidden || !$("englishResult").hidden) startEnglishQuiz();
+            $("englishStartNote").textContent = englishQuiz.streakMode
+              ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+              : "10もん に チャレンジしよう！";
           });
         });
         /* ほぞんした ながさの えらびかたを もどす */
         lbs.forEach(function (x) {
           x.classList.toggle("selected", (x.getAttribute("data-elen") === "streak") === englishQuiz.streakMode);
         });
+        $("englishStartNote").textContent = englishQuiz.streakMode
+          ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+          : "10もん に チャレンジしよう！";
       })();
 
       function pickEnglish() {
@@ -2538,6 +2560,7 @@
         }
         window.scrollTo({ top: 0 });
       }
+      $("englishStart").addEventListener("click", startEnglishQuiz);
       $("englishAgain").addEventListener("click", startEnglishQuiz);
       function backToEnglishList() {
         setQuizMode(false);
@@ -2547,6 +2570,7 @@
         $("englishResult").hidden = true;
         $("englishListView").hidden = false;
         $("englishLenRow").hidden = true;
+        $("englishStartRow").hidden = true;
         var btns = $("englishModeChoices").querySelectorAll("button");
         btns.forEach(function (x) { x.classList.toggle("selected", x.getAttribute("data-emode") === "list"); });
         window.scrollTo({ top: 0 });
@@ -2574,6 +2598,12 @@
         $("englishLenChoices").querySelectorAll("button").forEach(function (x) {
           x.classList.toggle("selected", (x.getAttribute("data-elen") === "streak") === englishQuiz.streakMode);
         });
+        $("kanjiStartNote").textContent = kanjiQuiz.streakMode
+          ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+          : "10もん に チャレンジしよう！";
+        $("englishStartNote").textContent = englishQuiz.streakMode
+          ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+          : "10もん に チャレンジしよう！";
       }
       function resetAllViews() {
         setQuizMode(false);
@@ -2586,6 +2616,7 @@
         $("kanjiQuiz").hidden = true;
         $("kanjiResult").hidden = true;
         $("kanjiLenRow").hidden = true;
+        $("kanjiStartRow").hidden = true;
         $("kanjiModeChoices").querySelectorAll("button").forEach(function (x) {
           x.classList.toggle("selected", x.getAttribute("data-kmode") === "list");
         });
@@ -2594,6 +2625,7 @@
         $("englishQuiz").hidden = true;
         $("englishResult").hidden = true;
         $("englishLenRow").hidden = true;
+        $("englishStartRow").hidden = true;
         $("englishModeChoices").querySelectorAll("button").forEach(function (x) {
           x.classList.toggle("selected", x.getAttribute("data-emode") === "list");
         });

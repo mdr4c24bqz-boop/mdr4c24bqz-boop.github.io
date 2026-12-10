@@ -96,7 +96,7 @@
       /* 縦スクロールできるのはこの内側の領域だけ。スクロールは領域の
          中で完結させ、端まで来ても全体へ伝わらせない（縦の突き抜け防止）。
          横方向は常に隠して、横スライドの余地もなくす */
-      #sansuHome, #sansuResult, #kanjiResult, #englishResult, #textbookView, #tableView, #kanjiBookView, #englishBookView, #abcView, #kanaView, #progHome, #progPlay { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+      #sansuHome, #sansuResult, #kanjiResult, #englishResult, #textbookView, #tableView, #kanjiBookView, #englishBookView, #abcView, #kanaView, #progHome, #progMazeHome, #progPlay, #progGame { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
       #kanjiListView, #englishListView { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
       /* クイズ中は教科タブを隠して、答えるための縦幅を確保する */
       body.quiz-mode .tabs { display: none; }
@@ -1131,12 +1131,16 @@
       .ks-info { max-width: 560px; margin: 16px auto 0; background: var(--surface); border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; }
       /* なりたち パネル（かきじゅん オーバーレイ内） */
       .ks-nari { max-width: 560px; margin: 14px auto 0; background: var(--surface); border: 3px solid var(--teal); border-radius: 20px; padding: 14px 16px; }
-      /* ================= プログラミング（めいれいパズル） ================= */
+      /* ================= プログラミング ================= */
+      :root { --prog: #7250c8; --prog-dark: #573a9e; --prog-soft: #f1ebfd; --prog-ink: #5d3fb0; }
+      @media (prefers-color-scheme: dark) { :root { --prog-soft: #2c2344; --prog-ink: #cdbcff; } }
       .tabs { grid-template-columns: 1fr 1fr; }
       .tab[data-tab="prog"] .tab-mark { background: #7c5cd6; font-size: 0.95rem; }
       .tab.active[data-tab="prog"] { border-color: #7c5cd6; background: #f1ebfd; }
       @media (prefers-color-scheme: dark) { .tab.active[data-tab="prog"] { background: #2c2344; } }
-      #progHome, #progPlay { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+      body:not(.entered) #panelProg { display: none !important; }
+      #panelProg { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #progHome, #progMazeHome, #progPlay, #progGame { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-bottom: 14px; }
       .prog-stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 16px; }
       .prog-stage-btn { min-height: 74px; border-radius: var(--radius); border: 3px solid var(--line); background: var(--surface); box-shadow: var(--shadow); padding: 8px 10px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
       .prog-stage-btn:active { transform: translateY(2px); box-shadow: none; }
@@ -1146,7 +1150,7 @@
       .prog-stage-btn.locked { opacity: 0.55; }
       .prog-howto { background: var(--surface); border: 3px solid var(--line); border-radius: var(--radius); padding: 12px 16px; line-height: 1.7; font-size: 1.02rem; }
       .prog-howto b { color: #7c5cd6; }
-      .prog-board-wrap { position: relative; width: min(94vw, 440px); margin: 10px auto 4px; }
+      .prog-board-wrap { position: relative; width: min(94vw, 440px, 62vh); margin: 10px auto 4px; }
       .prog-board { display: grid; gap: 4px; }
       .prog-cell { aspect-ratio: 1; border-radius: 10px; background: #e3efe6; display: grid; place-items: center; font-size: clamp(1rem, 6vw, 1.7rem); }
       @media (prefers-color-scheme: dark) { .prog-cell { background: #274434; } }
@@ -1166,7 +1170,8 @@
       @media (prefers-color-scheme: dark) { .prog-msg.err { color: #ff9d85; } }
       .prog-msg.ok { color: var(--green); font-weight: bold; }
       .prog-run-row { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 6px 0 4px; }
-      .big-start.prog { background: #7c5cd6; }
+      .big-start.prog { background: var(--prog); box-shadow: 0 6px 0 var(--prog-dark); }
+      .big-start.prog:active { box-shadow: 0 2px 0 var(--prog-dark); }
       .prog-sub { font-size: 1.15rem; margin: 16px 4px 8px; }
       .prog-sub span { font-size: 0.95rem; color: var(--ink); opacity: 0.75; }
       .prog-palette { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -1200,6 +1205,253 @@
       .prog-result-stars { font-size: 2.2rem; }
       .prog-result-text { font-size: 1.3rem; margin: 6px 0 12px; }
       .prog-result-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+      /* プログラミング入口：4つの ゲーム */
+      .prog-intro { margin: 0 4px 12px; color: var(--ink-soft); font-size: 1.02rem; }
+      .prog-game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .prog-game-card {
+        --game: var(--prog); --game-soft: var(--prog-soft);
+        display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+        background: var(--surface); border: 3px solid var(--game); border-radius: 22px; box-shadow: var(--shadow);
+      }
+      .prog-game-card.pattern { --game: #007d7d; --game-soft: #e2f5f3; }
+      .prog-game-card.ifgame { --game: #d94f30; --game-soft: #fff0ea; }
+      .prog-game-card.bug { --game: #248a50; --game-soft: #e8f7ee; }
+      @media (prefers-color-scheme: dark) {
+        .prog-game-card.pattern { --game-soft: #17393d; }
+        .prog-game-card.ifgame { --game-soft: #3a2a33; }
+        .prog-game-card.bug { --game-soft: #17382a; }
+      }
+      .prog-game-art {
+        min-height: 70px; padding: 8px 10px; display: flex; align-items: center; justify-content: center; gap: 7px;
+        background: var(--game-soft); font-size: 2.15rem; line-height: 1; text-align: center;
+      }
+      .prog-game-art .art-arrow { color: var(--game); font-size: 1.45rem; }
+      .prog-game-art .art-q {
+        display: grid; place-items: center; width: 42px; height: 42px; border: 3px dashed var(--game);
+        border-radius: 12px; color: var(--game); background: var(--surface); font-size: 1.55rem;
+      }
+      .prog-game-card-body { display: flex; flex: 1; flex-direction: column; padding: 10px 12px 12px; }
+      .prog-game-name { margin: 0; font-size: 1.24rem; line-height: 1.3; }
+      .prog-game-desc { margin: 3px 0 5px; color: var(--ink-soft); font-size: 0.94rem; line-height: 1.45; }
+      .prog-game-record { min-height: 1.45em; margin-bottom: 8px; color: var(--prog-ink); font-size: 0.92rem; }
+      .prog-game-record .on { color: #d98e00; }
+      .prog-game-actions { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 8px; margin-top: auto; }
+      .prog-play-btn, .prog-card-help {
+        min-height: 52px; min-width: 0; padding: 5px 7px; border-radius: 14px; font-size: 1.02rem; box-shadow: var(--shadow);
+      }
+      .prog-play-btn { border: 3px solid var(--game); background: var(--game); color: #fff; }
+      .prog-card-help { border: 3px solid var(--line); background: var(--surface); }
+      .prog-play-btn:active, .prog-card-help:active { transform: translateY(2px); box-shadow: none; }
+      .prog-screen-bar { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+      .prog-screen-bar .tb-back { flex: 1; width: auto; min-width: 0; margin: 0; }
+      .prog-help-btn {
+        flex: none; min-height: 54px; padding: 5px 16px; border-radius: var(--radius);
+        border: 3px solid var(--prog); background: var(--prog-soft); color: var(--prog-ink);
+        font-size: 1.05rem; box-shadow: var(--shadow);
+      }
+      .prog-help-btn:active { transform: translateY(2px); box-shadow: none; }
+      .prog-first-guide {
+        margin: 10px auto 0; max-width: 560px; padding: 9px 14px; text-align: center;
+        background: var(--surface-2); border: 3px solid var(--sun); border-radius: 16px; font-size: 1.08rem;
+      }
+      .prog-first-guide b { color: var(--prog-ink); }
+
+      /* あそびかた（全画面。説明だけが 縦スクロールする） */
+      .prog-help-overlay {
+        position: fixed; inset: 0; z-index: 80; background: var(--bg);
+        display: flex; flex-direction: column; padding: 10px 12px;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 12px);
+      }
+      .prog-help-inner { width: 100%; max-width: 760px; min-height: 0; margin: 0 auto; display: flex; flex: 1; flex-direction: column; }
+      #progHelpBody {
+        flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none;
+        touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 2px 2px 18px;
+      }
+      .prog-help-lead { margin: 2px 4px 12px; font-size: 1.12rem; line-height: 1.6; }
+      .prog-demo-card, .prog-example-card {
+        background: var(--surface); border: 3px solid var(--prog); border-radius: 22px;
+        padding: 14px; box-shadow: var(--shadow); margin-bottom: 14px;
+      }
+      .prog-demo-title { margin: 0 0 10px; font-size: 1.2rem; color: var(--prog-ink); }
+      .prog-demo-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 16px; align-items: center; }
+      .prog-demo-commands { display: flex; flex-direction: column; gap: 6px; }
+      .prog-demo-slot {
+        min-height: 44px; border: 3px dashed var(--line); border-radius: 12px;
+        display: flex; align-items: center; padding: 3px 11px; color: var(--ink-soft); font-size: 1rem;
+      }
+      .prog-demo-slot.filled { border-style: solid; border-color: transparent; color: #fff; }
+      .prog-demo-slot.f { background: var(--green-dark); }
+      .prog-demo-slot.r, .prog-demo-slot.l { background: var(--teal-dark); }
+      .prog-demo-slot.now { outline: 4px solid var(--sun); outline-offset: 1px; }
+      .prog-demo-caption {
+        min-height: 3.1em; margin: 12px 0 8px; padding: 9px 13px; display: grid; place-items: center; text-align: center;
+        background: var(--prog-soft); border-radius: 15px; font-size: 1.1rem; line-height: 1.5;
+      }
+      .prog-demo-controls { display: flex; gap: 9px; flex-wrap: wrap; }
+      .prog-demo-controls .big-start { flex: 1 1 180px; width: auto; min-height: 60px; margin: 0; font-size: 1.22rem; }
+      .prog-demo-controls .ghost-btn { flex: 1 1 150px; min-height: 60px; font-size: 1.08rem; }
+      .prog-help-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+      .prog-help-step { background: var(--surface); border: 3px solid var(--line); border-radius: 19px; padding: 12px 14px; }
+      .prog-help-step.wide { grid-column: 1 / -1; border-color: var(--prog); }
+      .prog-help-step h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 7px; font-size: 1.12rem; line-height: 1.35; }
+      .prog-step-num {
+        flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+        background: var(--prog); color: #fff; font-size: 1rem;
+      }
+      .prog-help-step p { margin: 5px 0; line-height: 1.65; font-size: 1rem; }
+      .prog-help-step b { color: var(--prog-ink); }
+      .prog-help-visual { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 9px 0 3px; font-size: 1.35rem; }
+      .prog-help-chip { display: inline-flex; align-items: center; min-height: 42px; padding: 4px 11px; border-radius: 11px; color: #fff; font-size: 0.98rem; }
+      .prog-help-chip.f { background: var(--green-dark); }
+      .prog-help-chip.turn { background: var(--teal-dark); }
+      .prog-help-chip.rep { background: var(--prog); }
+      .prog-help-chip.plain { background: var(--surface-2); color: var(--ink); border: 2px solid var(--line); }
+      .prog-repeat-example { display: inline-block; border: 3px solid var(--prog); border-radius: 16px; padding: 8px; background: var(--prog-soft); }
+      .prog-repeat-example .inside { display: flex; width: max-content; margin: 7px 0 0 20px; }
+
+      /* 小さな 盤面（説明の見本・バグさがし共通） */
+      .prog-mini-board { position: relative; display: grid; width: 100%; max-width: 360px; margin: 0 auto; }
+      .prog-mini-cell {
+        aspect-ratio: 1; min-width: 0; display: grid; place-items: center;
+        background: #e3efe6; background-clip: padding-box; border: 2px solid transparent; border-radius: 13px;
+        font-size: clamp(1.05rem, 5vw, 1.75rem); line-height: 1;
+      }
+      @media (prefers-color-scheme: dark) { .prog-mini-cell { background: #274434; background-clip: padding-box; } }
+      .prog-mini-cell.wall { background: #9ccc8f; background-clip: padding-box; }
+      @media (prefers-color-scheme: dark) { .prog-mini-cell.wall { background: #38663f; background-clip: padding-box; } }
+      .prog-mini-cell.goal { background: var(--sun); background-clip: padding-box; box-shadow: inset 0 0 0 3px #e09f00; }
+      .prog-mini-cat {
+        position: absolute; z-index: 2; display: grid; place-items: center; pointer-events: none;
+        transition: left 0.3s ease, top 0.3s ease;
+      }
+      .prog-mini-cat .prog-cat-face { font-size: clamp(1.1rem, 5vw, 1.7rem); }
+      .prog-mini-cat.bump .prog-cat-face { animation: progBump 0.45s ease; border-color: var(--coral); }
+      @media (prefers-reduced-motion: reduce) { .prog-mini-cat { transition: none; } .prog-mini-cat.bump .prog-cat-face { animation: none; } }
+
+      /* 新しい3ゲーム共通 */
+      .prog-game-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 6px; }
+      .prog-game-head h2 { margin: 0; font-size: 1.32rem; }
+      .prog-game-progress { flex: none; padding: 4px 13px; border-radius: 999px; background: var(--prog-soft); color: var(--prog-ink); font-size: 1rem; }
+      #progGameDots { justify-content: flex-start; margin: 0 3px 10px; }
+      .prog-question-card { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: var(--shadow); }
+      .prog-question-title { margin: 0 0 4px; text-align: center; font-size: 1.3rem; line-height: 1.4; }
+      .prog-question-sub { margin: 0 0 12px; text-align: center; color: var(--ink-soft); font-size: 0.98rem; }
+      .prog-token-visual { display: grid; place-items: center; min-height: 1.35em; line-height: 1; }
+      .prog-shape { display: block; width: 38px; max-width: 76%; height: auto; aspect-ratio: 1; }
+      .prog-choice .prog-shape { width: 44px; }
+      .prog-if-now .prog-shape { width: 50px; }
+      .prog-shape.circle { border-radius: 50%; }
+      .prog-shape.square { border-radius: 7px; }
+      .prog-shape.triangle { clip-path: polygon(50% 2%, 98% 96%, 2% 96%); }
+      .prog-shape.diamond { border-radius: 6px; transform: rotate(45deg) scale(0.78); }
+      .prog-sequence { display: grid; gap: 5px; margin: 8px 0 16px; }
+      .prog-seq-cell {
+        position: relative; min-width: 0; aspect-ratio: 0.9; display: grid; place-items: center;
+        background: var(--surface-2); border: 3px solid var(--line); border-radius: 15px;
+        font-size: clamp(1.35rem, 6vw, 2.35rem); overflow: hidden;
+      }
+      .prog-seq-cell.cycle-start:not(:first-child) { box-shadow: -5px 0 0 var(--prog-soft); }
+      .prog-seq-cell.blank { background: var(--prog-soft); border-color: var(--prog); border-style: dashed; color: var(--prog-ink); }
+      .prog-seq-cell.filled { border-style: solid; border-color: var(--green); background: #e8f7ee; }
+      @media (prefers-color-scheme: dark) { .prog-seq-cell.filled { background: #17382a; } }
+      .prog-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .prog-choice-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .prog-choice {
+        min-height: 96px; min-width: 0; padding: 9px 7px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 5px;
+        background: var(--surface); border: 3px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+        font-size: 1.02rem; line-height: 1.3;
+      }
+      .prog-choice .prog-token-visual { font-size: 2.65rem; }
+      .prog-choice:active { transform: translateY(2px); box-shadow: none; }
+      .prog-choice.correct { border-color: var(--green); background: #e8f7ee; }
+      .prog-choice.wrong { border-color: var(--coral); background: #fff0ea; opacity: 0.62; }
+      @media (prefers-color-scheme: dark) {
+        .prog-choice.correct { background: #17382a; }
+        .prog-choice.wrong { background: #3a2a33; }
+      }
+      .prog-choice:disabled { cursor: default; }
+      .prog-game-feedback {
+        margin-top: 12px; padding: 12px 15px; border-radius: 17px; font-size: 1.1rem; line-height: 1.6; text-align: center;
+        background: var(--surface-2); border: 3px solid var(--sun);
+      }
+      .prog-game-feedback.ok { background: #e8f7ee; border-color: var(--green); }
+      @media (prefers-color-scheme: dark) { .prog-game-feedback.ok { background: #17382a; } }
+      #progGameNext { min-height: 66px; margin-top: 12px; font-size: 1.35rem; }
+      .prog-if-now {
+        display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px auto 13px;
+        max-width: 420px; padding: 10px 16px; background: var(--surface-2); border: 3px solid var(--sun); border-radius: 19px;
+      }
+      .prog-if-now .prog-token-visual { font-size: 3.2rem; }
+      .prog-if-now small { display: block; color: var(--ink-soft); font-size: 0.9rem; }
+      .prog-if-now b { font-size: 1.25rem; }
+      .prog-rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .prog-rule { padding: 11px 12px; background: var(--prog-soft); border: 3px solid var(--line); border-radius: 17px; text-align: center; line-height: 1.5; }
+      .prog-rule .rule-when { min-height: 2.7em; display: grid; place-items: center; font-size: 1.02rem; }
+      .prog-rule .rule-icon { display: block; font-size: 1.8rem; line-height: 1.15; }
+      .prog-rule .rule-arrow { color: var(--prog-ink); font-size: 1.25rem; line-height: 1.2; }
+      .prog-rule .rule-then { font-size: 1.08rem; }
+      .prog-bug-layout { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 16px; align-items: start; }
+      .prog-bug-watch { width: 100%; min-height: 56px; margin-top: 10px; font-size: 1.08rem; }
+      .prog-bug-commands { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+      .prog-bug-cmd {
+        min-height: 52px; min-width: 0; padding: 5px 8px; display: flex; align-items: center; gap: 7px; text-align: left;
+        border: 3px solid transparent; border-radius: 13px; color: #fff; font-size: 0.98rem; line-height: 1.25; box-shadow: var(--shadow);
+      }
+      .prog-bug-cmd.f { background: var(--green-dark); }
+      .prog-bug-cmd.r, .prog-bug-cmd.l { background: var(--teal-dark); }
+      .prog-bug-cmd .cmd-num {
+        flex: none; display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%;
+        background: #fff; color: var(--ink); font-size: 0.9rem;
+      }
+      .prog-bug-cmd.selected { outline: 4px solid var(--sun); outline-offset: 1px; }
+      .prog-bug-cmd.now { outline: 4px solid var(--sun); outline-offset: 1px; }
+      .prog-bug-cmd.bad { outline: 4px solid var(--coral); outline-offset: 1px; }
+      .prog-bug-cmd.fixed { outline: 4px solid var(--sun); outline-offset: 1px; }
+      .prog-bug-cmd:active { transform: translateY(2px); box-shadow: none; }
+      .prog-fix-panel { margin-top: 13px; padding: 12px; background: var(--prog-soft); border: 3px solid var(--prog); border-radius: 18px; }
+      .prog-fix-panel h3 { margin: 0 0 9px; text-align: center; font-size: 1.12rem; }
+      .prog-fix-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .prog-fix-choice { min-height: 60px; min-width: 0; padding: 6px 5px; border: 3px solid transparent; border-radius: 14px; color: #fff; font-size: 1rem; box-shadow: var(--shadow); }
+      .prog-fix-choice.f { background: var(--green-dark); }
+      .prog-fix-choice.r, .prog-fix-choice.l { background: var(--teal-dark); }
+      .prog-fix-choice:active { transform: translateY(2px); box-shadow: none; }
+      .prog-game-result .result-stars { font-size: 3rem; }
+      .prog-game-result .big-start { margin-top: 0; }
+      /* Fireタブレット横持ちなど、高さの低い横画面では
+         盤面・選択肢・操作ボタンが できるだけ一緒に見える高さにする */
+      @media (orientation: landscape) and (min-width: 700px) and (max-height: 620px) {
+        .prog-intro { margin-bottom: 8px; }
+        .prog-game-art { min-height: 56px; padding: 5px 10px; font-size: 1.9rem; }
+        .prog-game-card-body { padding: 8px 11px 10px; }
+        .prog-game-record { margin-bottom: 6px; }
+        .prog-play-btn, .prog-card-help { min-height: 48px; }
+        .prog-screen-bar { margin-bottom: 6px; }
+        .prog-screen-bar .tb-back, .prog-help-btn { min-height: 50px; }
+        .prog-help-lead { margin-bottom: 8px; font-size: 1.05rem; }
+        .prog-demo-card, .prog-example-card { padding: 10px 12px; margin-bottom: 10px; }
+        .prog-demo-title { margin-bottom: 7px; }
+        .prog-demo-commands { gap: 4px; }
+        .prog-demo-slot { min-height: 39px; }
+        .prog-demo-caption { min-height: 2.6em; margin: 8px 0 7px; padding: 7px 11px; }
+        .prog-demo-controls .big-start, .prog-demo-controls .ghost-btn { min-height: 54px; }
+        .prog-game-head { margin: 2px 2px 4px; }
+        #progGameDots { margin-bottom: 7px; }
+        .prog-question-card { padding: 10px 12px; }
+        .prog-question-sub { margin-bottom: 8px; }
+        .prog-sequence { margin: 4px 0 10px; }
+        .prog-seq-cell { aspect-ratio: 1.12; }
+        .prog-choice { min-height: 82px; padding: 6px; }
+        .prog-if-now { margin-bottom: 9px; padding: 7px 14px; }
+        .prog-rule-grid { margin-bottom: 10px; }
+        .prog-rule { padding: 8px 10px; }
+        .prog-rule .rule-when { min-height: 2.25em; }
+        .prog-mini-board { max-width: 320px; }
+        .prog-bug-commands { gap: 5px; }
+        .prog-bug-cmd { min-height: 45px; padding: 3px 7px; }
+        .prog-bug-watch { min-height: 50px; margin-top: 7px; }
+      }
       /* きれいに書くコツ パネル（書き順・書き方の 詳細画面 共通） */
       .tips-panel { max-width: 560px; margin: 14px auto 0; background: var(--surface); border: 3px solid var(--sun); border-radius: 20px; padding: 12px 16px; font-size: 1.1rem; line-height: 1.65; }
       .tips-panel .tips-head { font-size: 1.02rem; font-weight: bold; color: #b97e00; margin-bottom: 4px; }
@@ -1264,7 +1516,7 @@
         #kanjiHome, #englishHome, #kanjiListView, #englishListView {
           flex: none; overflow: visible;
         }
-        #kanjiListView, #englishListView, #sansuHome, #progHome, #progPlay { padding-bottom: 12px; }
+        #kanjiListView, #englishListView, #sansuHome, #progHome, #progMazeHome, #progPlay, #progGame { padding-bottom: 14px; }
         /* クイズは収まれば画面いっぱい、はみ出す高さなら縮まずに
            パネルスクロールで下のボタンへ到達できる */
         #sansuQuiz, #kanjiQuiz, #englishQuiz { flex: 1 0 auto; }
@@ -1329,6 +1581,39 @@
         .tb-controls { grid-template-columns: 1.15fr 0.85fr 1.2fr 0.85fr; gap: 7px; }
         .tb-controls button { min-height: 54px; font-size: 0.95rem; padding: 4px 0; }
         .ks-stage { width: min(300px, 80vw, 46vh); }
+
+        /* プログラミング：狭い縦画面では 1列に積み、内側の
+           スクロール領域で 下の操作ボタンまで 必ず到達できる */
+        .prog-game-grid { grid-template-columns: 1fr; gap: 10px; }
+        .prog-game-art { min-height: 62px; font-size: 1.95rem; }
+        .prog-screen-bar { gap: 7px; }
+        .prog-screen-bar .tb-back { min-height: 52px; font-size: 1rem; padding: 4px 8px; }
+        .prog-help-btn { min-height: 52px; padding: 4px 11px; font-size: 0.98rem; white-space: nowrap; }
+        .prog-help-overlay { padding: 8px 10px; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 10px); }
+        .prog-demo-card, .prog-example-card { padding: 11px; }
+        .prog-demo-layout { grid-template-columns: 1fr; gap: 12px; }
+        .prog-demo-commands { display: grid; grid-template-columns: 1fr 1fr; }
+        .prog-demo-slot { min-height: 46px; padding: 3px 8px; font-size: 0.94rem; }
+        .prog-help-steps { grid-template-columns: 1fr; }
+        .prog-game-head h2 { font-size: 1.18rem; }
+        .prog-game-progress { font-size: 0.92rem; padding: 3px 10px; }
+        .prog-question-card { padding: 11px; }
+        .prog-question-title { font-size: 1.16rem; }
+        .prog-sequence { gap: 3px; }
+        .prog-seq-cell { border-width: 2px; border-radius: 11px; font-size: clamp(1.08rem, 5.6vw, 1.8rem); }
+        .prog-shape { width: 30px; }
+        .prog-choice .prog-shape { width: 40px; }
+        .prog-if-now .prog-shape { width: 46px; }
+        .prog-choice-grid { gap: 7px; }
+        .prog-choice { min-height: 88px; font-size: 0.94rem; }
+        .prog-choice .prog-token-visual { font-size: 2.25rem; }
+        .prog-rule-grid { gap: 7px; }
+        .prog-rule { padding: 9px 7px; }
+        .prog-bug-layout { grid-template-columns: 1fr; gap: 12px; }
+        .prog-bug-cmd { min-height: 52px; font-size: 0.92rem; padding: 4px 6px; gap: 5px; }
+        .prog-bug-cmd .cmd-num { width: 27px; height: 27px; }
+        .prog-fix-choices { grid-template-columns: 0.78fr 1.11fr 1.11fr; gap: 6px; }
+        .prog-fix-choice { font-size: min(0.9rem, 3.6vw); white-space: nowrap; }
       }
 
       [hidden] { display: none !important; }
@@ -1783,25 +2068,32 @@
           </div>
         </div>
       </section>
-      <!-- ============ プログラミング（めいれいパズル） ============ -->
+      <!-- ============ プログラミング（4つの ゲーム） ============ -->
       <section id="panelProg" hidden>
         <div id="progHome">
-          <h2 class="q-title">ステージを えらぼう</h2>
+          <h2 class="q-title">ゲームを えらぼう</h2>
+          <p class="prog-intro">ねこと いっしょに、じゅんばん・くりかえし・もしも・バグさがしで あそぼう。はじめての ときは「？ あそびかた」を みてね。</p>
+          <div class="prog-game-grid" id="progGameGrid"></div>
+        </div>
+
+        <div id="progMazeHome" hidden>
+          <div class="prog-screen-bar">
+            <button class="ghost-btn tb-back" id="progMazeBack">← ゲームを えらぶ</button>
+            <button class="prog-help-btn" id="progMazeHomeHelp">？ あそびかた</button>
+          </div>
+          <h2 class="q-title">めいれいパズル</h2>
           <p class="note" style="text-align:left; margin:0 4px 10px;">めいれいブロックを ならべて、ねこを ゴール（⭐）まで みちびこう。かべ（🌲）に ぶつかると しっぱいだよ。</p>
           <div class="prog-stage-grid" id="progStageGrid"></div>
-          <div class="prog-howto">
-            <b>あそびかた</b><br />
-            ① ステージを えらぶ<br />
-            ② 「すすむ」「みぎをむく」「ひだりをむく」の ブロックを ならべる<br />
-            ③ ▶スタートを おすと、ねこが めいれいの とおりに うごくよ<br />
-            ステージ5からは「<b>くりかえし</b>」ブロックも つかえるよ。くりかえしを タップすると、その なかに ブロックを いれられるよ。
-          </div>
         </div>
 
         <div id="progPlay" hidden>
-          <button class="ghost-btn tb-back" id="progBack">← ステージを えらぶ</button>
+          <div class="prog-screen-bar">
+            <button class="ghost-btn tb-back" id="progBack">← ステージを えらぶ</button>
+            <button class="prog-help-btn" id="progPlayHelp">？ あそびかた</button>
+          </div>
           <h2 class="q-title" id="progTitle"></h2>
           <p class="note" style="text-align:left; margin:0 4px;" id="progHint"></p>
+          <div class="prog-first-guide" id="progFirstGuide" hidden></div>
           <div class="prog-board-wrap" id="progBoardWrap">
             <div class="prog-board" id="progBoard"></div>
             <div class="prog-cat" id="progCat"><div class="prog-cat-face">🐱</div><span class="prog-cat-dir" id="progCatDir">▶</span></div>
@@ -1832,8 +2124,34 @@
           <div class="prog-list" id="progList"></div>
           <button class="ghost-btn" id="progClearBlocks">ブロックを ぜんぶ けす</button>
         </div>
+
+        <div id="progGame" hidden>
+          <div class="prog-screen-bar">
+            <button class="ghost-btn tb-back" id="progGameBack">← ゲームを えらぶ</button>
+            <button class="prog-help-btn" id="progGameHelp">？ あそびかた</button>
+          </div>
+          <div class="prog-game-head">
+            <h2 id="progGameTitle"></h2>
+            <span class="prog-game-progress" id="progGameProgress"></span>
+          </div>
+          <div class="progress-dots" id="progGameDots" aria-hidden="true"></div>
+          <div id="progGameBody"></div>
+          <div class="prog-game-feedback" id="progGameFeedback" hidden></div>
+          <button class="big-start prog" id="progGameNext" hidden>つぎへ →</button>
+        </div>
       </section>
     </main>
+
+    <!-- プログラミングの あそびかた（見本アニメーションつき） -->
+    <div class="prog-help-overlay" id="progHelpOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="progHelpTitle">
+      <div class="prog-help-inner">
+        <div class="tb-overlay-bar">
+          <span class="tb-overlay-title" id="progHelpTitle">あそびかた</span>
+          <button class="tb-close" id="progHelpClose">✕ とじる</button>
+        </div>
+        <div id="progHelpBody"></div>
+      </div>
+    </div>
 
     <!-- きょうかしょの アニメーションを 画面いっぱいに 見せる オーバーレイ。
          さいせいすると 教科書カード（#tbCard）が ここへ うつってくる -->
@@ -1986,7 +2304,7 @@
          選ぶので、Fire横持ちでは これらは素通りして 今まで通りの
          判定になり、狭い画面では 内側の いちらん等（自然な高さで
          overflow:visible）を素通りして パネル自体がスクロールする */
-      var SCROLL_IDS = ["gradeGate", "panelSansu", "panelKanji", "panelEnglish", "panelProg", "sansuHome", "sansuResult", "kanjiResult", "englishResult", "kanjiListView", "englishListView", "textbookView", "tableView", "kanjiBookView", "englishBookView", "ksBody", "abcView", "abcBody", "kanaView", "kanaBody", "progHome", "progPlay", "sansuFeedback", "kanjiFeedback", "englishFeedback"];
+      var SCROLL_IDS = ["gradeGate", "panelSansu", "panelKanji", "panelEnglish", "panelProg", "sansuHome", "sansuResult", "kanjiResult", "englishResult", "kanjiListView", "englishListView", "textbookView", "tableView", "kanjiBookView", "englishBookView", "ksBody", "abcView", "abcBody", "kanaView", "kanaBody", "progHome", "progMazeHome", "progPlay", "progGame", "progHelpBody", "sansuFeedback", "kanjiFeedback", "englishFeedback"];
       var touchScroller = null;
       var lastTouchY = null;
       function findScroller(el) {
@@ -2776,7 +3094,7 @@
         }
         saveData.tab = name;
         persistSave();
-        if (typeof progStopRun === "function") progStopRun();
+        if (typeof progStopAll === "function") progStopAll();
         $("tabSansu").classList.toggle("active", name === "sansu");
         $("tabKanji").classList.toggle("active", name === "kanji");
         $("tabEnglish").classList.toggle("active", name === "english");
@@ -7103,9 +7421,12 @@
         $("englishQuiz").hidden = true;
         $("englishResult").hidden = true;
         $("englishLenRow").hidden = true;
-        if (typeof progStopRun === "function") progStopRun();
+        if (typeof progStopAll === "function") progStopAll();
         $("progHome").hidden = false;
+        $("progMazeHome").hidden = true;
         $("progPlay").hidden = true;
+        $("progGame").hidden = true;
+        $("progHelpOverlay").hidden = true;
         $("englishStartRow").hidden = true;
         $("englishModeChoices").querySelectorAll("button").forEach(function (x) {
           x.classList.toggle("selected", x.getAttribute("data-emode") === "list");
@@ -7165,7 +7486,7 @@
         abcCloseOverlay();
         kanaCloseOverlay();
         abcSongStop();
-        if (typeof progStopRun === "function") progStopRun();
+        if (typeof progStopAll === "function") progStopAll();
         ["sansuFeedback", "kanjiFeedback", "englishFeedback"].forEach(function (id) { $(id).className = "feedback"; });
         sansu.busy = false; kanjiQuiz.busy = false; englishQuiz.busy = false;
         updateGateStamps();
@@ -7174,9 +7495,11 @@
       });
       updateGateStamps();
 
-      /* ================= プログラミング（めいれいパズル） =================
-         命令ブロックを 並べて 猫を ゴールまで 導く パズル。
-         学年共通（学年きろくとは 別に、saveData.prog に クリア記録を 保存）。
+      /* ================= プログラミング =================
+         既存の めいれいパズルに、もようの くりかえし／もしも わけ／
+         バグさがしを 加えた 学年共通コーナー。学年きろくとは 別に
+         saveData.prog へ保存し、既存の cleared（10ステージ）は
+         そのまま、games だけを 後から足す。
          命令：F=すすむ、R=みぎをむく、L=ひだりをむく、
          REP=くりかえし（なかに 命令を 入れられる、入れ子は なし） */
       var PROG_STAGES = [
@@ -7191,9 +7514,25 @@
         { title: "かべを まわりこめ", hint: "かべの すきまは 下に あるよ。ブロックは 11こまで。", dir: 1, max: 11, repeat: true, rows: ["..#..", "S.#.G", "..#..", "..#..", "....."] },
         { title: "さいごの めいろ", hint: "いちばん ながい みち。くりかえしを フル活用しよう！ブロックは 17こまで。", dir: 1, max: 17, repeat: true, rows: ["S......", "######.", ".......", ".######", ".......", "......G"] }
       ];
-      var progSave = { cleared: {} };
-      if (saveData.prog && typeof saveData.prog === "object" && saveData.prog.cleared && typeof saveData.prog.cleared === "object") {
-        progSave.cleared = saveData.prog.cleared;
+      function progBlankGameRecord() { return { best: 0, cleared: false, plays: 0 }; }
+      function progBlankSave() {
+        return { cleared: {}, games: { pattern: progBlankGameRecord(), ifgame: progBlankGameRecord(), bug: progBlankGameRecord() } };
+      }
+      var progSave = progBlankSave();
+      if (saveData.prog && typeof saveData.prog === "object") {
+        if (saveData.prog.cleared && typeof saveData.prog.cleared === "object") {
+          progSave.cleared = saveData.prog.cleared;
+        }
+        if (saveData.prog.games && typeof saveData.prog.games === "object") {
+          ["pattern", "ifgame", "bug"].forEach(function (kind) {
+            var r = saveData.prog.games[kind];
+            if (r && typeof r === "object") {
+              progSave.games[kind].best = Math.min(8, numOr0(r.best));
+              progSave.games[kind].cleared = !!r.cleared;
+              progSave.games[kind].plays = numOr0(r.plays);
+            }
+          });
+        }
       }
       var prog = {
         stage: -1, list: [], programs: {}, sel: null, nextId: 1,
@@ -7263,8 +7602,8 @@
         }
         progResetCat();
         progRenderList();
-        $("progHome").hidden = true;
-        $("progPlay").hidden = false;
+        progShowView("progPlay");
+        setQuizMode(true);
         requestAnimationFrame(function () { progPlaceCat(false); });
         $("progPlay").scrollTop = 0;
       }
@@ -7307,6 +7646,21 @@
       }
       function progTargetList() { return prog.sel ? prog.sel.body : prog.list; }
 
+      function progUpdateFirstGuide() {
+        var guide = $("progFirstGuide");
+        guide.hidden = prog.stage !== 0;
+        if (prog.stage !== 0) return;
+        var onlyForward = prog.list.every(function (b) { return b.t === "F"; });
+        if (!prog.list.length) {
+          guide.innerHTML = "① したの <b>「⬆ すすむ」</b>を おしてみよう";
+        } else if (onlyForward && prog.list.length < 3) {
+          guide.innerHTML = "② ⭐まで あと <b>" + (3 - prog.list.length) + "マス</b>。「⬆ すすむ」を もう " + (3 - prog.list.length) + "かい";
+        } else if (onlyForward && prog.list.length === 3) {
+          guide.innerHTML = "③ できた！ <b>「▶ スタート」</b>を おそう";
+        } else {
+          guide.innerHTML = "⭐まで まっすぐ <b>3マス</b>。まちがえたら ブロックの <b>✕</b>で なおせるよ";
+        }
+      }
       function progRenderList() {
         var st = PROG_STAGES[prog.stage];
         var wrap = $("progList");
@@ -7321,6 +7675,7 @@
         $("progTarget").innerHTML = prog.sel
           ? "いまは <b>くりかえしの なか</b>に ついかされるよ。（くりかえしを もういちど タップすると メインに もどる）"
           : "ブロックは <b>メイン</b>に ついかされるよ。" + (st && st.repeat ? "「くりかえし」を タップすると、その なかに いれられるよ。" : "");
+        progUpdateFirstGuide();
       }
       function progMiniBtn(label, title, fn) {
         var b = document.createElement("button");
@@ -7469,6 +7824,7 @@
             persistSave();
             if (first) addStamp();
             progBuildStageGrid();
+            progBuildGameGrid();
             $("progNext").style.display = prog.stage < PROG_STAGES.length - 1 ? "" : "none";
             $("progResult").hidden = false;
             confetti($("progResultCard"));
@@ -7521,9 +7877,7 @@
       $("progBack").addEventListener("click", function () {
         progStopRun();
         prog.programs[prog.stage] = prog.list;
-        progBuildStageGrid();
-        $("progPlay").hidden = true;
-        $("progHome").hidden = false;
+        progOpenMazeHome();
       });
       $("progNext").addEventListener("click", function () {
         if (prog.stage < PROG_STAGES.length - 1) progOpenStage(prog.stage + 1);
@@ -7537,13 +7891,764 @@
       });
       window.addEventListener("resize", function () { if (prog.cur && prog.stage >= 0) progPlaceCat(false); });
 
+
+      /* ---------- プログラミング入口と 共通ナビゲーション ---------- */
+      var PROG_GAME_META = {
+        maze: { name: "めいれいパズル", desc: "ブロックを ならべて、ねこを ゴールへ", art: '🐱 <span class="art-arrow">➜</span> ⭐' },
+        pattern: { name: "もようの くりかえし", desc: "おなじ ならびを みつけて、？を えらぼう", art: '🍎 🍌 🍎 <span class="art-q">?</span>' },
+        ifgame: { name: "もしも わけ", desc: "ルールを みて、ぴったりの いきさきへ", art: '🌧️ <span class="art-arrow">➜</span> ☂️' },
+        bug: { name: "バグさがし", desc: "まちがえた めいれいを 1つ なおそう", art: '🐱 🔍 ⭐' }
+      };
+      var progGame = { kind: null, idx: 0, score: 0, wrong: false, locked: false, selectedBug: -1, bugBad: -1, bugCommands: [], board: null, bugFinishing: false };
+      var progHelp = { kind: null, timer: null, board: null, demo: null };
+
+      function progShowView(id) {
+        ["progHome", "progMazeHome", "progPlay", "progGame"].forEach(function (viewId) {
+          $(viewId).hidden = viewId !== id;
+        });
+        $(id).scrollTop = 0;
+      }
+      function progStopBoard(board) {
+        if (!board) return;
+        if (board.timer) { clearTimeout(board.timer); board.timer = null; }
+        board.running = false;
+      }
+      function progStopHelpDemo() {
+        if (typeof progHelp === "undefined" || !progHelp) return;
+        if (progHelp.timer) { clearTimeout(progHelp.timer); progHelp.timer = null; }
+        progStopBoard(progHelp.board);
+      }
+      function progStopAll() {
+        if (typeof prog !== "undefined" && prog) progStopRun();
+        if (typeof progGame !== "undefined" && progGame) progStopBoard(progGame.board);
+        progStopHelpDemo();
+        var overlay = $("progHelpOverlay");
+        if (overlay) overlay.hidden = true;
+      }
+      function progOpenHome() {
+        progStopAll();
+        setQuizMode(false);
+        progBuildGameGrid();
+        progShowView("progHome");
+      }
+      function progOpenMazeHome() {
+        progStopAll();
+        setQuizMode(false);
+        progBuildStageGrid();
+        progShowView("progMazeHome");
+      }
+      function progStarsForScore(score) { return score >= 8 ? 3 : score >= 6 ? 2 : score >= 4 ? 1 : 0; }
+      function progSmallStars(score) {
+        var n = progStarsForScore(score), s = "";
+        for (var i = 0; i < 3; i++) s += '<span class="' + (i < n ? "on" : "") + '">★</span>';
+        return s;
+      }
+      function progBuildGameGrid() {
+        var grid = $("progGameGrid");
+        grid.innerHTML = "";
+        ["maze", "pattern", "ifgame", "bug"].forEach(function (kind) {
+          var meta = PROG_GAME_META[kind];
+          var record = "";
+          if (kind === "maze") {
+            var cleared = 0;
+            PROG_STAGES.forEach(function (_, i) { if (progStageCleared(i)) cleared++; });
+            record = cleared ? "⭐ " + cleared + " / 10 ステージ クリア" : "10ステージ・見本つき";
+          } else if (progSave.games[kind].cleared) {
+            record = progSmallStars(progSave.games[kind].best) + "　さいこう " + progSave.games[kind].best + " / 8";
+          } else {
+            record = "8もん・まちがえても だいじょうぶ";
+          }
+          var card = document.createElement("div");
+          card.className = "prog-game-card " + kind;
+          card.innerHTML =
+            '<div class="prog-game-art" aria-hidden="true">' + meta.art + "</div>" +
+            '<div class="prog-game-card-body"><h3 class="prog-game-name">' + meta.name + "</h3>" +
+            '<p class="prog-game-desc">' + meta.desc + "</p>" +
+            '<div class="prog-game-record">' + record + "</div>" +
+            '<div class="prog-game-actions">' +
+            '<button class="prog-play-btn" data-prog-play="' + kind + '">▶ あそぶ</button>' +
+            '<button class="prog-card-help" data-prog-help="' + kind + '">？ あそびかた</button>' +
+            "</div></div>";
+          card.querySelector("[data-prog-play]").addEventListener("click", function () {
+            if (kind === "maze") progOpenMazeHome();
+            else progStartGame(kind);
+          });
+          card.querySelector("[data-prog-help]").addEventListener("click", function () { progOpenHelp(kind); });
+          grid.appendChild(card);
+        });
+      }
+
+      /* ---------- 小さな盤面と アニメーション ---------- */
+      function progPlaceMiniCat(board, anim) {
+        var cat = board.cat;
+        if (!anim) cat.style.transition = "none";
+        cat.style.width = (100 / board.cur.cols) + "%";
+        cat.style.height = (100 / board.cur.rows) + "%";
+        cat.style.left = (board.x * 100 / board.cur.cols) + "%";
+        cat.style.top = (board.y * 100 / board.cur.rows) + "%";
+        board.dirEl.style.transform = "rotate(" + ((board.dir - 1) * 90) + "deg)";
+        if (!anim) { void cat.offsetWidth; cat.style.transition = ""; }
+      }
+      function progCreateMiniBoard(rows, dir) {
+        var cur = progParseStage({ rows: rows });
+        var el = document.createElement("div");
+        el.className = "prog-mini-board";
+        el.style.gridTemplateColumns = "repeat(" + cur.cols + ", minmax(0, 1fr))";
+        for (var y = 0; y < cur.rows; y++) {
+          for (var x = 0; x < cur.cols; x++) {
+            var cell = document.createElement("div");
+            cell.className = "prog-mini-cell";
+            if (cur.walls[x + "," + y]) { cell.classList.add("wall"); cell.textContent = "🌲"; }
+            if (x === cur.gx && y === cur.gy) { cell.classList.add("goal"); cell.textContent = "⭐"; }
+            el.appendChild(cell);
+          }
+        }
+        var cat = document.createElement("div");
+        cat.className = "prog-mini-cat";
+        cat.innerHTML = '<div class="prog-cat-face">🐱</div><span class="prog-cat-dir">▶</span>';
+        el.appendChild(cat);
+        var board = {
+          el: el, cat: cat, dirEl: cat.querySelector(".prog-cat-dir"), cur: cur,
+          x: cur.sx, y: cur.sy, dir: dir, startDir: dir, timer: null, running: false
+        };
+        progPlaceMiniCat(board, false);
+        return board;
+      }
+      function progResetMiniBoard(board) {
+        progStopBoard(board);
+        board.x = board.cur.sx; board.y = board.cur.sy; board.dir = board.startDir;
+        board.cat.classList.remove("bump");
+        progPlaceMiniCat(board, false);
+      }
+      function progAnimateMini(board, commands, options) {
+        options = options || {};
+        progResetMiniBoard(board);
+        board.running = true;
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var speed = reduced ? 0.35 : 1;
+        var idx = 0;
+        function done(result, index) {
+          board.running = false;
+          board.timer = null;
+          if (options.onDone) options.onDone(result, index);
+        }
+        function step() {
+          if (!board.running) return;
+          if (idx >= commands.length) { done("end", commands.length); return; }
+          var i = idx++;
+          var cmd = commands[i];
+          if (options.onStep) options.onStep(i, cmd);
+          if (cmd === "R" || cmd === "L") {
+            board.dir = (board.dir + (cmd === "R" ? 1 : 3)) % 4;
+            progPlaceMiniCat(board, true);
+            board.timer = setTimeout(step, 300 * speed);
+            return;
+          }
+          var nx = board.x + PROG_DIRS[board.dir][0];
+          var ny = board.y + PROG_DIRS[board.dir][1];
+          if (nx < 0 || ny < 0 || nx >= board.cur.cols || ny >= board.cur.rows || board.cur.walls[nx + "," + ny]) {
+            board.cat.classList.remove("bump"); void board.cat.offsetWidth; board.cat.classList.add("bump");
+            board.timer = setTimeout(function () { done("bump", i); }, 480 * speed);
+            return;
+          }
+          board.x = nx; board.y = ny;
+          progPlaceMiniCat(board, true);
+          if (board.x === board.cur.gx && board.y === board.cur.gy) {
+            board.timer = setTimeout(function () { done("goal", i); }, 380 * speed);
+          } else {
+            board.timer = setTimeout(step, 380 * speed);
+          }
+        }
+        board.timer = setTimeout(step, (options.firstDelay || 280) * speed);
+      }
+
+      /* ---------- あそびかた ---------- */
+      function progHelpStep(num, title, body, wide) {
+        return '<div class="prog-help-step' + (wide ? " wide" : "") + '"><h3><span class="prog-step-num">' + num + "</span>" + title + "</h3>" + body + "</div>";
+      }
+      function progBuildMazeHelp(body) {
+        body.innerHTML =
+          '<p class="prog-help-lead">ねこは、自分では みちを きめられないよ。めいれいを <b>じゅんばんに ならべて</b>、⭐まで つれていこう。</p>' +
+          '<div class="prog-demo-card"><h3 class="prog-demo-title">まずは 見本を みてみよう</h3>' +
+          '<div class="prog-demo-layout"><div id="progDemoBoardSlot"></div><div class="prog-demo-commands" id="progDemoCommands"></div></div>' +
+          '<div class="prog-demo-caption" id="progDemoCaption"></div>' +
+          '<div class="prog-demo-controls"><button class="big-start prog" id="progDemoPlay">▶ 見本を さいせい</button>' +
+          '<button class="ghost-btn" id="progDemoReplay">↺ もういちど</button></div></div>' +
+          '<div class="prog-help-steps">' +
+          progHelpStep(1, "ゴールと むきを みる",
+            '<div class="prog-help-visual">🐱 <span class="prog-help-chip rep">▶</span> ⭐ 🌲</div>' +
+            "<p>⭐が ゴール、🌲が かべ。ねこの <b>むらさきの やじるし</b>が、いま むいている むきだよ。</p>") +
+          progHelpStep(2, "ブロックを ならべる",
+            "<p>したの <b>「⬆ すすむ」「↻ みぎをむく」「↺ ひだりをむく」</b>を タップ。おした じゅんに、うえから ならぶよ。</p>") +
+          progHelpStep(3, "めいれいの いみ",
+            '<div class="prog-help-visual"><span class="prog-help-chip f">⬆ すすむ</span><span class="prog-help-chip turn">↻ みぎをむく</span></div>' +
+            "<p><b>「すすむ」</b>は やじるしの むきへ 1マス。⬆でも、かならず うえでは ないよ。<b>「みぎ／ひだりをむく」</b>は その場で むきだけ かわり、すすまないよ。</p>") +
+          progHelpStep(4, "まちがえたら なおす",
+            "<p>ブロックの <b>✕</b>で 1つ けせるよ。<b>↑ ↓</b>で じゅんばんを かえたり、<b>「ブロックを ぜんぶ けす」</b>で やりなおしたりも できるよ。</p>") +
+          progHelpStep(5, "スタートする",
+            "<p><b>「▶ スタート」</b>を おすと、うえから 1つずつ うごくよ。いまの めいれいには きいろい わくが つくよ。</p>") +
+          progHelpStep(6, "うまくいかない とき",
+            "<p>🌲に ぶつかったら、あかい わくの すこし まえの むきを みよう。とどかなかったら ブロックを たそう。<b>「↺ はじめに もどす」</b>で ねこだけ もどせるよ。</p>") +
+          progHelpStep(7, "ステージ5からは「くりかえし」",
+            '<div class="prog-help-visual"><span class="prog-repeat-example"><span class="prog-help-chip rep">🔁 くりかえし　5回</span><span class="inside prog-help-chip f">⬆ すすむ</span></span><span>＝</span><span class="prog-help-chip f">⬆ すすむ ×5</span></div>' +
+            "<p><b>「🔁 くりかえし」</b>を おしてから、なかに いれたい めいれいを おそう。<b>「3回」</b>の ボタンを タップすると かいすうが かわるよ。むらさきの「🔁 くりかえし」を もういちど タップすると、メインに ついかできるよ。</p>", true) +
+          "</div>";
+        var commands = ["F", "F", "F", "R", "F", "F"];
+        var board = progCreateMiniBoard(["S...", "###.", "...G"], 1);
+        progHelp.board = board;
+        $("progDemoBoardSlot").appendChild(board.el);
+        var slots = commands.map(function (_, i) {
+          var slot = document.createElement("div");
+          slot.className = "prog-demo-slot";
+          slot.textContent = (i + 1) + "　";
+          $("progDemoCommands").appendChild(slot);
+          return slot;
+        });
+        progHelp.demo = { commands: commands, slots: slots, caption: $("progDemoCaption") };
+        progResetMazeDemo();
+        $("progDemoPlay").addEventListener("click", progPlayMazeDemo);
+        $("progDemoReplay").addEventListener("click", progPlayMazeDemo);
+      }
+      function progResetMazeDemo() {
+        progStopHelpDemo();
+        if (!progHelp.demo || !progHelp.board) return;
+        progResetMiniBoard(progHelp.board);
+        progHelp.demo.slots.forEach(function (slot, i) {
+          slot.className = "prog-demo-slot";
+          slot.textContent = (i + 1) + "　";
+        });
+        progHelp.demo.caption.textContent = "「▶ 見本を さいせい」を おしてね";
+      }
+      function progPlayMazeDemo() {
+        if (!progHelp.demo || !progHelp.board) return;
+        progResetMazeDemo();
+        var demo = progHelp.demo;
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var speed = reduced ? 0.35 : 1;
+        demo.caption.textContent = "① ⭐ゴールと、ねこの むらさきの やじるしを みるよ";
+        var i = 0;
+        function addNext() {
+          if (i < demo.commands.length) {
+            var cmd = demo.commands[i];
+            demo.slots[i].className = "prog-demo-slot filled " + cmd.toLowerCase();
+            demo.slots[i].textContent = (i + 1) + "　" + PROG_LABEL[cmd];
+            demo.caption.textContent = "② 「" + PROG_LABEL[cmd] + "」を タップして ならべるよ";
+            i++;
+            progHelp.timer = setTimeout(addNext, 430 * speed);
+            return;
+          }
+          demo.caption.textContent = "③ 「▶ スタート」！ うえから 1つずつ うごくよ";
+          progHelp.timer = setTimeout(function () {
+            progAnimateMini(progHelp.board, demo.commands, {
+              firstDelay: 250,
+              onStep: function (index, cmd) {
+                demo.slots.forEach(function (slot) { slot.classList.remove("now"); });
+                demo.slots[index].classList.add("now");
+                demo.caption.textContent = cmd === "F"
+                  ? (index + 1) + "ばんめ「すすむ」：やじるしの むきへ 1マス"
+                  : (index + 1) + "ばんめ「みぎをむく」：その場で むきだけ かわるよ";
+              },
+              onDone: function (result) {
+                demo.slots.forEach(function (slot) { slot.classList.remove("now"); });
+                if (result === "goal") {
+                  demo.caption.textContent = "⭐ ゴール！ めいれいの じゅんばんどおりに うごいたよ";
+                  playSound(true);
+                }
+              }
+            });
+          }, 650 * speed);
+        }
+        progHelp.timer = setTimeout(addNext, 800 * speed);
+      }
+      function progBuildPatternHelp(body) {
+        body.innerHTML =
+          '<p class="prog-help-lead">おなじ ならびが、なんかいも でてくるよ。？に はいるものを さがそう。</p>' +
+          '<div class="prog-example-card"><h3 class="prog-demo-title">れい</h3><div id="progHelpSequence"></div>' +
+          '<div class="prog-demo-caption">「りんご → バナナ」の くりかえし。だから ？は 🍎 りんごだよ。</div></div>' +
+          '<div class="prog-help-steps">' +
+          progHelpStep(1, "おなじ ならびを さがす", "<p>ひだりから みて、どこから おなじ ならびが はじまるか かんがえよう。</p>") +
+          progHelpStep(2, "？の ばしょを みる", "<p>？は さいごの ときも、まんなかの ときも あるよ。</p>") +
+          progHelpStep(3, "したから えらぶ", "<p>おおきい えを タップ。まちがえても、もういちど えらべるよ。</p>") +
+          progHelpStep(4, "だんだん ながくなる", "<p>2つの くりかえしから、3つ・4つの くりかえしに なるよ。</p>") +
+          "</div>";
+        $("progHelpSequence").appendChild(progSequenceEl({ cycle: ["apple", "banana"], length: 5, blank: 4 }));
+      }
+      function progBuildIfHelp(body) {
+        body.innerHTML =
+          '<p class="prog-help-lead">「もしも ○○なら、こちら」という ルールを みて、いきさきを きめる ゲームだよ。</p>' +
+          '<div class="prog-example-card"><h3 class="prog-demo-title">れい</h3>' +
+          '<div class="prog-if-now"><span class="prog-token-visual">🌧️</span><span><small>いまは</small><b>あめ</b></span></div>' +
+          '<div class="prog-rule-grid"><div class="prog-rule"><span class="rule-icon">🌧️</span>あめなら<div class="rule-arrow">↓</div><div class="rule-then">☂️ かさ</div></div>' +
+          '<div class="prog-rule"><span class="rule-icon">☀️</span>はれなら<div class="rule-arrow">↓</div><div class="rule-then">🧢 ぼうし</div></div></div>' +
+          '<div class="prog-demo-caption">いまは あめ。だから ☂️ かさを えらぶよ。</div></div>' +
+          '<div class="prog-help-steps">' +
+          progHelpStep(1, "いまの ものを みる", "<p>きいろい わくの なかの、えと ことばを みよう。</p>") +
+          progHelpStep(2, "2つの ルールを みる", "<p>どちらに あてはまるか、ゆっくり くらべよう。</p>") +
+          progHelpStep(3, "いきさきを タップ", "<p>ルールの やじるしの したに あるものを えらぼう。</p>") +
+          progHelpStep(4, "まちがえても だいじょうぶ", "<p>ヒントを よんで、もういちど えらべるよ。</p>") +
+          "</div>";
+      }
+      function progBuildBugHelp(body) {
+        body.innerHTML =
+          '<p class="prog-help-lead">バグは、プログラムの まちがい。ねこの めいれいから、まちがいを <b>1つだけ</b> みつけて なおそう。</p>' +
+          '<div class="prog-example-card"><h3 class="prog-demo-title">れい</h3><div class="prog-demo-layout"><div id="progBugHelpBoard"></div>' +
+          '<div class="prog-demo-commands"><div class="prog-demo-slot filled f">1　⬆ すすむ</div><div class="prog-demo-slot filled f">2　⬆ すすむ</div>' +
+          '<div class="prog-demo-slot filled r now">3　↻ みぎをむく</div></div></div>' +
+          '<div class="prog-demo-caption">⭐まで あと1マス。3ばんめを「⬆ すすむ」に なおすと ゴールだよ。</div></div>' +
+          '<div class="prog-help-steps">' +
+          progHelpStep(1, "いまの うごきを みる", "<p><b>「▶ いまの うごきを みる」</b>を おすと、ねこが どこで とまるか わかるよ。</p>") +
+          progHelpStep(2, "あやしい めいれいを タップ", "<p>ばんごうの ついた めいれいを 1つ えらぼう。</p>") +
+          progHelpStep(3, "なおす めいれいを えらぶ", "<p>「すすむ」「みぎをむく」「ひだりをむく」から えらぼう。</p>") +
+          progHelpStep(4, "ゴールで かくにん", "<p>せいかいなら、なおした めいれいで ねこが ⭐まで うごくよ。</p>") +
+          "</div>";
+        var board = progCreateMiniBoard(["....", "S..G", "...."], 1);
+        progHelp.board = board;
+        $("progBugHelpBoard").appendChild(board.el);
+      }
+      function progOpenHelp(kind) {
+        if (typeof prog !== "undefined" && prog) {
+          var mazeWasRunning = prog.running;
+          progStopRun();
+          if (mazeWasRunning) { progResetCat(); progPlaceCat(false); progSetMsg("", ""); }
+        }
+        if (progGame.board && progGame.board.running) {
+          var wasFinishing = progGame.bugFinishing;
+          progStopBoard(progGame.board);
+          progHighlightBug(-1);
+          if (wasFinishing) {
+            var q = PROG_BUG_QUESTIONS[progGame.idx];
+            progGame.bugFinishing = false;
+            progGame.board.x = progGame.board.cur.gx;
+            progGame.board.y = progGame.board.cur.gy;
+            progPlaceMiniCat(progGame.board, false);
+            progGame.locked = false;
+            progGameCorrect((q.fixIndex + 1) + "ばんめを「" + PROG_LABEL[q.fixCommand] + "」に なおすと ゴールだよ。");
+          } else {
+            progResetMiniBoard(progGame.board);
+          }
+        }
+        progStopHelpDemo();
+        progHelp.kind = kind;
+        progHelp.board = null;
+        progHelp.demo = null;
+        $("progHelpTitle").textContent = PROG_GAME_META[kind].name + "の あそびかた";
+        var body = $("progHelpBody");
+        body.innerHTML = "";
+        if (kind === "maze") progBuildMazeHelp(body);
+        else if (kind === "pattern") progBuildPatternHelp(body);
+        else if (kind === "ifgame") progBuildIfHelp(body);
+        else progBuildBugHelp(body);
+        $("progHelpOverlay").hidden = false;
+        body.scrollTop = 0;
+        $("progHelpClose").focus();
+      }
+      function progCloseHelp() {
+        progStopHelpDemo();
+        $("progHelpOverlay").hidden = true;
+      }
+      $("progHelpClose").addEventListener("click", progCloseHelp);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !$("progHelpOverlay").hidden) progCloseHelp();
+      });
+
+      /* ---------- もようの くりかえし ---------- */
+      var PROG_TOKENS = {
+        apple: { icon: "🍎", name: "りんご" }, banana: { icon: "🍌", name: "バナナ" },
+        grape: { icon: "🍇", name: "ぶどう" }, orange: { icon: "🍊", name: "みかん" },
+        redCircle: { shape: "circle", color: "#ff6b4a", name: "あかい まる" },
+        redSquare: { shape: "square", color: "#ff6b4a", name: "あかい しかく" },
+        blueSquare: { shape: "square", color: "#3b82c4", name: "あおい しかく" },
+        yellowTriangle: { shape: "triangle", color: "#ffb703", name: "きいろい さんかく" },
+        greenDiamond: { shape: "diamond", color: "#34b26b", name: "みどりの ひしがた" },
+        star: { icon: "⭐", name: "ほし" }, moon: { icon: "🌙", name: "つき" },
+        sun: { icon: "☀️", name: "たいよう" }, cloud: { icon: "☁️", name: "くも" },
+        rain: { icon: "🌧️", name: "あめ" }, cat: { icon: "🐱", name: "ねこ" },
+        dog: { icon: "🐶", name: "いぬ" }, rabbit: { icon: "🐰", name: "うさぎ" },
+        flower: { icon: "🌸", name: "はな" }, leaf: { icon: "🍃", name: "はっぱ" },
+        butterfly: { icon: "🦋", name: "ちょう" }, bee: { icon: "🐝", name: "はち" }
+      };
+      /* cycle を繰り返した length 個のうち blank を空ける。
+         正解は cycle[blank % cycle.length] の1つだけ */
+      var PROG_PATTERN_QUESTIONS = [
+        { cycle: ["apple", "banana"], length: 7, blank: 6, choices: ["banana", "apple", "grape"] },
+        { cycle: ["redCircle", "blueSquare"], length: 7, blank: 5, choices: ["blueSquare", "redCircle", "yellowTriangle"] },
+        { cycle: ["star", "star", "moon"], length: 8, blank: 7, choices: ["moon", "star", "sun"] },
+        { cycle: ["cat", "dog", "rabbit"], length: 8, blank: 6, choices: ["dog", "rabbit", "cat"] },
+        { cycle: ["redCircle", "yellowTriangle", "blueSquare"], length: 9, blank: 7, choices: ["yellowTriangle", "redCircle", "blueSquare"] },
+        { cycle: ["sun", "cloud", "cloud", "rain"], length: 9, blank: 8, choices: ["cloud", "rain", "sun"] },
+        { cycle: ["flower", "leaf", "butterfly", "bee"], length: 9, blank: 6, choices: ["leaf", "butterfly", "flower"] },
+        { cycle: ["redCircle", "blueSquare", "yellowTriangle", "greenDiamond"], length: 9, blank: 7, choices: ["greenDiamond", "yellowTriangle", "redCircle"] }
+      ];
+      function progTokenHTML(key) {
+        var t = PROG_TOKENS[key];
+        if (t.shape) return '<span class="prog-token-visual" aria-hidden="true"><span class="prog-shape ' + t.shape + '" style="background:' + t.color + '"></span></span>';
+        return '<span class="prog-token-visual" aria-hidden="true">' + t.icon + "</span>";
+      }
+      function progVisualHTML(item) {
+        if (item.token) return progTokenHTML(item.token);
+        return '<span class="prog-token-visual" aria-hidden="true">' + item.icon + "</span>";
+      }
+      function progSequenceEl(q) {
+        var seq = document.createElement("div");
+        seq.className = "prog-sequence";
+        seq.style.gridTemplateColumns = "repeat(" + q.length + ", minmax(0, 1fr))";
+        for (var i = 0; i < q.length; i++) {
+          var cell = document.createElement("div");
+          cell.className = "prog-seq-cell" + (i % q.cycle.length === 0 ? " cycle-start" : "");
+          if (i === q.blank) {
+            cell.classList.add("blank");
+            cell.id = "progPatternBlank";
+            cell.textContent = "?";
+            cell.setAttribute("aria-label", "あいている ところ");
+          } else {
+            var key = q.cycle[i % q.cycle.length];
+            cell.innerHTML = progTokenHTML(key);
+            cell.setAttribute("aria-label", PROG_TOKENS[key].name);
+          }
+          seq.appendChild(cell);
+        }
+        return seq;
+      }
+
+      /* ---------- もしも わけ ----------
+         各問で match:true は必ず1つだけ。その choice が唯一の正解 */
+      var PROG_IF_QUESTIONS = [
+        { title: "てんきで わけよう", item: { icon: "🌧️", name: "あめ" },
+          rules: [{ icon: "🌧️", text: "あめなら", choice: "umbrella", match: true }, { icon: "☀️", text: "はれなら", choice: "hat", match: false }],
+          choices: [{ id: "umbrella", icon: "☂️", name: "かさ" }, { id: "hat", icon: "🧢", name: "ぼうし" }],
+          explain: "あめだから、かさを えらぶよ。", hint: "いまの てんきと おなじ えの ルールを さがそう。" },
+        { title: "てんきで わけよう", item: { icon: "☀️", name: "はれ" },
+          rules: [{ icon: "🌧️", text: "あめなら", choice: "umbrella", match: false }, { icon: "☀️", text: "はれなら", choice: "hat", match: true }],
+          choices: [{ id: "umbrella", icon: "☂️", name: "かさ" }, { id: "hat", icon: "🧢", name: "ぼうし" }],
+          explain: "はれだから、ぼうしを えらぶよ。", hint: "たいようの えが ある ルールを みてみよう。" },
+        { title: "いろで わけよう", item: { icon: "🍎", name: "あかい りんご" },
+          rules: [{ icon: "🔴", text: "あかかったら", choice: "red", match: true }, { icon: "🔵", text: "あおかったら", choice: "blue", match: false }],
+          choices: [{ id: "blue", icon: "🟦", name: "あおい はこ" }, { id: "red", icon: "🟥", name: "あかい はこ" }],
+          explain: "りんごは あかいから、あかい はこだよ。", hint: "りんごの いろを よく みてみよう。" },
+        { title: "かたちで わけよう", item: { token: "blueSquare", name: "あおい しかく" },
+          rules: [{ icon: "⭕", text: "まるかったら", choice: "round", match: false }, { icon: "🟦", text: "しかくなら", choice: "square", match: true }],
+          choices: [{ id: "round", token: "redCircle", name: "まるの なかま" }, { id: "square", token: "blueSquare", name: "しかくの なかま" }],
+          explain: "かどが ある しかくだから、しかくの なかまだよ。", hint: "まるいか、かどが あるか みてみよう。" },
+        { title: "おおきさで わけよう", item: { icon: "🐜", name: "あり" },
+          rules: [{ icon: "🐘", text: "おおきかったら", choice: "house", match: false }, { icon: "🐜", text: "ちいさかったら", choice: "hole", match: true }],
+          choices: [{ id: "hole", icon: "🕳️", name: "ちいさい あな" }, { id: "house", icon: "🏠", name: "おおきい いえ" }],
+          explain: "ありは ちいさいから、ちいさい あなだよ。", hint: "ぞうと あり、どちらに ちかいかな？" },
+        { title: "からだで わけよう", item: { icon: "🐦", name: "とり" },
+          rules: [{ icon: "🐦", text: "はねが あったら", choice: "sky", match: true }, { icon: "🐟", text: "ひれが あったら", choice: "sea", match: false }],
+          choices: [{ id: "sea", icon: "🌊", name: "うみ" }, { id: "sky", icon: "☁️", name: "そら" }],
+          explain: "とりには はねが あるから、そらだよ。", hint: "とりは はねと ひれ、どちらが あるかな？" },
+        { title: "かずで わけよう", item: { icon: "8", name: "8" },
+          rules: [{ icon: "⭐", text: "5より おおきかったら", choice: "star", match: true }, { icon: "⭕", text: "5より ちいさかったら", choice: "circle", match: false }],
+          choices: [{ id: "star", icon: "⭐", name: "ほしの はこ" }, { id: "circle", icon: "⭕", name: "まるの はこ" }],
+          explain: "8は 5より おおきいから、ほしの はこだよ。", hint: "5、6、7、8。8は 5より おおきいかな？" },
+        { title: "2つの ルールを みよう", item: { token: "redSquare", name: "あかい しかく" },
+          rules: [{ icon: "🔴", text: "あかくて まるかったら", choice: "treasure", match: false }, { icon: "📦", text: "そうでなければ", choice: "box", match: true }],
+          choices: [{ id: "treasure", icon: "💎", name: "たからばこ" }, { id: "box", icon: "📦", name: "ふつうの はこ" }],
+          explain: "あかいけれど、まるでは ないね。だから ふつうの はこだよ。", hint: "あかいことと、まるいこと。りょうほう あてはまるかな？" }
+      ];
+
+      /* ---------- バグさがし ----------
+         全問、1命令だけを別の命令へ変えてゴールできる直し方が
+         fixIndex / fixCommand の1通りだけであることを機械点検済み */
+      var PROG_BUG_QUESTIONS = [
+        { title: "あと1マス", rows: ["....", "S..G", "...."], dir: 1, commands: "FFR", fixIndex: 2, fixCommand: "F", hint: "ゴールまで まっすぐ。さいごの めいれいを みてみよう。" },
+        { title: "かどの むき", rows: ["S..", "##.", "##G"], dir: 1, commands: "FFLFF", fixIndex: 2, fixCommand: "R", hint: "かどで どちらへ まがれば ⭐へ いけるかな？" },
+        { title: "まがるのを わすれた？", rows: ["##G", "##.", "S.."], dir: 1, commands: "FFFFF", fixIndex: 2, fixCommand: "L", hint: "まっすぐ すすみすぎていないかな？" },
+        { title: "かべを よける みち", rows: [".....", ".S#G.", "....."], dir: 1, commands: "LFRRFRF", fixIndex: 3, fixCommand: "F", hint: "うえの みちで、むきを かえすぎていないかな？" },
+        { title: "ながい たてのみち", rows: ["S....", ".###.", ".....", ".###.", "....G"], dir: 1, commands: "FFFFRFRFF", fixIndex: 6, fixCommand: "F", hint: "したへ すすむ とちゅうを みてみよう。" },
+        { title: "かべの したを まわる", rows: ["S.#..", "..#..", "..#G.", ".....", "....."], dir: 1, commands: "FRFFFLFFFF", fixIndex: 8, fixCommand: "L", hint: "⭐の したまで きたら、どちらを むくかな？" },
+        { title: "ジグザグの かど", rows: ["S....", "####.", "G...."], dir: 1, commands: "FFFFFFFRFFFF", fixIndex: 4, fixCommand: "R", hint: "さいしょの かどを みてみよう。" },
+        { title: "かいだんの バグ", rows: ["S.###", "#..##", "##..#", "###..", "####G"], dir: 1, commands: "FRFLFRFLFRLLFRF", fixIndex: 10, fixCommand: "F", hint: "「すすむ・みぎ・すすむ・ひだり」の ならびと くらべよう。" }
+      ];
+
+      /* ---------- 新しい3ゲームの 進行 ---------- */
+      function progQuestions(kind) {
+        return kind === "pattern" ? PROG_PATTERN_QUESTIONS : kind === "ifgame" ? PROG_IF_QUESTIONS : PROG_BUG_QUESTIONS;
+      }
+      function progStartGame(kind) {
+        progStopAll();
+        progGame = { kind: kind, idx: 0, score: 0, wrong: false, locked: false, selectedBug: -1, bugBad: -1, bugCommands: [], board: null, bugFinishing: false };
+        $("progGameTitle").textContent = PROG_GAME_META[kind].name;
+        setQuizMode(true);
+        progShowView("progGame");
+        progRenderGameQuestion();
+      }
+      function progGameFeedback(text, ok) {
+        var el = $("progGameFeedback");
+        el.textContent = text;
+        el.className = "prog-game-feedback" + (ok ? " ok" : "");
+        el.hidden = false;
+      }
+      function progGameCorrect(explain) {
+        if (!progGame.wrong) progGame.score++;
+        progGame.locked = true;
+        progGameFeedback("⭕ せいかい！ " + explain, true);
+        playSound(true);
+        var next = $("progGameNext");
+        next.textContent = progGame.idx >= progQuestions(progGame.kind).length - 1 ? "けっかを みる →" : "つぎへ →";
+        next.hidden = false;
+        setTimeout(function () { next.scrollIntoView({ block: "nearest" }); }, 60);
+      }
+      function progGameWrong(hint) {
+        progGame.wrong = true;
+        progGameFeedback("おしい！ " + hint, false);
+        playSound(false);
+      }
+      function progRenderGameQuestion() {
+        progStopBoard(progGame.board);
+        progGame.board = null;
+        progGame.wrong = false;
+        progGame.locked = false;
+        progGame.selectedBug = -1;
+        progGame.bugBad = -1;
+        progGame.bugFinishing = false;
+        var questions = progQuestions(progGame.kind);
+        var q = questions[progGame.idx];
+        $("progGameProgress").textContent = (progGame.idx + 1) + "もんめ / " + questions.length + "もん";
+        renderDots($("progGameDots"), questions.length, progGame.idx, progGame.idx);
+        $("progGameFeedback").hidden = true;
+        $("progGameNext").hidden = true;
+        var body = $("progGameBody");
+        body.innerHTML = "";
+        var card = document.createElement("div");
+        card.className = "prog-question-card";
+        body.appendChild(card);
+        if (progGame.kind === "pattern") progRenderPattern(card, q);
+        else if (progGame.kind === "ifgame") progRenderIf(card, q);
+        else progRenderBug(card, q);
+        $("progGame").scrollTop = 0;
+      }
+      function progRenderPattern(card, q) {
+        var answer = q.cycle[q.blank % q.cycle.length];
+        card.innerHTML = '<h3 class="prog-question-title">' + (q.blank === q.length - 1 ? "つぎは どれかな？" : "あいている ところは どれかな？") + "</h3>" +
+          '<p class="prog-question-sub">おなじ ならびの くりかえしを みつけよう</p>';
+        card.appendChild(progSequenceEl(q));
+        var grid = document.createElement("div");
+        grid.className = "prog-choice-grid";
+        q.choices.forEach(function (key) {
+          var b = document.createElement("button");
+          b.className = "prog-choice";
+          b.setAttribute("data-prog-choice", key);
+          b.innerHTML = progTokenHTML(key) + "<span>" + PROG_TOKENS[key].name + "</span>";
+          b.addEventListener("click", function () {
+            if (progGame.locked) return;
+            if (key === answer) {
+              b.classList.add("correct");
+              grid.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+              var blank = $("progPatternBlank");
+              blank.classList.remove("blank");
+              blank.classList.add("filled");
+              blank.innerHTML = progTokenHTML(key);
+              var cycleNames = q.cycle.map(function (k) { return PROG_TOKENS[k].name; }).join(" → ");
+              progGameCorrect("「" + cycleNames + "」の くりかえしだよ。");
+            } else {
+              b.classList.add("wrong");
+              b.disabled = true;
+              progGameWrong("おなじ ならびが どこから はじまるか、もういちど みてみよう。");
+            }
+          });
+          grid.appendChild(b);
+        });
+        card.appendChild(grid);
+      }
+      function progRenderIf(card, q) {
+        var answer = q.rules.filter(function (r) { return r.match; })[0].choice;
+        var rules = q.rules.map(function (r) {
+          var choice = q.choices.filter(function (c) { return c.id === r.choice; })[0];
+          return '<div class="prog-rule"><div class="rule-when"><span><span class="rule-icon">' + r.icon + "</span>" + r.text + '</span></div><div class="rule-arrow">↓</div><div class="rule-then">' +
+            (choice.token ? PROG_TOKENS[choice.token].name : choice.icon + " " + choice.name) + "</div></div>";
+        }).join("");
+        card.innerHTML = '<h3 class="prog-question-title">' + q.title + "</h3>" +
+          '<p class="prog-question-sub">ルールに あう いきさきを えらぼう</p>' +
+          '<div class="prog-if-now">' + progVisualHTML(q.item) + "<span><small>いまは</small><b>" + q.item.name + "</b></span></div>" +
+          '<div class="prog-rule-grid">' + rules + "</div>";
+        var grid = document.createElement("div");
+        grid.className = "prog-choice-grid two";
+        q.choices.forEach(function (choice) {
+          var b = document.createElement("button");
+          b.className = "prog-choice";
+          b.setAttribute("data-prog-choice", choice.id);
+          b.innerHTML = progVisualHTML(choice) + "<span>" + choice.name + "</span>";
+          b.addEventListener("click", function () {
+            if (progGame.locked) return;
+            if (choice.id === answer) {
+              b.classList.add("correct");
+              grid.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+              progGameCorrect(q.explain);
+            } else {
+              b.classList.add("wrong");
+              b.disabled = true;
+              progGameWrong(q.hint);
+            }
+          });
+          grid.appendChild(b);
+        });
+        card.appendChild(grid);
+      }
+      function progRenderBugCommands(q) {
+        var wrap = $("progBugCommands");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        progGame.bugCommands.forEach(function (cmd, i) {
+          var b = document.createElement("button");
+          b.className = "prog-bug-cmd " + cmd.toLowerCase() +
+            (progGame.selectedBug === i ? " selected" : "") +
+            (progGame.bugBad === i ? " bad" : "") +
+            (progGame.locked && q.fixIndex === i ? " fixed" : "");
+          b.setAttribute("data-bug-index", i);
+          b.innerHTML = '<span class="cmd-num">' + (i + 1) + "</span><span>" + PROG_LABEL[cmd] + "</span>";
+          b.addEventListener("click", function () {
+            if (progGame.locked || (progGame.board && progGame.board.running)) return;
+            progGame.selectedBug = i;
+            progGame.bugBad = -1;
+            progRenderBugCommands(q);
+            progRenderFixPanel(q);
+          });
+          wrap.appendChild(b);
+        });
+      }
+      function progRenderFixPanel(q) {
+        var panel = $("progFixPanel");
+        if (!panel) return;
+        if (progGame.selectedBug < 0 || progGame.locked) { panel.hidden = true; return; }
+        panel.hidden = false;
+        panel.innerHTML = "<h3>" + (progGame.selectedBug + 1) + "ばんめを どれに なおす？</h3>";
+        var grid = document.createElement("div");
+        grid.className = "prog-fix-choices";
+        ["F", "R", "L"].forEach(function (cmd) {
+          var b = document.createElement("button");
+          b.className = "prog-fix-choice " + cmd.toLowerCase();
+          b.setAttribute("data-fix-command", cmd);
+          b.textContent = PROG_LABEL[cmd];
+          b.addEventListener("click", function () { progTryBugFix(q, cmd); });
+          grid.appendChild(b);
+        });
+        panel.appendChild(grid);
+        setTimeout(function () { panel.scrollIntoView({ block: "nearest" }); }, 60);
+      }
+      function progHighlightBug(index, cls) {
+        document.querySelectorAll(".prog-bug-cmd.now").forEach(function (el) { el.classList.remove("now"); });
+        if (index >= 0) {
+          var el = document.querySelector('[data-bug-index="' + index + '"]');
+          if (el) el.classList.add(cls || "now");
+        }
+      }
+      function progTryBugFix(q, cmd) {
+        if (progGame.locked || progGame.selectedBug < 0 || (progGame.board && progGame.board.running)) return;
+        var i = progGame.selectedBug;
+        if (progGame.bugCommands[i] === cmd) {
+          progGameFeedback("いまも その めいれいだよ。べつの めいれいを えらんでみよう。", false);
+          return;
+        }
+        if (i !== q.fixIndex || cmd !== q.fixCommand) {
+          progGame.bugBad = i;
+          progRenderBugCommands(q);
+          progGameWrong(q.hint);
+          return;
+        }
+        progGame.locked = true;
+        progGame.bugBad = -1;
+        progGame.bugCommands[i] = cmd;
+        progRenderBugCommands(q);
+        progRenderFixPanel(q);
+        progGameFeedback("そのとおり！ なおした うごきを みてみよう。", true);
+        progGame.bugFinishing = true;
+        progAnimateMini(progGame.board, progGame.bugCommands, {
+          onStep: function (index) { progHighlightBug(index, "now"); },
+          onDone: function (result) {
+            progHighlightBug(-1);
+            progGame.bugFinishing = false;
+            if (result === "goal") {
+              progGame.locked = false;
+              progGameCorrect((q.fixIndex + 1) + "ばんめを「" + PROG_LABEL[q.fixCommand] + "」に なおすと ゴールだよ。");
+            }
+          }
+        });
+      }
+      function progRenderBug(card, q) {
+        progGame.bugCommands = q.commands.split("");
+        card.innerHTML = '<h3 class="prog-question-title">' + q.title + "</h3>" +
+          '<p class="prog-question-sub">まちがえた めいれいを 1つ タップして なおそう</p>' +
+          '<div class="prog-bug-layout"><div><div id="progBugBoardSlot"></div>' +
+          '<button class="ghost-btn prog-bug-watch" id="progBugWatch">▶ いまの うごきを みる</button></div>' +
+          '<div class="prog-bug-commands" id="progBugCommands"></div></div>' +
+          '<div class="prog-fix-panel" id="progFixPanel" hidden></div>';
+        var board = progCreateMiniBoard(q.rows, q.dir);
+        progGame.board = board;
+        $("progBugBoardSlot").appendChild(board.el);
+        progRenderBugCommands(q);
+        $("progBugWatch").addEventListener("click", function () {
+          if (progGame.locked || board.running) return;
+          progGame.bugBad = -1;
+          progRenderBugCommands(q);
+          $("progGameFeedback").hidden = true;
+          progAnimateMini(board, progGame.bugCommands, {
+            onStep: function (index) { progHighlightBug(index, "now"); },
+            onDone: function (result, index) {
+              progHighlightBug(-1);
+              if (result === "bump") {
+                progGame.bugBad = index;
+                progRenderBugCommands(q);
+                progGameFeedback((index + 1) + "ばんめで とまったよ。すこし まえの めいれいも みてみよう。", false);
+              } else if (result === "end") {
+                progGameFeedback("ゴールに とどかなかったよ。あやしい めいれいを さがそう。", false);
+              }
+            }
+          });
+        });
+      }
+      function progFinishGame() {
+        progStopBoard(progGame.board);
+        var kind = progGame.kind;
+        var record = progSave.games[kind];
+        var firstClear = !record.cleared;
+        record.cleared = true;
+        record.plays++;
+        record.best = Math.max(record.best, progGame.score);
+        persistSave();
+        if (firstClear) addStamp();
+        progBuildGameGrid();
+        $("progGameProgress").textContent = "おわり";
+        renderDots($("progGameDots"), 8, 8, 8);
+        $("progGameFeedback").hidden = true;
+        $("progGameNext").hidden = true;
+        var msg = progGame.score === 8 ? "すごい！ ぜんぶ 1かいめで せいかい！" :
+          progGame.score >= 6 ? "よく できました！" :
+          progGame.score >= 4 ? "さいごまで がんばったね！" : "なおしながら さいごまで いけたね！";
+        $("progGameBody").innerHTML =
+          '<div class="result-card prog-game-result" id="progGameResultCard">' +
+          '<div class="mascot-bar center"><div class="mascot mood-happy"><span class="mascot-art">' + MASCOT_SVG + '</span></div><div class="bubble">クリア！</div></div>' +
+          '<div class="result-stars">' + starHTMLStars(progStarsForScore(progGame.score)) + "</div>" +
+          '<div class="result-score">8もんちゅう <b>' + progGame.score + "</b> もん<br>1かいめで せいかい！</div>" +
+          '<div class="result-msg">' + msg + "</div>" +
+          '<div class="result-best">さいこうきろく ' + record.best + " / 8" + (firstClear ? "　⭐ スタンプを もらったよ" : "") + "</div>" +
+          '<div class="result-btns"><button class="big-start prog" id="progGameAgain">もういちど やる</button>' +
+          '<button class="ghost-btn" id="progGameResultHome">ゲームを えらぶ</button></div></div>';
+        $("progGameAgain").addEventListener("click", function () { progStartGame(kind); });
+        $("progGameResultHome").addEventListener("click", progOpenHome);
+        $("progGame").scrollTop = 0;
+        confetti($("progGameResultCard"));
+        playSound(true);
+      }
+      $("progGameNext").addEventListener("click", function () {
+        if (progGame.idx >= progQuestions(progGame.kind).length - 1) progFinishGame();
+        else { progGame.idx++; progRenderGameQuestion(); }
+      });
+      $("progGameBack").addEventListener("click", progOpenHome);
+      $("progGameHelp").addEventListener("click", function () { if (progGame.kind) progOpenHelp(progGame.kind); });
+      $("progMazeBack").addEventListener("click", progOpenHome);
+      $("progMazeHomeHelp").addEventListener("click", function () { progOpenHelp("maze"); });
+      $("progPlayHelp").addEventListener("click", function () { progOpenHelp("maze"); });
+
       /* きろくを けした ときの リセット（resetYes から 呼ばれる） */
       function progOnSaveCleared() {
-        progSave = { cleared: {} };
+        progSave = progBlankSave();
         prog.programs = {};
         progBuildStageGrid();
+        progBuildGameGrid();
       }
       progBuildStageGrid();
+      progBuildGameGrid();
       /* 前回ひらいていた きょうかを もどす（さんすうのときは そのまま） */
       if (saveData.tab === "kanji" || saveData.tab === "english" || saveData.tab === "prog") switchTab(saveData.tab);
     </script>

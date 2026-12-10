@@ -697,14 +697,17 @@
       }
       /* アニメーションで うごく ぶひん：transform と とうめい度の へんかを
          なめらかに つなぐ（ステップを 切り替えたときに 動きに 見える） */
-      .tb-stage .mv { transition: transform 0.85s ease, opacity 0.6s ease; transform-box: fill-box; transform-origin: center; }
-      .tb-stage .hand { transition: transform 1s ease; transform-box: view-box; transform-origin: center; }
+      .tb-stage .mv { transition: transform var(--mv-dur, 0.85s) ease, opacity var(--fade-dur, 0.6s) ease; transform-box: fill-box; transform-origin: center; }
+      .tb-stage .hand { transition: transform var(--hand-dur, 1s) ease; transform-box: view-box; transform-origin: center; }
       /* じどうさいせい中（.tb-autoplay）は ステップ内の うごきも ゆっくりに
          する：せつめい文を よみながらでも おいかけられる はやさに のばす。
-         手動の まえ／つぎ では この クラスが 付かないので、今まで通りの
-         はやさで すぐ うごく */
-      .tb-stage.tb-autoplay .mv { transition: transform 1.7s ease, opacity 1.3s ease; }
-      .tb-stage.tb-autoplay .hand { transition: transform 2.2s ease; }
+         うごきの 長さは JS が そのステップの 表示時間（せつめい文の
+         文字数で 決まる）に 合わせて --mv-dur / --hand-dur / --fade-dur を
+         ステージ要素に 設定するので、長い文の ステップほど ゆっくり うごく。
+         手動の まえ／つぎ では この クラスが 付かず、変数も 設定されない
+         ので、今まで通りの はやさで すぐ うごく */
+      .tb-stage.tb-autoplay .mv { transition: transform var(--mv-dur, 1.7s) ease, opacity var(--fade-dur, 1.3s) ease; }
+      .tb-stage.tb-autoplay .hand { transition: transform var(--hand-dur, 2.2s) ease; }
       @media (prefers-reduced-motion: reduce) {
         .tb-stage .mv, .tb-stage .hand { transition-duration: 0.01s; }
       }
@@ -919,8 +922,8 @@
       }
 
       /* ============ かんじ きょうかしょ の ステージ ============ */
-      .kb-stage .mv { transition: transform 0.9s ease, opacity 0.6s ease; transform-box: fill-box; transform-origin: center; }
-      .kb-stage path.ksp { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.6s ease, opacity 0.6s ease, stroke-width 0.6s ease; }
+      .kb-stage .mv { transition: transform var(--mv-dur, 0.9s) ease, opacity var(--fade-dur, 0.6s) ease; transform-box: fill-box; transform-origin: center; }
+      .kb-stage path.ksp { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--fade-dur, 0.6s) ease, opacity var(--fade-dur, 0.6s) ease, stroke-width var(--fade-dur, 0.6s) ease; }
       .kb-stage .kb-big { font-size: 92px; font-weight: 800; fill: var(--ink); }
       .kb-stage .kb-part-glyph { font-size: 64px; font-weight: 800; fill: var(--ink); }
       .kb-stage .kb-plus { font-size: 40px; font-weight: 800; fill: var(--ink-soft); }
@@ -933,12 +936,12 @@
       .yomi-chip {
         border: 3px solid var(--line); background: var(--surface); border-radius: 16px;
         padding: 8px 20px 10px; font-size: 1.6rem; line-height: 1.3;
-        transition: opacity 0.55s ease, transform 0.55s ease;
+        transition: opacity var(--fade-dur, 0.55s) ease, transform var(--mv-dur, 0.55s) ease;
       }
       .yomi-chip .yomi-tag { display: block; font-size: 0.88rem; color: var(--ink-soft); }
       .yomi-chip.on { border-color: var(--teal); }
       .yomi-chip.kun { border-color: var(--coral); }
-      .yomi-words { margin-top: 14px; font-size: 1.18rem; color: var(--ink-soft); line-height: 1.6; transition: opacity 0.55s ease; }
+      .yomi-words { margin-top: 14px; font-size: 1.18rem; color: var(--ink-soft); line-height: 1.6; transition: opacity var(--fade-dur, 0.55s) ease; }
 
       /* ============ えいご きょうかしょ の ステージ（HTML） ============ */
       .eb-inner { width: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 6px 2px; }
@@ -946,7 +949,7 @@
       .eb-tile {
         display: flex; flex-direction: column; align-items: center; gap: 2px;
         background: var(--surface); border: 3px solid var(--line); border-radius: 16px;
-        padding: 10px 4px 8px; transition: opacity 0.5s ease, transform 0.5s ease;
+        padding: 10px 4px 8px; transition: opacity var(--fade-dur, 0.5s) ease, transform var(--mv-dur, 0.5s) ease;
       }
       .eb-tile.off { opacity: 0; transform: scale(0.55); }
       .eb-tile.gone { display: none; }
@@ -974,7 +977,7 @@
       .eb-phrase {
         display: flex; align-items: center; gap: 12px;
         background: var(--surface); border: 3px solid var(--line); border-radius: 16px;
-        padding: 8px 12px; transition: opacity 0.5s ease, transform 0.5s ease;
+        padding: 8px 12px; transition: opacity var(--fade-dur, 0.5s) ease, transform var(--mv-dur, 0.5s) ease;
       }
       .eb-phrase.off { opacity: 0; transform: translateY(16px); }
       .eb-phrase .en { font-size: clamp(1.3rem, 5.5vw, 1.7rem); font-weight: 800; flex: 1; min-width: 0; }
@@ -3679,20 +3682,52 @@
       });
       $("englishBack").addEventListener("click", backToEnglishList);
 
+      /* ================= きょうかしょ 共通：ステップ表示時間 =================
+         各ステップの 表示時間は、そのステップの せつめい文（キャプション）の
+         文字数で 決める：基本 1000ms ＋ 1文字あたり 120ms、下限 3000ms、
+         上限 10000ms。短い文は 短め、長い文は 長めに なるので、子どもが
+         読み終わる前に 次へ 進まない。ステップ内の アニメーションの
+         長さ（CSS変数 --mv-dur / --hand-dur / --fade-dur）も 表示時間に
+         合わせて 伸縮させる（長いステップでは ゆっくり うごく）。
+         さんすう きょうかしょ（tb プレイヤー）も 同じ関数を 使う */
+      function bookStepDurationMs(cap) {
+        var len = cap ? String(cap).length : 0;
+        var ms = 1000 + len * 120;
+        if (ms < 3000) ms = 3000;
+        if (ms > 10000) ms = 10000;
+        return ms;
+      }
+      function bookApplyAnimDuration(stageEl, durationMs) {
+        if (!stageEl) return;
+        stageEl.style.setProperty("--mv-dur", Math.round(durationMs * 0.55) + "ms");
+        stageEl.style.setProperty("--hand-dur", Math.round(durationMs * 0.7) + "ms");
+        stageEl.style.setProperty("--fade-dur", Math.round(durationMs * 0.35) + "ms");
+      }
+      function bookClearAnimDuration(stageEl) {
+        if (!stageEl) return;
+        stageEl.style.removeProperty("--mv-dur");
+        stageEl.style.removeProperty("--hand-dur");
+        stageEl.style.removeProperty("--fade-dur");
+        stageEl.classList.remove("tb-autoplay");
+      }
+
       /* ================= きょうかしょ 共通プレイヤー =================
          かんじ・えいごの きょうかしょで 使う、さんすう きょうかしょと
          同じ方式の プレイヤー：通常画面では「さいせい」ボタンだけを 見せ、
          おすと カードごと 全画面オーバーレイへ うつって アニメーションが
-         はじまる。ステップ式（まえ／つぎ／もういちど）で、自動再生は
-         3秒間隔の ゆっくり ペース。終わったら 少し おいて 自動で 閉じる。
+         はじまる。ステップ式（まえ／つぎ／もういちど）で、自動再生の
+         間隔は ステップごとに せつめい文の 文字数で 決まる（上記参照）。
+         終わったら 少し おいて 自動で 閉じる。
          p は id の 接頭辞（かんじ="kb"、えいご="eb"） */
       function createBook(p, scenesFor) {
         var viewId = p === "kb" ? "kanjiBookView" : "englishBookView";
         var B = { unit: 0, ex: 0, step: 0, steps: [], render: null, timer: null, playing: false, fsTimer: null, fsOpen: false, units: [] };
         var cardHome = document.createElement("div");
+        function stageEl() { return $(p + "Stage"); }
         function clearPlay() {
-          if (B.timer) { clearInterval(B.timer); B.timer = null; }
+          if (B.timer) { clearTimeout(B.timer); B.timer = null; }
           B.playing = false;
+          bookClearAnimDuration(stageEl());
           $(p + "Play").innerHTML = "▶<br />さいせい";
         }
         function stop() {
@@ -3713,18 +3748,48 @@
           $(p + "Prev").disabled = B.step === 0;
           $(p + "Next").disabled = B.step >= B.steps.length - 1;
         }
+        /* 今 表示している ステップの 文字数ぶん 待ってから 次へ 進む。
+           次の ステップへ 進む 直前に、その ステップの 表示時間に 合わせた
+           アニメーションの 長さを 先に 設定する（render の 変化が その
+           長さで うごくように）。最終ステップも その文の 長さぶん
+           見せてから 終わり、自動クローズ（約2.6秒後）は 従来どおり
+           finishPlay → scheduleClose が 担う */
+        function scheduleAdvance() {
+          if (B.timer) { clearTimeout(B.timer); B.timer = null; }
+          if (!B.playing) return;
+          var cur = B.steps[B.step];
+          var dur = bookStepDurationMs(cur ? cur.cap : "");
+          B.timer = setTimeout(function () {
+            B.timer = null;
+            if (!B.playing) return;
+            if (B.step >= B.steps.length - 1) { finishPlay(); return; }
+            var nextIdx = B.step + 1;
+            var nextDur = bookStepDurationMs(B.steps[nextIdx] ? B.steps[nextIdx].cap : "");
+            var st = stageEl();
+            if (st) { st.classList.add("tb-autoplay"); bookApplyAnimDuration(st, nextDur); }
+            setStep(nextIdx);
+            if (B.step >= B.steps.length - 1) {
+              B.timer = setTimeout(function () { B.timer = null; if (B.playing) finishPlay(); }, nextDur);
+            } else {
+              scheduleAdvance();
+            }
+          }, dur);
+        }
         function playPause() {
           if (B.playing) { stop(); return; }
           if (B.fsTimer) { clearTimeout(B.fsTimer); B.fsTimer = null; }
-          if (B.step >= B.steps.length - 1) setStep(0);
+          var st = stageEl();
+          if (B.step >= B.steps.length - 1) {
+            if (st) { st.classList.add("tb-autoplay"); bookApplyAnimDuration(st, bookStepDurationMs(B.steps[0] ? B.steps[0].cap : "")); }
+            setStep(0);
+          } else if (st) {
+            st.classList.add("tb-autoplay");
+            bookApplyAnimDuration(st, bookStepDurationMs(B.steps[B.step] ? B.steps[B.step].cap : ""));
+          }
           openFS();
           B.playing = true;
           $(p + "Play").innerHTML = "⏸<br />とめる";
-          B.timer = setInterval(function () {
-            if (B.step >= B.steps.length - 1) { finishPlay(); return; }
-            setStep(B.step + 1);
-            if (B.step >= B.steps.length - 1) finishPlay();
-          }, 3000);
+          scheduleAdvance();
         }
         function openFS() {
           if (B.fsOpen) return;
@@ -4406,11 +4471,11 @@
          終了処理では「タイマーを止める → 自動クローズを予約する」の
          順で呼ぶ必要があるため、予約を消す処理と分けておく */
       function tbClearPlayTimer() {
-        if (tb.timer) { clearInterval(tb.timer); tb.timer = null; }
+        if (tb.timer) { clearTimeout(tb.timer); tb.timer = null; }
         tb.playing = false;
         /* さいせいが 止まったら ゆっくり うごきの 指定も はずす */
         var st = $("tbStage");
-        if (st) st.classList.remove("tb-autoplay");
+        if (st) bookClearAnimDuration(st);
         var p = $("tbPlay");
         if (p) p.innerHTML = "▶<br />さいせい";
       }
@@ -4453,33 +4518,54 @@
            終わっても全画面が閉じなかった。終了判定と自動クローズの
            予約は再生ループ（tbPlayPause）側だけが担う */
       }
+      /* 今 表示している ステップの 文字数ぶん 待ってから 次へ 進む。
+         次の ステップへ 進む 直前に、その ステップの 表示時間に 合わせた
+         アニメーションの 長さを 先に 設定する（render の 変化が その
+         長さで うごくように）。最終ステップも その文の 長さぶん
+         見せてから 終わり、自動クローズ（約2.6秒後）は 従来どおり
+         tbFinishPlayback → tbScheduleAutoClose が 担う。
+         tbSetStep は タイマーを 止めないので、この 判定には 必ず 到達する */
+      function tbScheduleAdvance() {
+        if (tb.timer) { clearTimeout(tb.timer); tb.timer = null; }
+        if (!tb.playing) return;
+        var cur = tb.steps[tb.step];
+        var dur = bookStepDurationMs(cur ? cur.cap : "");
+        tb.timer = setTimeout(function () {
+          tb.timer = null;
+          if (!tb.playing) return;
+          if (tb.step >= tb.steps.length - 1) { tbFinishPlayback(); return; }
+          var nextIdx = tb.step + 1;
+          var nextDur = bookStepDurationMs(tb.steps[nextIdx] ? tb.steps[nextIdx].cap : "");
+          var st = $("tbStage");
+          if (st) { st.classList.add("tb-autoplay"); bookApplyAnimDuration(st, nextDur); }
+          tbSetStep(nextIdx);
+          if (tb.step >= tb.steps.length - 1) {
+            tb.timer = setTimeout(function () { tb.timer = null; if (tb.playing) tbFinishPlayback(); }, nextDur);
+          } else {
+            tbScheduleAdvance();
+          }
+        }, dur);
+      }
       function tbPlayPause() {
         if (tb.playing) { tbStop(); return; }
         /* 前回の自動クローズ予約が残っていたら、始める前に消す */
         if (tb.fsTimer) { clearTimeout(tb.fsTimer); tb.fsTimer = null; }
-        if (tb.step >= tb.steps.length - 1) tbSetStep(0);
+        var st = $("tbStage");
+        if (tb.step >= tb.steps.length - 1) {
+          if (st) { st.classList.add("tb-autoplay"); bookApplyAnimDuration(st, bookStepDurationMs(tb.steps[0] ? tb.steps[0].cap : "")); }
+          tbSetStep(0);
+        } else if (st) {
+          st.classList.add("tb-autoplay");
+          bookApplyAnimDuration(st, bookStepDurationMs(tb.steps[tb.step] ? tb.steps[tb.step].cap : ""));
+        }
         tbOpenFS();
         tb.playing = true;
-        /* じどうさいせい中は ステップ内の うごきも ゆっくりに する
-           （CSS の .tb-autoplay 側で transition を のばしている） */
         $("tbStage").classList.add("tb-autoplay");
         $("tbPlay").innerHTML = "⏸<br />とめる";
-        tb.timer = setInterval(function () {
-          if (tb.step >= tb.steps.length - 1) {
-            /* すでに最終ステップで始まった場合（ステップ数1など） */
-            tbFinishPlayback();
-            return;
-          }
-          tbSetStep(tb.step + 1);
-          /* 最終ステップに到達した瞬間に再生を終え、自動クローズを
-             予約する。tbSetStep はもうタイマーを止めないので、
-             この判定には必ず到達する */
-          if (tb.step >= tb.steps.length - 1) {
-            tbFinishPlayback();
-          }
-        }, 3000);
-        /* ステップ間は 3000ms：せつめい文を 声に 出して よめる
-           くらいの 余裕を 持たせた ゆっくり ペース（以前は 1700ms） */
+        tbScheduleAdvance();
+        /* ステップ間は せつめい文の 文字数で 決まる（基本1000ms＋
+           1文字120ms、下限3000ms・上限10000ms：bookStepDurationMs 参照）。
+           以前は 一律 3000ms で、長い文では 読み終わる前に 進んでいた */
       }
       $("tbPlay").addEventListener("click", tbPlayPause);
       $("tbNext").addEventListener("click", function () { tbStop(); tbSetStep(tb.step + 1); });

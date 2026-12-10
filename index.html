@@ -1234,6 +1234,103 @@
       .ks-nav { max-width: 560px; margin-left: auto; margin-right: auto; }
       .license-note { font-size: 0.78rem; color: var(--ink-soft); text-align: center; margin: 20px 4px 8px; font-weight: 700; line-height: 1.6; }
 
+      /* ============ iPhoneなど 狭い縦画面 専用 ============
+         Fireタブレット横持ち（横向き・幅700px以上を想定）の表示と
+         操作感は 変えず、幅540px以下の縦向きにだけ効く。
+         狭い画面では 入り口カード等で縦幅を使い切り、かんじ／えいごは
+         ホームの下の いちらんが 高さ0に つぶれて 下へ到達できなかった。
+         そこで この幅では 教科パネル自体を縦スクロール領域にし、
+         ホーム＋いちらんは 自然な高さで 続けて並べる。きょうかしょ・
+         ひょう・けっか等は 今までの内側スクロールのまま、クイズは
+         画面に収まる大きさを基本に、万一はみ出す高さのときだけ
+         パネルをスクロールして 操作ボタンへ到達できるようにする。
+         JS側は SCROLL_IDS に この領域を全部入れ、実際に
+         overflow-y:auto の領域だけを スクロール先として選ぶので、
+         Fire側（パネルは overflow:visible）の判定は 今までと変わらない */
+      @media (max-width: 540px) and (orientation: portrait) {
+        .app {
+          padding: 8px 10px 10px;
+          padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 10px);
+        }
+        body:not(.entered) #panelProg { display: none !important; }
+        #gradeGate { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+        #panelProg { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        #panelSansu, #panelKanji, #panelEnglish, #panelProg {
+          overflow-y: auto; overflow-x: hidden;
+          overscroll-behavior: none; touch-action: pan-y;
+          -webkit-overflow-scrolling: touch;
+        }
+        /* ホーム＋いちらんは つぶさず、パネルの中で続けてスクロール */
+        #kanjiHome, #englishHome, #kanjiListView, #englishListView {
+          flex: none; overflow: visible;
+        }
+        #kanjiListView, #englishListView, #sansuHome, #progHome, #progPlay { padding-bottom: 12px; }
+        /* クイズは収まれば画面いっぱい、はみ出す高さなら縮まずに
+           パネルスクロールで下のボタンへ到達できる */
+        #sansuQuiz, #kanjiQuiz, #englishQuiz { flex: 1 0 auto; }
+        .quiz-card { flex: 1 0 auto; padding: 10px 12px 12px; }
+        /* 正解・不正解の解説が長いときも「つぎへ」へ到達できる */
+        .feedback.show {
+          display: flex; overflow-y: auto; overflow-x: hidden;
+          overscroll-behavior: none; touch-action: pan-y;
+          -webkit-overflow-scrolling: touch;
+        }
+        .feedback > div { margin: auto; width: 100%; }
+        .feedback .mark { font-size: 3.6rem; }
+
+        /* ヘッダーと教科タブを少しコンパクトに（タップしやすさは残す） */
+        .stampbar { gap: 6px; margin-bottom: 8px; }
+        .stamp-count { font-size: 0.95rem; gap: 6px; padding: 4px 13px 4px 8px; }
+        .stamp-count svg { width: 22px; height: 22px; }
+        .stamp-count b { font-size: 1.15rem; }
+        .top-actions { gap: 6px; }
+        .grade-btn { min-height: 44px; padding: 4px 12px; font-size: 0.95rem; }
+        .sound-btn, .reset-btn { width: 44px; height: 44px; }
+        .tabs { gap: 8px; margin-bottom: 10px; }
+        .tab {
+          min-height: 54px; gap: 5px; padding: 4px;
+          font-size: min(1.05rem, 4.4vw); white-space: nowrap;
+        }
+        .tab .tab-mark { width: 32px; height: 32px; border-radius: 10px; font-size: 0.92rem; }
+
+        /* 入り口カード・見出し・選ぶボタン */
+        .book-open-btn { gap: 10px; margin: 0 0 10px; padding: 10px 12px; }
+        .book-open-btn.table, .book-open-btn.kana, .book-open-btn.abc { margin-top: 0; }
+        .book-open-mark { width: 44px; height: 44px; border-radius: 12px; font-size: 1.3rem; }
+        .book-open-text { font-size: 1.22rem; }
+        .book-open-text small { font-size: 0.85rem; }
+        h2.q-title { font-size: 1.15rem; margin: 14px 4px 8px; }
+        .choice { min-height: 58px; font-size: 1.08rem; padding: 6px; }
+        .big-start { min-height: 68px; margin-top: 18px; font-size: 1.5rem; }
+        .result-card { padding: 20px 14px; }
+
+        /* クイズ中は答える場所を優先して少し詰める */
+        #sansuQuiz .mascot, #kanjiQuiz .mascot, #englishQuiz .mascot { width: 50px; }
+        #sansuQuiz .mascot-art svg, #kanjiQuiz .mascot-art svg, #englishQuiz .mascot-art svg { width: 50px; }
+        #sansuQuiz .bubble, #kanjiQuiz .bubble, #englishQuiz .bubble { font-size: 1rem; padding: 6px 12px; }
+        .quiz-head { flex-wrap: wrap; row-gap: 5px; }
+        .progress-text { font-size: 1rem; white-space: nowrap; }
+        .progress-dots { gap: 4px; order: 3; width: 100%; justify-content: flex-start; }
+        .progress-dots span { width: 11px; height: 11px; }
+        .quit-btn { min-height: 44px; padding: 4px 14px; margin-left: auto; white-space: nowrap; }
+        .equation { font-size: clamp(2.2rem, 11vw, 3.4rem); }
+        .pad { gap: 7px; margin-top: 10px; }
+        .check-btn { min-height: 58px; margin-top: 10px; }
+        .hint-toggle { min-height: 42px; }
+        .clock-face svg { width: min(176px, 48vw, 24vh); }
+        .clock-q { font-size: 1.25rem; }
+        .clock-field { min-height: 54px; font-size: 1.6rem; }
+
+        /* 全画面アニメーション：説明と操作ボタンが常に見える高さに */
+        .tb-overlay { padding: 8px 10px; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 10px); }
+        .tb-overlay-title { font-size: 1rem; }
+        .tb-close { min-height: 48px; padding: 4px 14px; white-space: nowrap; flex: none; }
+        .tb-caption { font-size: 1.12rem; min-height: 2.8em; padding: 9px 12px; margin-top: 9px; }
+        .tb-controls { grid-template-columns: 1.15fr 0.85fr 1.2fr 0.85fr; gap: 7px; }
+        .tb-controls button { min-height: 54px; font-size: 0.95rem; padding: 4px 0; }
+        .ks-stage { width: min(300px, 80vw, 46vh); }
+      }
+
       [hidden] { display: none !important; }
     </style>
   </head>
@@ -1883,12 +1980,21 @@
          漏れた 領域は タッチで スクロールできず、下の 項目が 見切れたままに
          なる（「ひょう」の tableView が 漏れていて Fire で 下まで 見られ
          なかった 前例あり） */
-      var SCROLL_IDS = ["sansuHome", "sansuResult", "kanjiResult", "englishResult", "kanjiListView", "englishListView", "textbookView", "tableView", "kanjiBookView", "englishBookView", "ksBody", "abcView", "abcBody", "kanaView", "kanaBody", "progHome", "progPlay"];
+      /* gradeGate・教科パネル・フィードバックは 狭い縦画面
+         （幅540px以下・縦向き）のときだけ overflow-y:auto になる
+         領域。findScroller は 実際にスクロール可能な指定の領域だけを
+         選ぶので、Fire横持ちでは これらは素通りして 今まで通りの
+         判定になり、狭い画面では 内側の いちらん等（自然な高さで
+         overflow:visible）を素通りして パネル自体がスクロールする */
+      var SCROLL_IDS = ["gradeGate", "panelSansu", "panelKanji", "panelEnglish", "panelProg", "sansuHome", "sansuResult", "kanjiResult", "englishResult", "kanjiListView", "englishListView", "textbookView", "tableView", "kanjiBookView", "englishBookView", "ksBody", "abcView", "abcBody", "kanaView", "kanaBody", "progHome", "progPlay", "sansuFeedback", "kanjiFeedback", "englishFeedback"];
       var touchScroller = null;
       var lastTouchY = null;
       function findScroller(el) {
         while (el && el !== document.body) {
-          if (el.id && SCROLL_IDS.indexOf(el.id) !== -1) return el;
+          if (el.id && SCROLL_IDS.indexOf(el.id) !== -1) {
+            var oy = window.getComputedStyle(el).overflowY;
+            if (oy === "auto" || oy === "scroll") return el;
+          }
           el = el.parentElement;
         }
         return null;

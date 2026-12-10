@@ -91,13 +91,13 @@
         display: flex; flex-direction: column;
         overflow: hidden;
       }
-      #panelSansu, #panelKanji, #panelEnglish { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-      #sansuQuiz, #kanjiQuiz, #englishQuiz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #panelSansu, #panelKanji, #panelEnglish, #panelSeikatsu { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #sansuQuiz, #kanjiQuiz, #englishQuiz, #seikatsuQuiz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       /* 縦スクロールできるのはこの内側の領域だけ。スクロールは領域の
          中で完結させ、端まで来ても全体へ伝わらせない（縦の突き抜け防止）。
          横方向は常に隠して、横スライドの余地もなくす */
-      #sansuHome, #sansuResult, #kanjiResult, #englishResult, #textbookView, #tableView, #kanjiBookView, #englishBookView, #abcView, #kanaView, #progHome, #progMazeHome, #progPlay, #progGame { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
-      #kanjiListView, #englishListView { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+      #sansuHome, #sansuResult, #kanjiResult, #englishResult, #seikatsuResult, #textbookView, #tableView, #kanjiBookView, #englishBookView, #abcView, #kanaView, #progHome, #progMazeHome, #progPlay, #progGame { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+      #kanjiListView, #englishListView, #seikatsuCardsView { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
       /* クイズ中は教科タブを隠して、答えるための縦幅を確保する */
       body.quiz-mode .tabs { display: none; }
       body.quiz-mode .stampbar { margin-bottom: 8px; }
@@ -164,13 +164,16 @@
       .tab[data-tab="sansu"] .tab-mark { background: var(--coral); }
       .tab[data-tab="kanji"] .tab-mark { background: var(--teal); }
       .tab[data-tab="english"] .tab-mark { background: var(--pink); }
+      .tab[data-tab="seikatsu"] .tab-mark { background: var(--green); }
       .tab.active[data-tab="sansu"] { border-color: var(--coral); background: #fff0ea; }
       .tab.active[data-tab="kanji"] { border-color: var(--teal); background: #e6f7f7; }
       .tab.active[data-tab="english"] { border-color: var(--pink); background: #fdeef4; }
+      .tab.active[data-tab="seikatsu"] { border-color: var(--green); background: #e8f7ee; }
       @media (prefers-color-scheme: dark) {
         .tab.active[data-tab="sansu"] { background: #3a2a33; }
         .tab.active[data-tab="kanji"] { background: #17393d; }
         .tab.active[data-tab="english"] { background: #3d2432; }
+        .tab.active[data-tab="seikatsu"] { background: #1f4030; }
       }
       .tab:active { transform: translateY(2px); box-shadow: none; }
 
@@ -451,10 +454,10 @@
         @keyframes bubble-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
       }
       /* クイズ中のマスコットは小さめにして、答える場所を広くする */
-      #sansuQuiz .mascot-bar, #kanjiQuiz .mascot-bar, #englishQuiz .mascot-bar { margin-bottom: 8px; flex: none; }
-      #sansuQuiz .mascot, #kanjiQuiz .mascot, #englishQuiz .mascot { width: 62px; }
-      #sansuQuiz .mascot-art svg, #kanjiQuiz .mascot-art svg, #englishQuiz .mascot-art svg { width: 62px; }
-      #sansuQuiz .bubble, #kanjiQuiz .bubble, #englishQuiz .bubble { font-size: 1.1rem; padding: 8px 14px; }
+      #sansuQuiz .mascot-bar, #kanjiQuiz .mascot-bar, #englishQuiz .mascot-bar, #seikatsuQuiz .mascot-bar { margin-bottom: 8px; flex: none; }
+      #sansuQuiz .mascot, #kanjiQuiz .mascot, #englishQuiz .mascot, #seikatsuQuiz .mascot { width: 62px; }
+      #sansuQuiz .mascot-art svg, #kanjiQuiz .mascot-art svg, #englishQuiz .mascot-art svg, #seikatsuQuiz .mascot-art svg { width: 62px; }
+      #sansuQuiz .bubble, #kanjiQuiz .bubble, #englishQuiz .bubble, #seikatsuQuiz .bubble { font-size: 1.1rem; padding: 8px 14px; }
 
       /* 狭い画面（スマホ縦持ち）ではタブを小さくして3つ並べる */
       @media (max-width: 400px) {
@@ -468,8 +471,8 @@
         .equation { font-size: clamp(2.1rem, 10vw, 3.2rem); margin-top: 4px; }
         .kanji-prompt .big-kanji { font-size: clamp(3.4rem, 16vw, 5rem); }
         .kanji-prompt .big-yomi { font-size: clamp(1.9rem, 9vw, 2.8rem); }
-        #sansuQuiz .mascot, #kanjiQuiz .mascot, #englishQuiz .mascot { width: 50px; }
-        #sansuQuiz .mascot-art svg, #kanjiQuiz .mascot-art svg, #englishQuiz .mascot-art svg { width: 50px; }
+        #sansuQuiz .mascot, #kanjiQuiz .mascot, #englishQuiz .mascot, #seikatsuQuiz .mascot { width: 50px; }
+        #sansuQuiz .mascot-art svg, #kanjiQuiz .mascot-art svg, #englishQuiz .mascot-art svg, #seikatsuQuiz .mascot-art svg { width: 50px; }
         .quit-btn { min-height: 42px; }
       }
 
@@ -496,7 +499,7 @@
       @media (orientation: landscape) and (min-width: 700px) {
         .app { max-width: 1060px; }
         .tabs { max-width: 600px; margin-left: auto; margin-right: auto; width: 100%; }
-        #sansuQuiz .quiz-card, #kanjiQuiz .quiz-card, #englishQuiz .quiz-card { display: grid; column-gap: 22px; }
+        #sansuQuiz .quiz-card, #kanjiQuiz .quiz-card, #englishQuiz .quiz-card, #seikatsuQuiz .quiz-card { display: grid; column-gap: 22px; }
         #sansuQuiz .quiz-card {
           grid-template-columns: 1fr 1fr;
           grid-template-rows: auto 1fr auto auto;
@@ -525,6 +528,14 @@
         #englishQuiz .quiz-head { grid-area: head; }
         #englishQuiz .en-prompt { grid-area: prompt; align-self: center; }
         #englishQuiz .answer-choices { grid-area: choices; margin: 10px 0 0; justify-self: center; }
+        #seikatsuQuiz .quiz-card {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: auto 1fr;
+          grid-template-areas: "head head" "prompt choices";
+        }
+        #seikatsuQuiz .quiz-head { grid-area: head; }
+        #seikatsuQuiz .kanji-prompt { grid-area: prompt; align-self: center; }
+        #seikatsuQuiz .answer-choices { grid-area: choices; margin: 10px 0 0; justify-self: center; }
         .kanji-prompt .big-kanji { font-size: clamp(4rem, 9vw, 6.5rem); }
         .result-btns { max-width: 520px; margin-left: auto; margin-right: auto; width: 100%; }
       }
@@ -546,28 +557,29 @@
          続けて並べる（全部のボタンへ必ず届く）。
          iPhone等の狭い縦画面の専用ブロックには効かない */
       @media (orientation: landscape) and (min-width: 700px) {
-        /* プログラミング節の .tabs（2列）より後勝ちさせるため nav.tabs で指定 */
-        nav.tabs { grid-template-columns: repeat(4, 1fr); max-width: 860px; }
+        /* プログラミング節の .tabs（2列）より後勝ちさせるため nav.tabs で指定。
+           教科が 5つに 増えても 1行に 収める（せいかつ追加 2026-12-10） */
+        nav.tabs { grid-template-columns: repeat(5, 1fr); max-width: 920px; }
         .tab { font-size: 1.08rem; gap: 6px; white-space: nowrap; }
         .tab .tab-mark { width: 34px; height: 34px; border-radius: 11px; font-size: 0.98rem; }
-        .tab[data-tab="prog"] { font-size: 0.94rem; }
+        .tab[data-tab="prog"] { font-size: 0.9rem; }
       }
       @media (orientation: landscape) and (max-height: 860px) and (min-width: 700px),
              (orientation: landscape) and (max-height: 480px) {
-        nav.tabs { grid-template-columns: repeat(4, 1fr); }
-        .tab { min-height: 54px; font-size: 1rem; gap: 5px; white-space: nowrap; }
-        .tab .tab-mark { width: 32px; height: 32px; border-radius: 10px; font-size: 0.92rem; }
-        .tab[data-tab="prog"] { font-size: 0.88rem; }
+        nav.tabs { grid-template-columns: repeat(5, 1fr); }
+        .tab { min-height: 54px; font-size: 0.98rem; gap: 4px; white-space: nowrap; }
+        .tab .tab-mark { width: 30px; height: 30px; border-radius: 10px; font-size: 0.88rem; }
+        .tab[data-tab="prog"] { font-size: 0.8rem; }
         .stampbar { margin-bottom: 6px; }
         .tabs { margin-bottom: 10px; }
         #gradeGate { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
-        #panelKanji, #panelEnglish {
+        #panelKanji, #panelEnglish, #panelSeikatsu {
           overflow-y: auto; overflow-x: hidden;
           overscroll-behavior: none; touch-action: pan-y;
           -webkit-overflow-scrolling: touch;
         }
-        #kanjiHome, #englishHome, #kanjiListView, #englishListView { flex: none; overflow: visible; }
-        #kanjiListView, #englishListView { padding-bottom: 14px; }
+        #kanjiHome, #englishHome, #seikatsuHome, #kanjiListView, #englishListView, #seikatsuCardsView { flex: none; overflow: visible; }
+        #kanjiListView, #englishListView, #seikatsuCardsView { padding-bottom: 14px; }
         .book-open-btn { gap: 10px; margin-bottom: 12px; padding: 10px 14px; }
         .book-open-mark { width: 44px; height: 44px; border-radius: 12px; font-size: 1.3rem; }
         .book-open-text { font-size: 1.24rem; }
@@ -637,7 +649,8 @@
       /* がくねんを えらぶ画面（さいしょの画面） */
       body:not(.entered) .stampbar, body:not(.entered) .reset-confirm,
       body:not(.entered) .tabs, body:not(.entered) #panelSansu,
-      body:not(.entered) #panelKanji, body:not(.entered) #panelEnglish { display: none !important; }
+      body:not(.entered) #panelKanji, body:not(.entered) #panelEnglish,
+      body:not(.entered) #panelSeikatsu { display: none !important; }
       body.entered #gradeGate { display: none; }
       #gradeGate { padding-top: 12px; }
       .gate-title { text-align: center; font-size: 1.55rem; margin: 4px 0 18px; }
@@ -1571,19 +1584,19 @@
         body:not(.entered) #panelProg { display: none !important; }
         #gradeGate { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
         #panelProg { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-        #panelSansu, #panelKanji, #panelEnglish, #panelProg {
+        #panelSansu, #panelKanji, #panelEnglish, #panelProg, #panelSeikatsu {
           overflow-y: auto; overflow-x: hidden;
           overscroll-behavior: none; touch-action: pan-y;
           -webkit-overflow-scrolling: touch;
         }
         /* ホーム＋いちらんは つぶさず、パネルの中で続けてスクロール */
-        #kanjiHome, #englishHome, #kanjiListView, #englishListView {
+        #kanjiHome, #englishHome, #seikatsuHome, #kanjiListView, #englishListView, #seikatsuCardsView {
           flex: none; overflow: visible;
         }
-        #kanjiListView, #englishListView, #sansuHome, #progHome, #progMazeHome, #progPlay, #progGame { padding-bottom: 14px; }
+        #kanjiListView, #englishListView, #seikatsuCardsView, #sansuHome, #progHome, #progMazeHome, #progPlay, #progGame { padding-bottom: 14px; }
         /* クイズは収まれば画面いっぱい、はみ出す高さなら縮まずに
            パネルスクロールで下のボタンへ到達できる */
-        #sansuQuiz, #kanjiQuiz, #englishQuiz { flex: 1 0 auto; }
+        #sansuQuiz, #kanjiQuiz, #englishQuiz, #seikatsuQuiz { flex: 1 0 auto; }
         .quiz-card { flex: 1 0 auto; padding: 10px 12px 12px; }
         /* 正解・不正解の解説が長いときも「つぎへ」へ到達できる */
         .feedback.show {
@@ -1602,11 +1615,17 @@
         .top-actions { gap: 6px; }
         .grade-btn { min-height: 44px; padding: 4px 12px; font-size: 0.95rem; }
         .sound-btn, .reset-btn { width: 44px; height: 44px; }
-        .tabs { gap: 8px; margin-bottom: 10px; }
+        /* 教科が 5つに 増えたので、狭い縦画面では 上段3つ＋下段2つの
+           2行に 収める。下段は 幅を 広く 取り、「プログラミング」の
+           文字が はみ出さないように する */
+        .tabs { gap: 8px; margin-bottom: 10px; grid-template-columns: repeat(6, 1fr); }
         .tab {
+          grid-column: span 2;
           min-height: 54px; gap: 5px; padding: 4px;
           font-size: min(1.05rem, 4.4vw); white-space: nowrap;
         }
+        .tab:nth-child(4), .tab:nth-child(5) { grid-column: span 3; }
+        .tab[data-tab="prog"] { font-size: min(0.98rem, 4.1vw); }
         .tab .tab-mark { width: 32px; height: 32px; border-radius: 10px; font-size: 0.92rem; }
 
         /* 入り口カード・見出し・選ぶボタン */
@@ -1621,9 +1640,9 @@
         .result-card { padding: 20px 14px; }
 
         /* クイズ中は答える場所を優先して少し詰める */
-        #sansuQuiz .mascot, #kanjiQuiz .mascot, #englishQuiz .mascot { width: 50px; }
-        #sansuQuiz .mascot-art svg, #kanjiQuiz .mascot-art svg, #englishQuiz .mascot-art svg { width: 50px; }
-        #sansuQuiz .bubble, #kanjiQuiz .bubble, #englishQuiz .bubble { font-size: 1rem; padding: 6px 12px; }
+        #sansuQuiz .mascot, #kanjiQuiz .mascot, #englishQuiz .mascot, #seikatsuQuiz .mascot { width: 50px; }
+        #sansuQuiz .mascot-art svg, #kanjiQuiz .mascot-art svg, #englishQuiz .mascot-art svg, #seikatsuQuiz .mascot-art svg { width: 50px; }
+        #sansuQuiz .bubble, #kanjiQuiz .bubble, #englishQuiz .bubble, #seikatsuQuiz .bubble { font-size: 1rem; padding: 6px 12px; }
         .quiz-head { flex-wrap: wrap; row-gap: 5px; }
         .progress-text { font-size: 1rem; white-space: nowrap; }
         .progress-dots { gap: 4px; order: 3; width: 100%; justify-content: flex-start; }
@@ -1683,6 +1702,40 @@
         .prog-fix-choice { font-size: min(0.9rem, 3.6vw); white-space: nowrap; }
       }
 
+      /* ============ ことばクイズ・はかる/かたち・せいかつ（2026-12-10 追加） ============ */
+      /* さんすう「はかる・かたち」の 図（ものさし・ます・かたち） */
+      .measure-fig { margin: 0 auto 2px; }
+      .measure-fig svg { width: min(360px, 82vw); height: auto; display: block; margin: 0 auto; }
+      .measure-fig.tall svg { width: min(180px, 44vw); }
+      .measure-fig .mf-water { fill: #7cc4f0; }
+      .measure-fig .mf-cup { fill: var(--surface-2); stroke: var(--ink-soft); stroke-width: 3; }
+      .measure-fig .mf-tick { stroke: var(--ink-soft); stroke-width: 2; }
+      .measure-fig .mf-num { fill: var(--ink); font-size: 15px; font-weight: 800; }
+      .measure-fig .mf-ruler { fill: #ffe9a8; stroke: var(--ink-soft); stroke-width: 3; }
+      .measure-fig .mf-obj { fill: var(--coral); }
+      .measure-fig .mf-obj2 { fill: var(--teal); }
+      /* かんじ「ことばクイズ」の もんだい文と どっかいの 文章 */
+      .kanji-prompt .kotoba-q { font-size: clamp(1.55rem, 6.4vw, 2.3rem); font-weight: 800; line-height: 1.5; }
+      .kanji-prompt .dokkai-bun {
+        background: var(--surface-2); border-radius: 14px; padding: 12px 16px;
+        font-size: 1.22rem; line-height: 1.75; text-align: left; margin: 0 auto 12px; max-width: 520px;
+      }
+      .answer-choices button.kotoba-choice { font-size: 1.5rem; line-height: 1.35; }
+      .answer-choices button.seikatsu-choice { font-size: 1.35rem; line-height: 1.4; }
+      /* せいかつ：スタートボタンと かんさつカード */
+      #seikatsuHome { flex: none; }
+      .big-start.green { background: var(--green); box-shadow: 0 6px 0 var(--green-dark); }
+      .big-start.green:active { box-shadow: 0 2px 0 var(--green-dark); }
+      .obs-group-title { font-size: 1.25rem; margin: 18px 4px 10px; }
+      .obs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+      .obs-card {
+        border-radius: 16px; border: 3px solid var(--line); background: var(--surface);
+        box-shadow: var(--shadow); padding: 12px 10px 10px; text-align: center;
+      }
+      .obs-card .opic { display: block; font-size: 2.6rem; line-height: 1.15; }
+      .obs-card .oname { display: block; font-size: 1.2rem; margin-top: 4px; }
+      .obs-card .onote { display: block; font-size: 0.92rem; color: var(--ink-soft); margin-top: 3px; line-height: 1.5; }
+
       [hidden] { display: none !important; }
     </style>
   </head>
@@ -1734,6 +1787,7 @@
         <button class="tab active" data-tab="sansu" id="tabSansu"><span class="tab-mark">＋－</span>さんすう</button>
         <button class="tab" data-tab="kanji" id="tabKanji"><span class="tab-mark">字</span>かんじ</button>
         <button class="tab" data-tab="english" id="tabEnglish"><span class="tab-mark">Aa</span>えいご</button>
+        <button class="tab" data-tab="seikatsu" id="tabSeikatsu"><span class="tab-mark">芽</span>せいかつ</button>
         <button class="tab" data-tab="prog" id="tabProg"><span class="tab-mark">｛｝</span>プログラミング</button>
       </nav>
 
@@ -1755,6 +1809,7 @@
             <button class="choice" data-op="sub">ひきざん<small>－</small></button>
             <button class="choice" data-op="mix">まぜまぜ<small>＋ と －</small></button>
             <button class="choice" data-op="clock">とけい<small>なんじ かな？</small></button>
+            <button class="choice" data-op="measure">かたち<small>まる・さんかく・しかく</small></button>
           </div>
           <h2 class="q-title">レベルを えらんでね</h2>
           <div class="choice-row" id="levelChoices" role="group" aria-label="レベル">
@@ -1771,6 +1826,7 @@
             <button class="choice" data-op="mul">かけざん<small>九九</small></button>
             <button class="choice" data-op="mix">まぜまぜ<small>＋ － ×</small></button>
             <button class="choice" data-op="clock">とけい<small>なんぷん？と じかん</small></button>
+            <button class="choice" data-op="measure">はかる・かたち<small>長さ・かさ・図形・半分</small></button>
           </div>
           <h2 class="q-title">レベルを えらんでね</h2>
           <div class="choice-row" id="levelChoices2" role="group" aria-label="レベル">
@@ -1924,6 +1980,7 @@
             <button class="choice teal selected" data-kmode="list">いちらん<small id="kanjiCountSmall">80じ ぜんぶ</small></button>
             <button class="choice teal" data-kmode="yomi">よみかた<br />クイズ</button>
             <button class="choice teal" data-kmode="kaki">かんじ<br />クイズ</button>
+            <button class="choice teal" data-kmode="kotoba">ことば・ぶん<br />クイズ</button>
           </div>
           <div id="kanjiLenRow" hidden>
             <h2 class="q-title">クイズの ながさ</h2>
@@ -2131,6 +2188,75 @@
             <div class="result-btns">
               <button class="big-start pink" id="englishAgain" style="margin-top:0">もういちど やる</button>
               <button class="ghost-btn" id="englishBack">もどる</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ せいかつ ============ -->
+      <section id="panelSeikatsu" hidden>
+        <div id="seikatsuHome">
+          <h2 class="q-title">どうやって あそぶ？</h2>
+          <div class="choice-row" id="seikatsuModeChoices" role="group" aria-label="せいかつ の あそびかた">
+            <button class="choice green selected" data-lmode="cards">かんさつ<br />カード<small>きせつと いきもの</small></button>
+            <button class="choice green" data-lmode="quiz">せいかつ<br />クイズ<small>きせつ・いきもの・あんぜん</small></button>
+          </div>
+          <div id="seikatsuLenRow" hidden>
+            <h2 class="q-title">クイズの ながさ</h2>
+            <div class="choice-row" id="seikatsuLenChoices" role="group" aria-label="クイズの ながさ">
+              <button class="choice green selected" data-llen="normal">10もん<small>きまった かずで おわり</small></button>
+              <button class="choice green" data-llen="streak">れんぞくチャレンジ<small>まちがえるまで つづく</small></button>
+            </div>
+          </div>
+          <div id="seikatsuStartRow" hidden>
+            <button class="big-start green" id="seikatsuStart">▶ スタート</button>
+            <p class="note" id="seikatsuStartNote">10もん に チャレンジしよう！</p>
+          </div>
+        </div>
+
+        <div id="seikatsuCardsView">
+          <p class="note" style="text-align:left; margin:14px 4px 10px;">きせつごとに、しぜんや いきものの ようすを あつめた カードだよ。そとで ほんものを さがしてみよう。</p>
+          <div id="seikatsuCards"></div>
+        </div>
+
+        <div id="seikatsuQuiz" hidden>
+          <div class="mascot-bar">
+            <div class="mascot mood-cheer" id="seikatsuMascot"><span class="mascot-art"></span></div>
+            <div class="bubble" id="seikatsuBubble">がんばって！</div>
+          </div>
+          <div class="quiz-card">
+            <div class="quiz-head">
+              <span class="progress-text" id="seikatsuProgress">1もんめ / 10もん</span>
+              <span class="progress-dots" id="seikatsuDots" aria-hidden="true"></span>
+              <button class="quit-btn" id="seikatsuQuit">やめる</button>
+            </div>
+            <div class="kanji-prompt" id="seikatsuPrompt"></div>
+            <div class="answer-choices" id="seikatsuChoices"></div>
+            <div class="feedback" id="seikatsuFeedback">
+              <div>
+                <div class="mark" id="seikatsuMark">○</div>
+                <div class="msg" id="seikatsuMsg"></div>
+                <div class="sub" id="seikatsuSub"></div>
+                <div class="explain" id="seikatsuExplain"></div>
+                <button class="next-btn" id="seikatsuNext">つぎへ ▶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="seikatsuResult" hidden>
+          <div class="result-card" id="seikatsuResultCard">
+            <div class="mascot-bar center">
+              <div class="mascot mood-happy" id="seikatsuResultMascot"><span class="mascot-art"></span></div>
+              <div class="bubble" id="seikatsuResultBubble">よく がんばったね！</div>
+            </div>
+            <div class="result-stars" id="seikatsuStars"></div>
+            <div class="result-score"><b id="seikatsuScore">0</b> <span id="seikatsuScoreUnit">もん せいかい！</span></div>
+            <div class="result-msg" id="seikatsuResultMsg"></div>
+            <div class="result-best" id="seikatsuBest"></div>
+            <div class="result-btns">
+              <button class="big-start green" id="seikatsuAgain" style="margin-top:0">もういちど やる</button>
+              <button class="ghost-btn" id="seikatsuBack">もどる</button>
             </div>
           </div>
         </div>
@@ -2371,7 +2497,7 @@
          選ぶので、Fire横持ちでは これらは素通りして 今まで通りの
          判定になり、狭い画面では 内側の いちらん等（自然な高さで
          overflow:visible）を素通りして パネル自体がスクロールする */
-      var SCROLL_IDS = ["gradeGate", "panelSansu", "panelKanji", "panelEnglish", "panelProg", "sansuHome", "sansuResult", "kanjiResult", "englishResult", "kanjiListView", "englishListView", "textbookView", "tableView", "kanjiBookView", "englishBookView", "ksBody", "abcView", "abcBody", "kanaView", "kanaBody", "progHome", "progMazeHome", "progPlay", "progGame", "progHelpBody", "sansuFeedback", "kanjiFeedback", "englishFeedback"];
+      var SCROLL_IDS = ["gradeGate", "panelSansu", "panelKanji", "panelEnglish", "panelProg", "panelSeikatsu", "sansuHome", "sansuResult", "kanjiResult", "englishResult", "seikatsuHome", "seikatsuResult", "seikatsuCardsView", "kanjiListView", "englishListView", "textbookView", "tableView", "kanjiBookView", "englishBookView", "ksBody", "abcView", "abcBody", "kanaView", "kanaBody", "progHome", "progMazeHome", "progPlay", "progGame", "progHelpBody", "sansuFeedback", "kanjiFeedback", "englishFeedback", "seikatsuFeedback"];
       var touchScroller = null;
       var lastTouchY = null;
       function findScroller(el) {
@@ -2980,7 +3106,7 @@
       /* きろくは 学年ごとに 分けて 持つ。移行前の きろく（トップレベルの
          stamps / best○○ など）は 1年生の きろくとして 引き継ぐ */
       function blankGradeRecord() {
-        return { stamps: 0, bestSansu: 0, bestKanji: 0, bestEnglish: 0, op: "add", level: 1, sansuStreak: false, kanjiStreak: false, englishStreak: false };
+        return { stamps: 0, bestSansu: 0, bestKanji: 0, bestEnglish: 0, bestSeikatsu: 0, op: "add", level: 1, sansuStreak: false, kanjiStreak: false, englishStreak: false, seikatsuStreak: false };
       }
       function numOr0(v) { return (typeof v === "number" && v > 0) ? Math.floor(v) : 0; }
       var gradeRecords = { 1: blankGradeRecord(), 2: blankGradeRecord() };
@@ -2992,11 +3118,13 @@
             gradeRecords[g].bestSansu = numOr0(r.bestSansu);
             gradeRecords[g].bestKanji = numOr0(r.bestKanji);
             gradeRecords[g].bestEnglish = numOr0(r.bestEnglish);
-            if (r.op === "add" || r.op === "sub" || r.op === "mul" || r.op === "mix" || r.op === "clock") gradeRecords[g].op = r.op;
+            gradeRecords[g].bestSeikatsu = numOr0(r.bestSeikatsu);
+            if (r.op === "add" || r.op === "sub" || r.op === "mul" || r.op === "mix" || r.op === "clock" || r.op === "measure") gradeRecords[g].op = r.op;
             if (r.level === 1 || r.level === 2 || r.level === 3) gradeRecords[g].level = r.level;
             gradeRecords[g].sansuStreak = !!r.sansuStreak;
             gradeRecords[g].kanjiStreak = !!r.kanjiStreak;
             gradeRecords[g].englishStreak = !!r.englishStreak;
+            gradeRecords[g].seikatsuStreak = !!r.seikatsuStreak;
           }
         });
       } else {
@@ -3004,7 +3132,7 @@
         gradeRecords[1].bestSansu = numOr0(saveData.bestSansu);
         gradeRecords[1].bestKanji = numOr0(saveData.bestKanji);
         gradeRecords[1].bestEnglish = numOr0(saveData.bestEnglish);
-        if (saveData.op === "add" || saveData.op === "sub" || saveData.op === "mix" || saveData.op === "clock") gradeRecords[1].op = saveData.op;
+        if (saveData.op === "add" || saveData.op === "sub" || saveData.op === "mix" || saveData.op === "clock" || saveData.op === "measure") gradeRecords[1].op = saveData.op;
         if (saveData.level === 1 || saveData.level === 2 || saveData.level === 3) gradeRecords[1].level = saveData.level;
         gradeRecords[1].sansuStreak = !!saveData.sansuStreak;
         gradeRecords[1].kanjiStreak = !!saveData.kanjiStreak;
@@ -3026,6 +3154,10 @@
         if (typeof englishQuiz !== "undefined" && englishQuiz) {
           gradeRecords[grade].bestEnglish = englishQuiz.best;
           gradeRecords[grade].englishStreak = englishQuiz.streakMode;
+        }
+        if (typeof seikatsuQuiz !== "undefined" && seikatsuQuiz) {
+          gradeRecords[grade].bestSeikatsu = seikatsuQuiz.best;
+          gradeRecords[grade].seikatsuStreak = seikatsuQuiz.streakMode;
         }
         saveData.grades = gradeRecords;
         saveData.prog = progSave;
@@ -3071,7 +3203,8 @@
         if (typeof sansu !== "undefined" && sansu) sansu.best = 0;
         if (typeof kanjiQuiz !== "undefined" && kanjiQuiz) kanjiQuiz.best = 0;
         if (typeof englishQuiz !== "undefined" && englishQuiz) englishQuiz.best = 0;
-        ["sansuBest", "kanjiBest", "englishBest"].forEach(function (id) {
+        if (typeof seikatsuQuiz !== "undefined" && seikatsuQuiz) seikatsuQuiz.best = 0;
+        ["sansuBest", "kanjiBest", "englishBest", "seikatsuBest"].forEach(function (id) {
           var el = $(id);
           if (el) el.textContent = "";
         });
@@ -3168,6 +3301,8 @@
         $("panelSansu").hidden = name !== "sansu";
         $("panelKanji").hidden = name !== "kanji";
         $("panelEnglish").hidden = name !== "english";
+        $("tabSeikatsu").classList.toggle("active", name === "seikatsu");
+        $("panelSeikatsu").hidden = name !== "seikatsu";
         $("tabProg").classList.toggle("active", name === "prog");
         $("panelProg").hidden = name !== "prog";
         window.scrollTo({ top: 0 });
@@ -3175,6 +3310,7 @@
       $("tabSansu").addEventListener("click", function () { switchTab("sansu"); });
       $("tabKanji").addEventListener("click", function () { switchTab("kanji"); });
       $("tabEnglish").addEventListener("click", function () { switchTab("english"); });
+      $("tabSeikatsu").addEventListener("click", function () { switchTab("seikatsu"); });
       $("tabProg").addEventListener("click", function () { switchTab("prog"); });
 
       /* けっか画面の星と紙ふぶき */
@@ -3457,14 +3593,206 @@
         return h + "じ " + m + "ふん";
       }
 
+      /* ================= はかる・かたち（長さ・かさ・図形・半分） =================
+         学習指導要領の 学年配当に 合わせる：
+         1年生は 身の回りの 形の 観察（まる・さんかく・しかく・ながしかくの
+         数を 数える）まで。2年生は 長さ（cm・m・mmの 入口）、かさ（L・dL・mL）、
+         三角形・四角形と 箱の形、分数の 入口（半分・1/4）。
+         図は すべて コードで 正確に 描き、目盛りや 数は こたえと 一致させる。
+         こたえは 数字パッドで 入れるので、{ unit:true } の もんだいとして 返し、
+         表示・ヒント・かいせつは じかんの たんいの もんだいと 共通の 経路を 使う */
+      function rulerSVG(startCm, lenCm) {
+        var per = 24, total = startCm + lenCm + 2, w = total * per + 20;
+        var s = '<svg viewBox="0 0 ' + w + ' 100" role="img" aria-label="ものさし">';
+        /* えんぴつ（はかる もの）：startCm の 目盛りから lenCm の ながさ */
+        var px = 10 + startCm * per, pw = lenCm * per;
+        s += '<rect class="mf-obj" x="' + px + '" y="8" width="' + pw + '" height="17" rx="4"></rect>';
+        s += '<polygon class="mf-obj" points="' + (px + pw) + ',8 ' + (px + pw + 13) + ',16.5 ' + (px + pw) + ',25"></polygon>';
+        s += '<rect class="mf-ruler" x="10" y="38" width="' + (total * per) + '" height="30" rx="4"></rect>';
+        for (var i = 0; i <= total; i++) {
+          var x = 10 + i * per;
+          s += '<line class="mf-tick" x1="' + x + '" y1="38" x2="' + x + '" y2="' + (i % 5 === 0 ? 56 : 49) + '"></line>';
+          s += '<text class="mf-num" x="' + x + '" y="90" text-anchor="middle">' + i + "</text>";
+        }
+        return s + "</svg>";
+      }
+      function cupSVG(dl) {
+        var s = '<svg viewBox="0 0 196 224" role="img" aria-label="かさを はかる ます">';
+        s += '<rect x="58" y="18" width="92" height="182" fill="var(--surface-2)"></rect>';
+        s += '<rect class="mf-water" x="61" y="' + (200 - dl * 18) + '" width="86" height="' + (dl * 18) + '"></rect>';
+        s += '<rect x="58" y="18" width="92" height="182" fill="none" stroke="var(--ink-soft)" stroke-width="3"></rect>';
+        for (var i = 1; i <= 10; i++) {
+          var y = 200 - i * 18;
+          s += '<line class="mf-tick" x1="150" y1="' + y + '" x2="' + (i % 5 === 0 ? 166 : 159) + '" y2="' + y + '"></line>';
+          if (i % 2 === 0 || i === 1) s += '<text class="mf-num" x="171" y="' + (y + 5) + '">' + i + "</text>";
+        }
+        s += '<text class="mf-num" x="58" y="216">dL（デシリットル）</text>';
+        return s + "</svg>";
+      }
+      var SHAPE_DEFS = {
+        maru: { name: "まる", draw: function (cx, cy) { return '<circle cx="' + cx + '" cy="' + cy + '" r="21" fill="var(--coral)"></circle>'; }, note: "まるは かどが なくて、まるい かたちだよ。" },
+        sankaku: { name: "さんかく", draw: function (cx, cy) { return '<polygon points="' + cx + ',' + (cy - 22) + ' ' + (cx - 24) + ',' + (cy + 18) + ' ' + (cx + 24) + ',' + (cy + 18) + '" fill="var(--sun)" stroke="var(--ink-soft)" stroke-width="2"></polygon>'; }, note: "さんかくは かどが 3つ ある かたちだよ。" },
+        shikaku: { name: "しかく", draw: function (cx, cy) { return '<rect x="' + (cx - 20) + '" y="' + (cy - 20) + '" width="40" height="40" fill="var(--teal)"></rect>'; }, note: "しかくは かどが 4つ ある かたちだよ。" },
+        naga: { name: "ながしかく", draw: function (cx, cy) { return '<rect x="' + (cx - 30) + '" y="' + (cy - 15) + '" width="60" height="30" fill="var(--pink)"></rect>'; }, note: "ながしかくは、しかくが よこに ながく なった かたちだよ。" }
+      };
+      function shapesSVG(types) {
+        var cols = 3, rows = Math.ceil(types.length / cols), cellW = 112, cellH = 72;
+        var s = '<svg viewBox="0 0 ' + (cols * cellW) + ' ' + (rows * cellH) + '" role="img" aria-label="いろいろな かたち">';
+        types.forEach(function (t, i) {
+          var cx = (i % cols) * cellW + cellW / 2 + ri(-8, 8);
+          var cy = Math.floor(i / cols) * cellH + cellH / 2 + ri(-5, 5);
+          s += SHAPE_DEFS[t].draw(cx, cy);
+        });
+        return s + "</svg>";
+      }
+      function triSquareSVG(kind) {
+        if (kind === "tri") {
+          return '<svg viewBox="0 0 130 96" role="img" aria-label="三角形"><polygon points="65,10 12,84 118,84" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="4"></polygon>' +
+            '<circle cx="65" cy="10" r="6" fill="var(--coral)"></circle><circle cx="12" cy="84" r="6" fill="var(--coral)"></circle><circle cx="118" cy="84" r="6" fill="var(--coral)"></circle></svg>';
+        }
+        return '<svg viewBox="0 0 130 96" role="img" aria-label="四角形"><rect x="22" y="12" width="86" height="72" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="4"></rect>' +
+          '<circle cx="22" cy="12" r="6" fill="var(--coral)"></circle><circle cx="108" cy="12" r="6" fill="var(--coral)"></circle><circle cx="22" cy="84" r="6" fill="var(--coral)"></circle><circle cx="108" cy="84" r="6" fill="var(--coral)"></circle></svg>';
+      }
+      function cubeSVG() {
+        return '<svg viewBox="0 0 190 140" role="img" aria-label="はこの かたち">' +
+          '<polygon points="66,34 150,34 150,118 66,118" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="4"></polygon>' +
+          '<polygon points="66,34 96,8 180,8 150,34" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="4"></polygon>' +
+          '<polygon points="150,34 180,8 180,92 150,118" fill="var(--surface-2)" stroke="var(--teal)" stroke-width="4"></polygon></svg>';
+      }
+      function dotsFigSVG(total, colored, groups) {
+        var perRow = Math.ceil(total / 2), gapEvery = groups > 1 ? total / groups : 0;
+        var w = perRow * 36 + (groups > 1 ? (groups - 1) * 16 : 0) + 16;
+        var s = '<svg viewBox="0 0 ' + w + ' 88" role="img" aria-label="まるの かず">';
+        for (var i = 0; i < total; i++) {
+          var col = i % perRow, row = Math.floor(i / perRow);
+          var x = 22 + col * 36 + (gapEvery && col >= gapEvery ? 16 * Math.floor(col / gapEvery) : 0);
+          s += '<circle cx="' + x + '" cy="' + (row === 0 ? 26 : 62) + '" r="13" fill="' + (i < colored ? "var(--coral)" : "var(--teal)") + '"></circle>';
+        }
+        return s + "</svg>";
+      }
+      var MEASURE_CONV = [
+        { text: "1m は なんcm？", ans: 100, unitLabel: "cm", lv: 1, hint: "1m は、100cm の ものさしと おなじ ながさだよ。", explain: "1m は 100cm。m（メートル）は cm を 100こ あつめた ながさの たんいだよ。" },
+        { text: "2m は なんcm？", ans: 200, unitLabel: "cm", lv: 2, hint: "1m が 100cm。2m は 100cm が 2つぶんだよ。", explain: "2m は 200cm。100cm × 2 ＝ 200cm だよ。" },
+        { text: "100cm は なんm？", ans: 1, unitLabel: "m", lv: 2, hint: "100cm あつまると 1m に なるよ。", explain: "100cm は 1m。cm が 100こ あつまると、ちょうど 1m だよ。" },
+        { text: "1cm は なんmm？", ans: 10, unitLabel: "mm", lv: 3, hint: "ものさしの 1cm の あいだに、小さい めもりが いくつ あるか かぞえてみよう。", explain: "1cm は 10mm。cm の あいだの 小さい めもり 1つが 1mm（ミリメートル）だよ。" },
+        { text: "3cm は なんmm？", ans: 30, unitLabel: "mm", lv: 3, hint: "1cm は 10mm。3cm は 10mm が 3つぶんだよ。", explain: "3cm は 30mm。10mm × 3 ＝ 30mm だよ。" },
+        { text: "1L は なんdL？", ans: 10, unitLabel: "dL", lv: 1, hint: "1L の ますには、1dL の ますが いくつ分 入るかな？", explain: "1L は 10dL。dL（デシリットル）が 10こ あつまると 1L（リットル）に なるよ。" },
+        { text: "10dL は なんL？", ans: 1, unitLabel: "L", lv: 2, hint: "dL が 10こ あつまると 1L に なるよ。", explain: "10dL は 1L。1L ＝ 10dL の 関係を 逆から 見た もんだいだよ。" },
+        { text: "2L は なんdL？", ans: 20, unitLabel: "dL", lv: 3, hint: "1L は 10dL。2L は 10dL が 2つぶんだよ。", explain: "2L は 20dL。10dL × 2 ＝ 20dL だよ。" },
+        { text: "1L は なんmL？", ans: 1000, unitLabel: "mL", lv: 3, hint: "mL（ミリリットル）は とても 小さい たんい。1L には たくさん 入るよ。", explain: "1L は 1000mL。mL が 1000こ あつまると 1L に なるよ。" }
+      ];
+      function measureQ(o) {
+        o.unit = true; o.measure = true;
+        return o;
+      }
+      function genMeasure1() {
+        /* 1年生：かたちの 数を 数える（形の 観察） */
+        var keys = Object.keys(SHAPE_DEFS);
+        var target = keys[ri(0, keys.length - 1)], tc = ri(2, 5), key, tries = 0;
+        var types = [];
+        do {
+          types = [];
+          for (var i = 0; i < tc; i++) types.push(target);
+          keys.filter(function (k) { return k !== target; }).forEach(function (k) {
+            var n = ri(1, 3);
+            for (var j = 0; j < n; j++) types.push(k);
+          });
+          types = shuffle(types);
+          key = "shape" + target + tc + types.length;
+          tries++;
+        } while (key === sansu.lastKey && tries < 8);
+        sansu.lastKey = key;
+        var def = SHAPE_DEFS[target];
+        return measureQ({
+          fig: shapesSVG(types), text: def.name + " は いくつ ある？", ans: tc, unitLabel: "",
+          hint: "1つずつ ゆびで おさえながら、声に だして かぞえてみよう。",
+          explain: def.name + " は " + tc + "つ あるよ。" + def.note
+        });
+      }
+      function genMeasure2() {
+        var lv = sansu.level;
+        var pool = ["ruler0", "cup", "props", "conv1"];
+        if (lv >= 2) pool = pool.concat(["rulerOff", "conv2", "half"]);
+        if (lv >= 3) pool = pool.concat(["conv3", "box", "quarter", "rulerOff"]);
+        var kind = pool[ri(0, pool.length - 1)], key, tries = 0;
+        var q = null;
+        do {
+          tries++;
+          if (kind === "ruler0") {
+            var len = ri(3, 12);
+            q = measureQ({ fig: rulerSVG(0, len), text: "えんぴつの ながさは なんcm？", ans: len, unitLabel: "cm",
+              hint: "えんぴつの 左はしは 0 の めもり。右はしの めもりを よんでみよう。",
+              explain: "右はしの めもりは " + len + " だから、ながさは " + len + "cm だよ。0 から はかるのが ポイントだよ。" });
+            key = "ruler0-" + len;
+          } else if (kind === "rulerOff") {
+            var st = ri(1, 4), ln = ri(3, 10);
+            q = measureQ({ fig: rulerSVG(st, ln), text: "リボンの ながさは なんcm？", ans: ln, unitLabel: "cm",
+              hint: "リボンは 0 から はじまって いないよ。おわりの めもりから、はじめの めもりを ひいてみよう。",
+              explain: "おわりは " + (st + ln) + "cm、はじめは " + st + "cm。" + (st + ln) + " − " + st + " ＝ " + ln + " だから、ながさは " + ln + "cm だよ。" });
+            key = "rulerOff-" + st + "-" + ln;
+          } else if (kind === "cup") {
+            var dl = ri(1, 10);
+            q = measureQ({ fig: cupSVG(dl), figTall: true, text: "ますの 水は なんdL？", ans: dl, unitLabel: "dL",
+              hint: "水の 上の きわが、どの めもりの ところに あるか 見てみよう。",
+              explain: "水の 上の きわは " + dl + " の めもりの ところ。だから " + dl + "dL だよ。" });
+            key = "cup-" + dl;
+          } else if (kind === "props") {
+            var items = [
+              { fig: triSquareSVG("tri"), text: "三角形の へんは いくつ？", ans: 3, hint: "へんは、かたちを つくる まっすぐな 線の こと。1つずつ かぞえよう。", explain: "三角形の へんは 3つ。かど（ちょうてん）も 3つ あるよ。" },
+              { fig: triSquareSVG("tri"), text: "三角形の かど（ちょうてん）は いくつ？", ans: 3, hint: "かどは、とがった ところ。あかい まるが ついた ところを かぞえよう。", explain: "三角形の かど（ちょうてん）は 3つ。へんも 3つで、おなじ かずだよ。" },
+              { fig: triSquareSVG("sq"), text: "四角形の へんは いくつ？", ans: 4, hint: "へんは、かたちを つくる まっすぐな 線の こと。1つずつ かぞえよう。", explain: "四角形の へんは 4つ。かど（ちょうてん）も 4つ あるよ。" },
+              { fig: triSquareSVG("sq"), text: "四角形の かど（ちょうてん）は いくつ？", ans: 4, hint: "かどは、とがった ところ。あかい まるが ついた ところを かぞえよう。", explain: "四角形の かど（ちょうてん）は 4つ。へんも 4つで、おなじ かずだよ。" }
+            ];
+            var it = items[ri(0, items.length - 1)];
+            q = measureQ({ fig: it.fig, text: it.text, ans: it.ans, unitLabel: "", hint: it.hint, explain: it.explain });
+            key = "props-" + it.text;
+          } else if (kind === "box") {
+            var bitems = [
+              { text: "はこの めん（たいらな ところ）は いくつ？", ans: 6, hint: "上の めん、下の めん、まわり の めんを あわせて かぞえよう。", explain: "はこの めんは 6つ。うえ・した・まえ・うしろ・みぎ・ひだり で 6つ あるよ。" },
+              { text: "はこの へんは いくつ？", ans: 12, hint: "へんは めんと めんの あいだの 線。うえの わく、下の わく、たての 線を かぞえよう。", explain: "はこの へんは 12本。うえに 4本、したに 4本、たてに 4本で、4 ＋ 4 ＋ 4 ＝ 12本 だよ。" },
+              { text: "はこの かど（ちょうてん）は いくつ？", ans: 8, hint: "かどは、とがった 角の こと。うえに 4つ、したに 4つ あるよ。", explain: "はこの かど（ちょうてん）は 8つ。うえに 4つ、したに 4つで、4 ＋ 4 ＝ 8つ だよ。" }
+            ];
+            var bi = bitems[ri(0, bitems.length - 1)];
+            q = measureQ({ fig: cubeSVG(), text: bi.text, ans: bi.ans, unitLabel: "", hint: bi.hint, explain: bi.explain });
+            key = "box-" + bi.text;
+          } else if (kind === "half" || kind === "quarter") {
+            var isHalf = kind === "half";
+            var totals = isHalf ? [6, 8, 10, 12, 16, 20] : [8, 12, 16, 20];
+            var tot = totals[ri(0, totals.length - 1)];
+            var part = isHalf ? tot / 2 : tot / 4;
+            q = measureQ({
+              fig: dotsFigSVG(tot, part, isHalf ? 1 : 4),
+              text: tot + "この " + (isHalf ? "はんぶん（半分）" : "1/4（4つに わけた 1つぶん）") + " は いくつ？",
+              ans: part, unitLabel: "こ",
+              hint: isHalf ? "はんぶんは、2つに おなじだけ わけた 1つぶん。あかい まるを かぞえてみよう。" : "4つに おなじだけ わけると、1つぶんは いくつに なるかな。あかい まるを かぞえてみよう。",
+              explain: tot + "この " + (isHalf ? "はんぶんは " + part + "こ" : "1/4 は " + part + "こ") + "。" + (isHalf ? tot + " を 2つに おなじだけ わけると、1つぶんは " + part + "こに なるよ。これが「1/2（半分）」だよ。" : tot + " を 4つに おなじだけ わけると、1つぶんは " + part + "こに なるよ。これが「1/4」だよ。")
+            });
+            key = kind + "-" + tot;
+          } else {
+            var wantLv = kind === "conv1" ? 1 : kind === "conv2" ? 2 : 3;
+            var cands = MEASURE_CONV.filter(function (c) { return c.lv === wantLv; });
+            var cv = cands[ri(0, cands.length - 1)];
+            q = measureQ({ text: cv.text, ans: cv.ans, unitLabel: cv.unitLabel, hint: cv.hint, explain: cv.explain });
+            key = "conv-" + cv.text;
+          }
+        } while (key === sansu.lastKey && tries < 8);
+        sansu.lastKey = key;
+        return q;
+      }
+      function genMeasure() {
+        return grade === 1 ? genMeasure1() : genMeasure2();
+      }
+
       /* 2ねんせい：2けたの たしざん・ひきざん と 九九 */
       function genSansu2() {
         var op = sansu.op;
         if (op === "clock") return genClock();
+        if (op === "measure") return genMeasure();
         if (op === "mix") {
           var r = Math.random();
-          op = r < 0.3 ? "add" : r < 0.6 ? "sub" : r < 0.8 ? "mul" : "clock";
+          op = r < 0.26 ? "add" : r < 0.52 ? "sub" : r < 0.68 ? "mul" : r < 0.84 ? "clock" : "measure";
           if (op === "clock") return genClock();
+          if (op === "measure") return genMeasure();
         }
         var a, b, sym, key, tries = 0;
         do {
@@ -3513,10 +3841,12 @@
         if (grade === 2) return genSansu2();
         var op = sansu.op;
         if (op === "clock") return genClock();
+        if (op === "measure") return genMeasure();
         if (op === "mix") {
           var rm = Math.random();
-          if (rm < 0.34) return genClock();
-          op = rm < 0.67 ? "+" : "-";
+          if (rm < 0.26) return genClock();
+          if (rm < 0.44) return genMeasure();
+          op = rm < 0.72 ? "+" : "-";
         }
         else op = op === "add" ? "+" : "-";
         var a, b, tries = 0;
@@ -3702,8 +4032,10 @@
           $("clockMinField").classList.toggle("active", sansu.clockField === "m");
           $("sansuCheck").disabled = sansu.inputH === "" || sansu.inputM === "";
         } else if (q.unit) {
-          /* じかんの たんいの もんだい：もんだい文と こたえらんを 見せる */
+          /* じかんの たんい／はかる・かたちの もんだい：
+             もんだい文（＋図）と こたえらんを 見せる */
           $("sansuEquation").innerHTML =
+            (q.fig ? '<div class="measure-fig' + (q.figTall ? " tall" : "") + '">' + q.fig + "</div>" : "") +
             '<span style="font-size:0.58em">' + q.text + "</span><br />" +
             '<span class="ans-box">' + (sansu.input === "" ? "？" : sansu.input) + "</span>" +
             '<span style="font-size:0.5em"> ' + q.unitLabel + "</span>";
@@ -3990,7 +4322,7 @@
          ボタン（ksPrevKanji／ksNextKanji）が 担う */
 
       /* ================= かんじ：クイズ ================= */
-      var kanjiQuiz = { mode: "yomi", index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, lastOk: false, streakMode: gradeRecords[grade].kanjiStreak, best: gradeRecords[grade].bestKanji };
+      var kanjiQuiz = { mode: "yomi", index: 0, score: 0, total: 10, busy: false, current: null, used: [], usedK: [], currentK: null, combo: 0, lastOk: false, streakMode: gradeRecords[grade].kanjiStreak, best: gradeRecords[grade].bestKanji };
       (function () {
         var btns = $("kanjiModeChoices").querySelectorAll("button");
         btns.forEach(function (b) {
@@ -4045,6 +4377,7 @@
         return pool[ri(0, pool.length - 1)];
       }
       function nextKanji() {
+        if (kanjiQuiz.mode === "kotoba") { nextKotoba(); return; }
         setMascot("kanjiMascot", "kanjiBubble", "cheer", startCheers[ri(0, startCheers.length - 1)]);
         var idx = pickKanji(null);
         kanjiQuiz.used.push(idx);
@@ -4145,7 +4478,7 @@
       });
       function startKanjiQuiz() {
         setQuizMode(true);
-        kanjiQuiz.index = 0; kanjiQuiz.score = 0; kanjiQuiz.busy = false; kanjiQuiz.used = []; kanjiQuiz.combo = 0;
+        kanjiQuiz.index = 0; kanjiQuiz.score = 0; kanjiQuiz.busy = false; kanjiQuiz.used = []; kanjiQuiz.usedK = []; kanjiQuiz.combo = 0;
         kanjiQuiz.total = kanjiQuiz.streakMode ? 99999 : 10;
         $("kanjiHome").hidden = true;
         $("kanjiListView").hidden = true;
@@ -4196,6 +4529,392 @@
         backToKanjiList();
       });
       $("kanjiBack").addEventListener("click", backToKanjiList);
+
+      /* ================= ことば・ぶん クイズ =================
+         国語の「ことば・ぶん」：特殊音節（つまる音＝促音、のばす音＝長音、
+         小さい「ゃゅょ」＝拗音）の 読み書き、カタカナで 書く ことば、
+         短い 文の 読解、反対の ことば・仲間の ことば。
+         学習指導要領の 学年配当に 合わせ、1年生は ひらがな中心の 短い文、
+         2年生は 少し長い文と 2年生で 習う漢字まじりに する。
+         opts の 先頭が 正解（表示時に シャッフルする）。exp は かいせつ。
+         クイズの 進行・星・れんぞくチャレンジは かんじクイズと 共通 */
+      var KOTOBA1 = [
+        { q: "「が□こう」の □に はいる もじは どれ？", opts: ["っ", "つ", "ー"], exp: "「がっこう」と よむよ。小さい「っ」は つまる音（そくおん）。声に 出さずに、1つ つめて よむよ。" },
+        { q: "「きって」の ただしい かきかたは どれ？", opts: ["きって", "きて", "きーて"], exp: "「きって」が ただしい かきかた。小さい「っ」で つまる音を あらわすよ。「きて」だと べつの ことばに なってしまうよ。" },
+        { q: "「おかあさん」の ただしい かきかたは どれ？", opts: ["おかあさん", "おかさん", "おかーさん"], exp: "のばす音は、「あ」の つく もじ（あ・か・さ・た…）では「あ」を 足して 書くよ。だから「おかあさん」だよ。" },
+        { q: "「しゃしん」の ただしい かきかたは どれ？", opts: ["しゃしん", "しやしん", "しぁしん"], exp: "「しゃ」は「し」に 小さい「ゃ」を つけた もじ（ようおん）。大きい「や」では なく、小さい「ゃ」を 使うよ。" },
+        { q: "「ざっし」の ただしい かきかたは どれ？", opts: ["ざっし", "ざし", "ざつし"], exp: "「ざっし」が ただしいよ。「つ」を 小さく 書くと つまる音に なるよ。大きく 書くと「ざつし」と よんでしまうよ。" },
+        { q: "「おおきい」の ただしい かきかたは どれ？", opts: ["おおきい", "おうきい", "おーきい"], exp: "「お」の つく もじの のばす音は、「お」を 足して 書くのが きまりだよ。だから「おおきい」だよ。" },
+        { q: "「きゅうり」の ただしい かきかたは どれ？", opts: ["きゅうり", "きゆうり", "きゅり"], exp: "「きゅ」は「き」に 小さい「ゅ」を つけた もじだよ。小さい「ゅ」を わすれないでね。" },
+        { q: "つまる音（小さい「っ」）が 入っている ことばは どれ？", opts: ["きって", "さくら", "たいこ"], exp: "「きって」に 小さい「っ」が 入っているよ。「さくら」「たいこ」には 入っていないよ。" },
+        { q: "「ぱんだ」を カタカナで かくと どれ？", opts: ["パンダ", "バンダ", "パソダ"], exp: "「パンダ」が ただしいよ。「ぱ」は カタカナでは「パ」と 書くよ。どうぶつの 名前は カタカナで 書くことが 多いよ。" },
+        { q: "カタカナで かく ことばは どれ？", opts: ["テレビ", "ごはん", "さくら"], exp: "「テレビ」は 外国から きた ことば（がいらいご）なので、カタカナで 書くよ。「ごはん」「さくら」は ひらがなや 漢字で 書くよ。" },
+        { q: "「らいおん」を カタカナで かくと どれ？", opts: ["ライオン", "ライオソ", "ナイオン"], exp: "「ライオン」が ただしいよ。「ん」は カタカナでは「ン」と 書くよ。" },
+        { q: "「おおきい」の はんたいの ことばは どれ？", opts: ["ちいさい", "たかい", "ながい"], exp: "「おおきい」の はんたいは「ちいさい」。大きさの はんたいの ことばだよ。「たかい」「ながい」は べつの はんたいの 組だよ。" },
+        { q: "「はやい」の はんたいの ことばは どれ？", opts: ["おそい", "かるい", "くらい"], exp: "「はやい」の はんたいは「おそい」。速さの はんたいの ことばだよ。" },
+        { q: "「あつい」（天気）の はんたいの ことばは どれ？", opts: ["さむい", "つめたい", "すずしい"], exp: "天気の「あつい」の はんたいは「さむい」。食べ物の「あつい」の はんたいは「つめたい」とも 言うよ。" },
+        { q: "「ながい」の はんたいの ことばは どれ？", opts: ["みじかい", "ほそい", "まるい"], exp: "「ながい」の はんたいは「みじかい」。長さの はんたいの ことばだよ。" },
+        { q: "「くだもの」の なかまは どれ？", opts: ["りんご", "いす", "バス"], exp: "「りんご」は くだもの。「いす」は 家具、「バス」は のりもの だよ。" },
+        { q: "「のりもの」の なかまは どれ？", opts: ["でんしゃ", "えんぴつ", "ぼうし"], exp: "「でんしゃ」は のりもの。「えんぴつ」は 文房具、「ぼうし」は 身につける もの だよ。" },
+        { q: "「どうぶつ」の なかまは どれ？", opts: ["ねこ", "はな", "つくえ"], exp: "「ねこ」は どうぶつ。「はな」は 植物、「つくえ」は 家具 だよ。" },
+        { bun: "たろうは あさ、こうえんへ いきました。こうえんでは、色とりどりの 花が さいていました。たろうは 花を 見て、にっこり わらいました。", q: "たろうは あさ、どこへ いきましたか？", opts: ["こうえん", "がっこう", "うみ"], exp: "文の はじめに「こうえんへ いきました」と 書いて あるよ。文の 中から こたえを さがすのが 読解の コツだよ。" },
+        { bun: "みいちゃんは ねこの ミケを かっています。ミケは 白い 体に ちゃいろの もようが あります。ミケは ひるねが だいすきです。", q: "ミケの 体の もようは 何色ですか？", opts: ["ちゃいろ", "くろ", "あお"], exp: "「白い 体に ちゃいろの もよう」と 書いて あるよ。色の ことばに 気をつけて 読もう。" },
+        { bun: "きのうは 雨が ふりました。かさが なかったので、ゆうたは はしって 家に かえりました。", q: "ゆうたは なぜ はしって かえりましたか？", opts: ["かさが なかったから", "あそびたかったから", "おなかが すいたから"], exp: "「かさが なかったので」と、わけが 書いて あるよ。「〜ので」「〜から」の あとや まえに わけが あることが 多いよ。" },
+        { bun: "はるに なると、さくらの 花が さきます。花が さくころ、たくさんの 人が 花を 見に きます。", q: "さくらの 花が さく きせつは いつですか？", opts: ["はる", "なつ", "ふゆ"], exp: "「はるに なると、さくらの 花が さきます」と 書いて あるよ。さくらは はるの 花だよ。" }
+      ];
+      var KOTOBA2 = [
+        { q: "「びょういん」の 正しい 書き方は どれ？", opts: ["びょういん", "びよういん", "びょいん"], exp: "「びょ」は「び」に 小さい「ょ」を つけた もじ（拗音）。のばす音は「う」を 足すので「びょういん」だよ。" },
+        { q: "「しゅくだい」の 正しい 書き方は どれ？", opts: ["しゅくだい", "しゆくだい", "しゅうくだい"], exp: "「しゅ」は「し」に 小さい「ゅ」を つけた もじだよ。「しゅくだい」が 正しい 書き方だよ。" },
+        { q: "「とうきょう」の 正しい 書き方は どれ？", opts: ["とうきょう", "ときょう", "とおきょう"], exp: "「とうきょう」が 正しいよ。「と」の のばす音は「う」を 足し、「きょ」は 小さい「ょ」を 使うよ。" },
+        { q: "「しっかり」の 正しい 書き方は どれ？", opts: ["しっかり", "しつかり", "しかり"], exp: "「しっかり」が 正しいよ。小さい「っ」は つまる音（促音）を あらわすよ。" },
+        { q: "「おとうさん」の 正しい 書き方は どれ？", opts: ["おとうさん", "おとさん", "おとーさん"], exp: "「おとうさん」が 正しいよ。「と」の のばす音は「う」を 足して 書くよ。" },
+        { q: "「きょうしつ」の 正しい 書き方は どれ？", opts: ["きょうしつ", "きょしつ", "きようしつ"], exp: "「きょうしつ」が 正しいよ。「きょ」は 小さい「ょ」を つけた もじで、のばす音は「う」を 足すよ。" },
+        { q: "つまる音（小さい「っ」）が 入っている ことばは どれ？", opts: ["ざっし", "さくら", "たいこ"], exp: "「ざっし」に 小さい「っ」が 入っているよ。ほかの 2つには 入っていないよ。" },
+        { q: "「ちょこれーと」を ひらがなで 正しく 書くと どれ？", opts: ["ちょこれーと", "ちよこれーと", "ちょこれと"], exp: "カタカナの「チョコレート」を ひらがなに すると「ちょこれーと」。小さい「ょ」と、のばす「ー」を わすれないでね。" },
+        { q: "カタカナで 書く ことばは どれ？", opts: ["エレベーター", "まど", "つくえ"], exp: "「エレベーター」は 外国から きた ことば（外来語）なので カタカナで 書くよ。「まど」「つくえ」は ひらがなや 漢字で 書くよ。" },
+        { q: "「ぴあの」を カタカナで 書くと どれ？", opts: ["ピアノ", "ビアノ", "ピアソ"], exp: "「ピアノ」が 正しいよ。「ぴ」は カタカナでは「ピ」と 書くよ。" },
+        { q: "いぬの 鳴き声を カタカナで 書くと どれ？", opts: ["ワンワン", "ニャーニャー", "コケコッコー"], exp: "いぬは「ワンワン」と 鳴くよ。生き物の 鳴き声は カタカナで 書くことが 多いよ。「ニャーニャー」は ねこ、「コケコッコー」は にわとり だよ。" },
+        { q: "「あまい」の 反対の ことばは どれ？", opts: ["からい", "まるい", "重い"], exp: "味の「あまい」の 反対は「からい」。「あまい」には「あまい ものが 苦手」の ような 使い方も あるけれど、味の 反対は「からい」だよ。" },
+        { q: "「ひろい」の 反対の ことばは どれ？", opts: ["せまい", "ふかい", "明るい"], exp: "「ひろい」の 反対は「せまい」。広さの 反対の ことばだよ。" },
+        { q: "「ふかい」の 反対の ことばは どれ？", opts: ["あさい", "重い", "速い"], exp: "「ふかい」の 反対は「あさい」。深さの 反対の ことばだよ。川の 深さなどで 使うよ。" },
+        { q: "「かたい」の 反対の ことばは どれ？", opts: ["やわらかい", "つめたい", "明るい"], exp: "「かたい」の 反対は「やわらかい」。石は かたく、パンは やわらかい、のように 使うよ。" },
+        { q: "「うれしい」の 反対の ことばは どれ？", opts: ["かなしい", "ねむい", "いそがしい"], exp: "気持ちの「うれしい」の 反対は「かなしい」。気持ちを あらわす ことばの 組だよ。" },
+        { q: "「がっき」の 仲間は どれ？", opts: ["ピアノ", "のこぎり", "くつ"], exp: "「ピアノ」は 楽器（がっき）。「のこぎり」は 道具、「くつ」は 身につける もの だよ。" },
+        { q: "「スポーツ」の 仲間は どれ？", opts: ["サッカー", "おりがみ", "りょうり"], exp: "「サッカー」は スポーツ。「おりがみ」は 遊びや 工作、「りょうり」は 食べ物を 作る こと だよ。" },
+        { q: "「しごと」の 仲間は どれ？", opts: ["パン屋さん", "あめ", "じてんしゃ"], exp: "「パン屋さん」は 仕事（職業）。「あめ」は 食べ物、「じてんしゃ」は のりもの だよ。" },
+        { q: "「文房具」の 仲間は どれ？", opts: ["えんぴつ", "ランドセル", "うわばき"], exp: "「えんぴつ」は 文房具。「ランドセル」は かばんの 仲間、「うわばき」は くつの 仲間 だよ。" },
+        { bun: "二年生の けんたは、毎朝 学校の 近くの 畑を 見に 行きます。畑では トマトが 赤く 色づいて きました。けんたは トマトが 大きく なるのが 楽しみです。", q: "けんたが 毎朝 見に 行くのは どこですか？", opts: ["畑", "川", "山"], exp: "「学校の 近くの 畑を 見に 行きます」と 書いて あるよ。文の 中から こたえの ことばを さがそう。" },
+        { bun: "雪の日、はなは 雪だるまを 作りました。目には 黒い 石を、鼻には にんじんを つけました。できあがると、はなは 雪だるまに ぼうしを かぶせました。", q: "雪だるまの 鼻に つけたのは 何ですか？", opts: ["にんじん", "石", "ぼうし"], exp: "「鼻には にんじんを つけました」と 書いて あるよ。石は 目、ぼうしは 頭に かぶせたもの だよ。" },
+        { bun: "図書室で 本を 借りた そらは、『海の 生き物』の 本を 読みました。本には、クジラが 世界で いちばん 大きな 生き物だと 書いて ありました。", q: "世界で いちばん 大きな 生き物は 何ですか？", opts: ["クジラ", "ゾウ", "キリン"], exp: "「クジラが 世界で いちばん 大きな 生き物」と 書いて あるよ。本で 読んだ ことが そのまま こたえに なるよ。" },
+        { bun: "雨上がりの 帰り道、そらは 大きな 水たまりを 見つけました。水たまりには、青い 空と 白い 雲が 映って いました。そらは しばらく 立ち止まって 眺めました。", q: "空と 雲が 映って いたのは どこですか？", opts: ["水たまり", "川", "海"], exp: "「水たまりには、青い 空と 白い 雲が 映って いました」と 書いて あるよ。水たまりは 鏡のように 映ることが あるよ。" }
+      ];
+      function KB() { return grade === 2 ? KOTOBA2 : KOTOBA1; }
+      function nextKotoba() {
+        setMascot("kanjiMascot", "kanjiBubble", "cheer", startCheers[ri(0, startCheers.length - 1)]);
+        var bank = KB();
+        var pool = bank.map(function (k, i) { return i; }).filter(function (i) {
+          return kanjiQuiz.usedK.indexOf(i) === -1;
+        });
+        if (!pool.length) { kanjiQuiz.usedK = []; pool = bank.map(function (k, i) { return i; }); }
+        var idx = pool[ri(0, pool.length - 1)];
+        kanjiQuiz.usedK.push(idx);
+        kanjiQuiz.currentK = bank[idx];
+        var item = kanjiQuiz.currentK;
+        if (kanjiQuiz.streakMode) {
+          $("kanjiProgress").textContent = kanjiQuiz.score === 0 ? "れんぞくチャレンジ！" : kanjiQuiz.score + " れんぞく せいかい中！";
+          $("kanjiDots").innerHTML = "";
+        } else {
+          $("kanjiProgress").textContent = (kanjiQuiz.index + 1) + "もんめ / " + kanjiQuiz.total + "もん";
+          renderDots($("kanjiDots"), kanjiQuiz.total, kanjiQuiz.index, kanjiQuiz.index);
+        }
+        $("kanjiPrompt").innerHTML =
+          (item.bun ? '<div class="dokkai-bun">' + item.bun + "</div>" : "") +
+          '<div class="kotoba-q">' + item.q + "</div>";
+        var choices = $("kanjiChoices");
+        choices.innerHTML = "";
+        var opts = item.opts.map(function (t, i) { return { t: t, ok: i === 0 }; });
+        shuffle(opts).forEach(function (o) {
+          var b = document.createElement("button");
+          b.className = "kotoba-choice";
+          b.textContent = o.t;
+          b.addEventListener("click", function () { answerKotoba(o.ok); });
+          choices.appendChild(b);
+        });
+      }
+      function answerKotoba(ok) {
+        if (kanjiQuiz.busy) return;
+        kanjiQuiz.busy = true;
+        var fb = $("kanjiFeedback");
+        var cur = kanjiQuiz.currentK;
+        if (ok) {
+          kanjiQuiz.score++;
+          kanjiQuiz.combo++;
+          cheerForAnswer("kanji", kanjiQuiz.combo);
+          addStamp();
+          playSound(true);
+          fb.className = "feedback show ok";
+          $("kanjiMark").textContent = "○";
+          $("kanjiMsg").textContent = ["せいかい！", "やったね！", "すごい！"][ri(0, 2)];
+        } else {
+          kanjiQuiz.combo = 0;
+          setMascot("kanjiMascot", "kanjiBubble", "oops", ngCheers[ri(0, ngCheers.length - 1)]);
+          playSound(false);
+          fb.className = "feedback show ng";
+          $("kanjiMark").textContent = "✕";
+          $("kanjiMsg").textContent = "おしい！";
+        }
+        $("kanjiSub").textContent = "こたえは 「" + cur.opts[0] + "」";
+        kanjiQuiz.lastOk = ok;
+        $("kanjiExplain").textContent = cur.exp;
+        $("kanjiNext").textContent = (!ok && kanjiQuiz.streakMode) || kanjiQuiz.index + 1 >= kanjiQuiz.total ? "けっかを みる" : "つぎへ ▶";
+      }
+
+      /* ================= せいかつ（生活科） =================
+         1・2年生だけの 教科「生活科」。季節と 生き物（季節の 行事・自然、
+         生き物の 特徴や 成長）と、学校・町の 安全（交通安全・防災・
+         公共の場の マナー）を、怖がらせない 言い方で クイズに する。
+         あわせて 季節ごとの 観察カード いちらんを 用意する。
+         opts の 先頭が 正解（表示時に シャッフル）。exp は かいせつ */
+      /* 共通プール：季節と 生き物・基本の マナー（両学年 共通） */
+      var SEIKATSU_COMMON = [
+        { cat: "きせつと いきもの", q: "はるに さく 花は どれ？", opts: ["さくら", "ひまわり", "コスモス"], exp: "さくらは はるの 花だよ。ひまわりは なつ、コスモスは あきに さくよ。きせつごとに さく 花が ちがうよ。" },
+        { cat: "きせつと いきもの", q: "なつに 元気に 鳴く 虫は どれ？", opts: ["セミ", "こおろぎ", "すずむし"], exp: "セミは なつに「ミーンミーン」と 鳴くよ。こおろぎと すずむしは あきに 鳴く 虫だよ。" },
+        { cat: "きせつと いきもの", q: "あきに 赤く 色が 変わる 葉は どれ？", opts: ["もみじ", "さくら", "たんぽぽ"], exp: "もみじの 葉は、あきに なると 赤く 色が 変わるよ。これを「こうよう」と 言うよ。" },
+        { cat: "きせつと いきもの", q: "ふゆに 空から 降ってくる ものは どれ？", opts: ["ゆき", "さくらの 花びら", "おち葉"], exp: "ふゆは 寒く なって、ゆきが 降ることが あるよ。さくらの 花びらは はる、おち葉は あきの ものだよ。" },
+        { cat: "きせつと いきもの", q: "おたまじゃくしが 大きく なると 何に なる？", opts: ["かえる", "さかな", "とかげ"], exp: "おたまじゃくしは、足が はえて、しっぽが 短く なって、かえるに なるよ。育ち方が 大きく 変わる 生き物だよ。" },
+        { cat: "きせつと いきもの", q: "ちょうの あかちゃん（幼虫）は どれ？", opts: ["あおむし", "みみず", "かたつむり"], exp: "ちょうは、たまご→あおむし（幼虫）→さなぎ→ちょうの 順に 育つよ。あおむしは 葉を 食べて 大きく なるよ。" },
+        { cat: "きせつと いきもの", q: "あさがおの 花が さく きせつは どれ？", opts: ["なつ", "はる", "ふゆ"], exp: "あさがおは なつに さくよ。朝 早く さいて、昼ごろには しぼむ 花だよ。" },
+        { cat: "きせつと いきもの", q: "どんぐりが 木から 落ちる きせつは どれ？", opts: ["あき", "はる", "なつ"], exp: "どんぐりは あきに 実って 木から 落ちるよ。森の 生き物の 大切な 食べ物に なるよ。" },
+        { cat: "きせつと いきもの", q: "つばめが 日本に やってくる きせつは どれ？", opts: ["はる", "あき", "ふゆ"], exp: "つばめは はるに 暖かい 国から やってきて、家の 軒下などに 巣を 作って 子育てを するよ。" },
+        { cat: "きせつと いきもの", q: "なつの 木に あつまる、角の ある 虫は どれ？", opts: ["かぶとむし", "ちょう", "てんとうむし"], exp: "かぶとむしは なつの 虫で、立派な 角が あるよ。クヌギなどの 木の しるが 大好きだよ。" },
+        { cat: "あんぜんと マナー", q: "電車の 中では どうするのが よい？", opts: ["静かに すわる", "大きな 声で 話す", "走り回る"], exp: "電車は みんなが 使う 乗り物。静かに すわって、周りの 人の めいわくに ならないように しよう。" },
+        { cat: "あんぜんと マナー", q: "図書館では どうするのが よい？", opts: ["静かに 本を 読む", "走って 遊ぶ", "大きな 声で 歌う"], exp: "図書館は 静かに 本を 読む 場所。本は 大切に 扱って、読み終わったら 元の 場所に 返そう。" },
+        { cat: "あんぜんと マナー", q: "ゴミは どうするのが よい？", opts: ["ゴミ箱に 捨てる", "道に 捨てる", "川に 流す"], exp: "ゴミは ゴミ箱に 捨てよう。ポイ捨ては 町や 自然を 汚して、生き物にも めいわくを かけてしまうよ。" },
+        { cat: "きせつと いきもの", q: "七夕（たなばた）が あるのは 何月？", opts: ["7月", "12月", "3月"], exp: "七夕は 7月7日。短冊に 願いごとを 書いて、笹に かざる 行事だよ。" },
+        { cat: "きせつと いきもの", q: "ひなまつりが あるのは 何月？", opts: ["3月", "5月", "10月"], exp: "ひなまつりは 3月3日。ひな人形を かざって、子どもの 成長を 願う 行事だよ。" },
+        { cat: "きせつと いきもの", q: "秋の 夜に「コロコロ」と 鳴く 虫は どれ？", opts: ["こおろぎ", "セミ", "かえる"], exp: "こおろぎは 秋の 虫。「コロコロリー」と 美しい 声で 鳴くよ。セミは 夏の 虫だよ。" },
+        { cat: "きせつと いきもの", q: "影（かげ）は、太陽の どちら側に できる？", opts: ["反対側", "同じ側", "真上"], exp: "かげは、光が 当たる 方向の 反対側に できるよ。太陽が 動くと、かげの 方向や 長さも 変わるよ。" },
+        { cat: "きせつと いきもの", q: "雨が 上がったあと、空に 見えることが あるのは どれ？", opts: ["虹", "流れ星", "オーロラ"], exp: "雨上がりに 太陽が 出ると、空に 虹が かかることが あるよ。光が 雨の つぶで 分かれて、色の 帯に 見えるよ。" }
+      ];
+      /* 1年生で 厚めに 出す：学校生活・自分・身近な自然と 安全の基本 */
+      var SEIKATSU_G1 = [
+        { cat: "あんぜんと マナー", q: "道路を わたる前に、まず することは どれ？", opts: ["左右を よく 見る", "はしって わたる", "目を とじて わたる"], exp: "道路を わたるときは、まず 立ち止まって、右・左・右の 順に 車が 来ないか よく 見よう。" },
+        { cat: "あんぜんと マナー", q: "信号が 青に なっても、まず 何を たしかめる？", opts: ["車が 止まって いるか", "友だちが 近くに いるか", "空の 色"], exp: "信号が 青でも、車が 止まったかを 自分の 目で たしかめてから わたろう。車が 近づいて いたら わたらないよ。" },
+        { cat: "あんぜんと マナー", q: "知らない 人に「いっしょに 行こう」と 言われたら どうする？", opts: ["ついて 行かない", "ついて 行く", "おかしを もらう"], exp: "知らない 人には ついて 行かないのが 約束だよ。困ったら 近くの 大人の 人や お店の 人に 助けを 求めよう。" },
+        { cat: "あんぜんと マナー", q: "地震で ゆれたら、まず 何を する？", opts: ["机の 下に かくれて 頭を 守る", "外へ はしって 出る", "大きな 声で さけぶ"], exp: "ゆれている間は、机の 下に かくれて 頭を 守ろう。ゆれが おさまってから、先生や 大人の 人の 言うことを 聞いて 動くよ。" },
+        { cat: "あんぜんと マナー", q: "川や プールで 遊ぶときは どうする？", opts: ["大人の 人と いっしょに 行く", "一人で 行く", "深い ところまで 行ってみる"], exp: "水の 近くでは、大人の 人と いっしょに 遊ぼう。深い ところや 流れの 速い ところには 近づかないよ。" },
+        { cat: "あんぜんと マナー", q: "公園の ブランコは どうやって 使う？", opts: ["順番を 守って 使う", "待っている 人を おして 使う", "立って こぐ"], exp: "遊具は 順番を 守って、みんなで 仲よく 使おう。立って こいだり、人を おしたり すると 危ないよ。" },
+        { cat: "あんぜんと マナー", q: "自転車に 乗るとき、頭を 守るために かぶる ものは どれ？", opts: ["ヘルメット", "ぼうし", "タオル"], exp: "自転車では ヘルメットを かぶろう。転んだときに 頭を 守って くれる 大切な ものだよ。" },
+        { cat: "がっこうと じぶん", q: "給食の 前に することは どれ？", opts: ["手を 洗う", "走って 教室を 出る", "友だちと おしゃべりを 続ける"], exp: "給食の 前は、手を きれいに 洗おう。手には 目に 見えない ばい菌が ついていることが あるよ。" },
+        { cat: "がっこうと じぶん", q: "朝、学校で 先生や 友だちに 会ったら どうする？", opts: ["「おはよう」と あいさつする", "知らない ふりを する", "走って 逃げる"], exp: "元気な あいさつは、気持ちの よい 1日の 始まりだよ。相手の 目を 見て 言えると、さらに よいよ。" },
+        { cat: "がっこうと じぶん", q: "次の日も 元気に 過ごすために、夜は どうする？", opts: ["早く 寝る", "夜更かしを する", "寝る前に ゲームを 長く する"], exp: "体と 脳は、寝ている間に 休んで 成長するよ。早く 寝ると、朝も すっきり 起きられるよ。" },
+        { cat: "きせつと いきもの", q: "ダンゴムシが よく いるのは どこ？", opts: ["石や 落ち葉の 下", "水の 中", "木の てっぺん"], exp: "ダンゴムシは、石や 落ち葉の 下の 湿った 場所が 好きだよ。触ると ボールのように 丸く なるよ。" },
+        { cat: "あんぜんと マナー", q: "歩く 人は、道路の どちら側を 通る 決まり？", opts: ["右側", "左側", "真ん中"], exp: "歩く 人は 右側、車や 自転車は 左側を 通る 決まりだよ。向かって 来る 車が 見えるので 安全だよ。" }
+      ];
+      /* 2年生で 厚めに 出す：町や公共の場・野菜や生き物の成長・自分の成長 */
+      var SEIKATSU_G2 = [
+        { cat: "きせつと いきもの", q: "トマトや ミニトマトが よく 育つ きせつは どれ？", opts: ["なつ", "ふゆ", "はる"], exp: "トマトは なつの 野菜だよ。太陽の 光を たっぷり 浴びると、赤くて 甘い 実が なるよ。" },
+        { cat: "きせつと いきもの", q: "ヤゴ（とんぼの 幼虫）は どこで 育つ？", opts: ["水の 中", "土の 中", "木の 上"], exp: "ヤゴは 池や 川などの 水の 中で 育つよ。大きくなると 水から 上がって、とんぼに なるよ。" },
+        { cat: "きせつと いきもの", q: "ザリガニは 大きく なるとき 何を する？", opts: ["脱皮（からを ぬぐ）", "冬眠（ふゆねむり）", "羽が はえる"], exp: "ザリガニは、体が 大きく なると 古い からを ぬいで 新しい からに 変えるよ。これを 脱皮と 言うよ。" },
+        { cat: "きせつと いきもの", q: "かたつむりが よく 出てくるのは どんな 日？", opts: ["雨の 日", "雪の 日", "風の 強い 日"], exp: "かたつむりは 雨の 日や、雨の あとに よく 出てくるよ。湿った 場所が 好きな 生き物だよ。" },
+        { cat: "きせつと いきもの", q: "植物が 育つのに 必要な ものは どれ？", opts: ["水と 日の 光", "おかし", "テレビの 音"], exp: "植物は、水と 日の 光が あって 育つよ。野菜を 育てるときは、水やりを わすれないことが 大切だよ。" },
+        { cat: "あんぜんと マナー", q: "避難訓練の 約束「おはしも」の「お」は 何の 約束？", opts: ["おさない", "およがない", "おこらない"], exp: "「おはしも」は、おさない・はしらない・しゃべらない・もどらないの 約束。落ち着いて 動くと、みんなが 安全に 逃げられるよ。" },
+        { cat: "あんぜんと マナー", q: "火事の 煙から 身を 守るには どうする？", opts: ["低い 姿勢で、口と 鼻を ハンカチなどで おおう", "走って 煙を 追い越す", "窓を 全部 開ける"], exp: "煙は 上に たまるので、低い 姿勢で 動くと 安全だよ。ハンカチなどで 口と 鼻を おおって、煙を 吸わないように しよう。" },
+        { cat: "あんぜんと マナー", q: "道路で 遊ぶと 危ないのは なぜ？", opts: ["車や 自転車が 来て 危ないから", "日焼け するから", "友だちが 増えすぎるから"], exp: "道路は 車や 自転車が 通る 場所。遊ぶなら 公園など 安全な 場所で 遊ぼう。" },
+        { cat: "あんぜんと マナー", q: "自転車は 道路の どちら側を 通る 決まり？", opts: ["左側", "右側", "真ん中"], exp: "自転車は 車の 仲間なので、道路の 左側を 通る 決まりだよ。歩く 人は 右側を 通るよ。" },
+        { cat: "あんぜんと マナー", q: "バスや 電車で、お年寄りが 立って いたら どうする？", opts: ["席を ゆずる", "知らない ふりを する", "すぐに 降りる"], exp: "席を ゆずると、お年寄りも 安全に 乗れるよ。「どうぞ」と 声を かけて ゆずって あげよう。" },
+        { cat: "あんぜんと マナー", q: "お店の 中では どうするのが よい？", opts: ["走らないで ゆっくり 歩く", "大きな 声で 友だちを 呼ぶ", "商品を 触って 遊ぶ"], exp: "お店では 走らず、ゆっくり 歩こう。商品は 買う 人の ものなので、大切に 扱うよ。" },
+        { cat: "あんぜんと マナー", q: "学校の 帰り道、暗く なる 前に することは どれ？", opts: ["まっすぐ 家に 帰る", "公園で 長く 遊ぶ", "知らない 道を 探検する"], exp: "暗く なると 車からも 見えにくく なって 危ないよ。寄り道を しないで、まっすぐ 家に 帰ろう。" },
+        { cat: "あんぜんと マナー", q: "留守番の とき、知らない 人が 家に 来たら どうする？", opts: ["ドアを 開けない", "ドアを 開けて 話す", "外へ 出て ついて 行く"], exp: "留守番の ときは、知らない 人には ドアを 開けないのが 約束。インターホンにも 出なくて よいよ。" },
+        { cat: "あんぜんと マナー", q: "ボールが 道路に 転がって 行ったら どうする？", opts: ["周りを よく 見てから 取りに 行く", "すぐに 走って 追いかける", "友だちに 取って もらう"], exp: "ボールを 追いかけて 飛び出すと、車に 気づけない ことが あって 危ないよ。まず 立ち止まって、周りを よく 見よう。" },
+        { cat: "あんぜんと マナー", q: "生き物を 飼うときに 大切な ことは どれ？", opts: ["最後まで 大切に 世話を する", "飽きたら 外に 逃がす", "えさを やらなくても よい"], exp: "生き物を 飼うなら、最後まで 大切に 世話を する 責任が あるよ。外に 逃がすと、その 生き物も 自然も 困ってしまうよ。" },
+        { cat: "まちと せいちょう", q: "子どもの 歯が 抜けて 生えてくる、大人の 歯を 何と 言う？", opts: ["永久歯", "乳歯", "入れ歯"], exp: "子どもの 歯は「乳歯」で、抜けた あとに 生えてくる 大人の 歯が「永久歯」。一生 使う 歯なので、歯みがきを 大切に しよう。" },
+        { cat: "まちと せいちょう", q: "手紙を 出す 郵便ポストは 何色？", opts: ["赤色", "青色", "緑色"], exp: "郵便ポストは 赤色だよ。町を 探検するときは、ポストや 交番、図書館など、みんなの 役に 立つ ものを 見つけてみよう。" },
+        { cat: "きせつと いきもの", q: "トマトは、花が 咲いた あと どうなる？", opts: ["実が なって 赤く なる", "葉が 全部 落ちる", "根が 空に 伸びる"], exp: "トマトは、黄色い 花が 咲いた あとに 緑の 実が なり、だんだん 赤く なるよ。植物の 育ち方には 順番が あるよ。" }
+      ];
+      /* 観察カード：季節ごとに、自然や 生き物の 様子を 短く 紹介する */
+      var SEIKATSU_CARDS = [
+        { t: "はる", cards: [["🌸", "さくら", "はるに さく 花。花びらが 舞う ようすを 見てみよう。"], ["🌼", "たんぽぽ", "黄色い 花の あと、白い わたげに なって 種を 飛ばすよ。"], ["🦋", "ちょう", "あおむしから さなぎに なって、ちょうに なるよ。"], ["🌱", "め（芽）", "はるは たくさんの 植物から 新しい 芽が 出る きせつ。"]] },
+        { t: "なつ", cards: [["🌻", "ひまわり", "太陽の 光を 浴びて 大きく さく、なつの 花。"], ["🐸", "かえる", "おたまじゃくしから 足が はえて、かえるに なるよ。"], ["🍉", "すいか", "なつの 果物。中は 赤くて、甘くて 水分が たっぷり。"], ["🐜", "あり", "行列を 作って、食べ物を 巣へ 運ぶよ。働き者だよ。"]] },
+        { t: "あき", cards: [["🍁", "もみじ", "あきに 葉が 赤く 色づく 木。山が 色とりどりに なるよ。"], ["🌰", "くり", "あきの 山の 実。森の 生き物の 大切な 食べ物だよ。"], ["🦗", "こおろぎ", "あきの 夜に「コロコロ」と 鳴く 虫。草むらに いるよ。"], ["🍠", "さつまいも", "あきに 掘る 野菜。焼くと 甘くて おいしいよ。"]] },
+        { t: "ふゆ", cards: [["⛄", "ゆきだるま", "雪が 積もったら 作れる、ふゆの 遊びの 王様。"], ["❄️", "ゆき", "空から 白い 結晶が 舞い降りるよ。形は 一つひとつ ちがうよ。"], ["🍊", "みかん", "ふゆに おいしい 果物。こたつで 食べる 人も 多いよ。"], ["🦢", "はくちょう", "ふゆに 北の 国から 池や 湖へ 渡って くる 鳥。"]] }
+      ];
+      /* 生活科は 学習指導要領で 1・2年生を 通した 目標・内容に なっており、
+         漢字のような 学年別の 厳密な 配当は ない。そこで 出題は
+         共通プール（SEIKATSU_COMMON）を 基本に、教科書の 一般的な 進み方に
+         合わせて 学年の 内容を 厚めに 混ぜる（重み 共通2：学年3）：
+         1年生は 学校生活・自分・身近な自然と 安全の基本（SEIKATSU_G1）、
+         2年生は 町や公共の場・野菜や生き物の成長・自分の成長（SEIKATSU_G2）。
+         完全には 分けず、共通の 問題も どちらの 学年にも 出る */
+      var seikatsuQuiz = { index: 0, score: 0, total: 10, busy: false, current: null, used: [], combo: 0, lastOk: false, streakMode: gradeRecords[grade].seikatsuStreak, best: gradeRecords[grade].bestSeikatsu };
+      function buildSeikatsuCards() {
+        var html = "";
+        SEIKATSU_CARDS.forEach(function (g) {
+          html += '<h3 class="obs-group-title">' + g.t + "</h3><div class=\"obs-grid\">";
+          g.cards.forEach(function (c) {
+            html += '<div class="obs-card"><span class="opic">' + c[0] + '</span><span class="oname">' + c[1] + '</span><span class="onote">' + c[2] + "</span></div>";
+          });
+          html += "</div>";
+        });
+        $("seikatsuCards").innerHTML = html;
+      }
+      buildSeikatsuCards();
+      (function () {
+        var btns = $("seikatsuModeChoices").querySelectorAll("button");
+        btns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            btns.forEach(function (x) { x.classList.toggle("selected", x === b); });
+            var m = b.getAttribute("data-lmode");
+            if (m === "cards") {
+              setQuizMode(false);
+              $("seikatsuQuiz").hidden = true;
+              $("seikatsuResult").hidden = true;
+              $("seikatsuCardsView").hidden = false;
+              $("seikatsuLenRow").hidden = true;
+              $("seikatsuStartRow").hidden = true;
+            } else {
+              $("seikatsuLenRow").hidden = false;
+              $("seikatsuStartRow").hidden = false;
+            }
+            window.scrollTo({ top: 0 });
+          });
+        });
+      })();
+      (function () {
+        var lbs = $("seikatsuLenChoices").querySelectorAll("button");
+        lbs.forEach(function (b) {
+          b.addEventListener("click", function () {
+            seikatsuQuiz.streakMode = b.getAttribute("data-llen") === "streak";
+            persistSave();
+            lbs.forEach(function (x) { x.classList.toggle("selected", x === b); });
+            $("seikatsuStartNote").textContent = seikatsuQuiz.streakMode
+              ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+              : "10もん に チャレンジしよう！";
+          });
+        });
+        lbs.forEach(function (x) {
+          x.classList.toggle("selected", (x.getAttribute("data-llen") === "streak") === seikatsuQuiz.streakMode);
+        });
+        $("seikatsuStartNote").textContent = seikatsuQuiz.streakMode
+          ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+          : "10もん に チャレンジしよう！";
+      })();
+      function nextSeikatsu() {
+        setMascot("seikatsuMascot", "seikatsuBubble", "cheer", startCheers[ri(0, startCheers.length - 1)]);
+        /* 共通プールを 基本に、学年の 内容を 厚め（重み 3）に 混ぜて 選ぶ。
+           used には 問題そのものを 入れ、同じ 問題が 2回 出ないように する */
+        var spec = grade === 2 ? SEIKATSU_G2 : SEIKATSU_G1;
+        var cand = [];
+        SEIKATSU_COMMON.forEach(function (it) {
+          if (seikatsuQuiz.used.indexOf(it) === -1) cand.push({ it: it, w: 2 });
+        });
+        spec.forEach(function (it) {
+          if (seikatsuQuiz.used.indexOf(it) === -1) cand.push({ it: it, w: 3 });
+        });
+        if (!cand.length) {
+          seikatsuQuiz.used = [];
+          SEIKATSU_COMMON.forEach(function (it) { cand.push({ it: it, w: 2 }); });
+          spec.forEach(function (it) { cand.push({ it: it, w: 3 }); });
+        }
+        var totalW = 0;
+        cand.forEach(function (c) { totalW += c.w; });
+        var r = Math.random() * totalW, item = cand[cand.length - 1].it;
+        for (var ci = 0; ci < cand.length; ci++) {
+          r -= cand[ci].w;
+          if (r < 0) { item = cand[ci].it; break; }
+        }
+        seikatsuQuiz.used.push(item);
+        seikatsuQuiz.current = item;
+        if (seikatsuQuiz.streakMode) {
+          $("seikatsuProgress").textContent = seikatsuQuiz.score === 0 ? "れんぞくチャレンジ！" : seikatsuQuiz.score + " れんぞく せいかい中！";
+          $("seikatsuDots").innerHTML = "";
+        } else {
+          $("seikatsuProgress").textContent = (seikatsuQuiz.index + 1) + "もんめ / " + seikatsuQuiz.total + "もん";
+          renderDots($("seikatsuDots"), seikatsuQuiz.total, seikatsuQuiz.index, seikatsuQuiz.index);
+        }
+        $("seikatsuPrompt").innerHTML =
+          '<div class="prompt-sub">' + item.cat + "</div>" +
+          '<div class="kotoba-q">' + item.q + "</div>";
+        var choices = $("seikatsuChoices");
+        choices.innerHTML = "";
+        var opts = item.opts.map(function (t, i) { return { t: t, ok: i === 0 }; });
+        shuffle(opts).forEach(function (o) {
+          var b = document.createElement("button");
+          b.className = "seikatsu-choice";
+          b.textContent = o.t;
+          b.addEventListener("click", function () { answerSeikatsu(o.ok); });
+          choices.appendChild(b);
+        });
+      }
+      function answerSeikatsu(ok) {
+        if (seikatsuQuiz.busy) return;
+        seikatsuQuiz.busy = true;
+        var fb = $("seikatsuFeedback");
+        var cur = seikatsuQuiz.current;
+        if (ok) {
+          seikatsuQuiz.score++;
+          seikatsuQuiz.combo++;
+          cheerForAnswer("seikatsu", seikatsuQuiz.combo);
+          addStamp();
+          playSound(true);
+          fb.className = "feedback show ok";
+          $("seikatsuMark").textContent = "○";
+          $("seikatsuMsg").textContent = ["せいかい！", "やったね！", "すごい！"][ri(0, 2)];
+        } else {
+          seikatsuQuiz.combo = 0;
+          setMascot("seikatsuMascot", "seikatsuBubble", "oops", ngCheers[ri(0, ngCheers.length - 1)]);
+          playSound(false);
+          fb.className = "feedback show ng";
+          $("seikatsuMark").textContent = "✕";
+          $("seikatsuMsg").textContent = "おしい！";
+        }
+        $("seikatsuSub").textContent = "こたえは 「" + cur.opts[0] + "」";
+        seikatsuQuiz.lastOk = ok;
+        $("seikatsuExplain").textContent = cur.exp;
+        $("seikatsuNext").textContent = (!ok && seikatsuQuiz.streakMode) || seikatsuQuiz.index + 1 >= seikatsuQuiz.total ? "けっかを みる" : "つぎへ ▶";
+      }
+      $("seikatsuNext").addEventListener("click", function () {
+        if (!seikatsuQuiz.busy) return;
+        $("seikatsuFeedback").className = "feedback";
+        seikatsuQuiz.busy = false;
+        if (!seikatsuQuiz.lastOk && seikatsuQuiz.streakMode) { finishSeikatsuQuiz(); return; }
+        seikatsuQuiz.index++;
+        if (seikatsuQuiz.index >= seikatsuQuiz.total) finishSeikatsuQuiz();
+        else nextSeikatsu();
+      });
+      function startSeikatsuQuiz() {
+        setQuizMode(true);
+        seikatsuQuiz.index = 0; seikatsuQuiz.score = 0; seikatsuQuiz.busy = false; seikatsuQuiz.used = []; seikatsuQuiz.combo = 0;
+        seikatsuQuiz.total = seikatsuQuiz.streakMode ? 99999 : 10;
+        $("seikatsuHome").hidden = true;
+        $("seikatsuCardsView").hidden = true;
+        $("seikatsuResult").hidden = true;
+        $("seikatsuQuiz").hidden = false;
+        nextSeikatsu();
+      }
+      function finishSeikatsuQuiz() {
+        setQuizMode(false);
+        $("seikatsuQuiz").hidden = true;
+        $("seikatsuResult").hidden = false;
+        $("seikatsuScore").textContent = seikatsuQuiz.score;
+        if (seikatsuQuiz.streakMode) {
+          if (seikatsuQuiz.score > seikatsuQuiz.best) seikatsuQuiz.best = seikatsuQuiz.score;
+          persistSave();
+          $("seikatsuScoreUnit").textContent = "れんぞく せいかい！";
+          $("seikatsuStars").innerHTML = starHTMLStars(streakStars(seikatsuQuiz.score));
+          $("seikatsuResultMsg").textContent = streakMsg(seikatsuQuiz.score);
+          $("seikatsuBest").textContent = "さいこう きろく：" + seikatsuQuiz.best + " れんぞく";
+          setMascot("seikatsuResultMascot", "seikatsuResultBubble", seikatsuQuiz.score >= 10 ? "great" : seikatsuQuiz.score >= 5 ? "happy" : "cheer", streakCheer(seikatsuQuiz.score));
+          if (seikatsuQuiz.score >= 10) confetti($("seikatsuResultCard"));
+        } else {
+          $("seikatsuScoreUnit").textContent = "もん せいかい！";
+          $("seikatsuStars").innerHTML = starHTML(seikatsuQuiz.score);
+          $("seikatsuResultMsg").textContent = resultMsg(seikatsuQuiz.score);
+          $("seikatsuBest").textContent = "";
+          setMascot("seikatsuResultMascot", "seikatsuResultBubble", resultMood(seikatsuQuiz.score), resultCheer(seikatsuQuiz.score));
+          if (seikatsuQuiz.score >= 7) confetti($("seikatsuResultCard"));
+        }
+        window.scrollTo({ top: 0 });
+      }
+      $("seikatsuStart").addEventListener("click", startSeikatsuQuiz);
+      $("seikatsuAgain").addEventListener("click", startSeikatsuQuiz);
+      function backToSeikatsuCards() {
+        setQuizMode(false);
+        $("seikatsuHome").hidden = false;
+        $("seikatsuQuiz").hidden = true;
+        $("seikatsuResult").hidden = true;
+        $("seikatsuCardsView").hidden = false;
+        $("seikatsuLenRow").hidden = true;
+        $("seikatsuStartRow").hidden = true;
+        var btns = $("seikatsuModeChoices").querySelectorAll("button");
+        btns.forEach(function (x) { x.classList.toggle("selected", x.getAttribute("data-lmode") === "cards"); });
+        window.scrollTo({ top: 0 });
+      }
+      $("seikatsuQuit").addEventListener("click", function () {
+        if (seikatsuQuiz.streakMode) { finishSeikatsuQuiz(); return; }
+        backToSeikatsuCards();
+      });
+      $("seikatsuBack").addEventListener("click", backToSeikatsuCards);
 
       /* ================= えいご ================= */
       /* [えいご, にほんご, え] */
@@ -7587,10 +8306,16 @@
         $("englishLenChoices").querySelectorAll("button").forEach(function (x) {
           x.classList.toggle("selected", (x.getAttribute("data-elen") === "streak") === englishQuiz.streakMode);
         });
+        $("seikatsuLenChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", (x.getAttribute("data-llen") === "streak") === seikatsuQuiz.streakMode);
+        });
         $("kanjiStartNote").textContent = kanjiQuiz.streakMode
           ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
           : "10もん に チャレンジしよう！";
         $("englishStartNote").textContent = englishQuiz.streakMode
+          ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
+          : "10もん に チャレンジしよう！";
+        $("seikatsuStartNote").textContent = seikatsuQuiz.streakMode
           ? "まちがえるまで つづくよ。なんれんぞく いけるかな？"
           : "10もん に チャレンジしよう！";
       }
@@ -7627,6 +8352,15 @@
         $("englishQuiz").hidden = true;
         $("englishResult").hidden = true;
         $("englishLenRow").hidden = true;
+        $("seikatsuHome").hidden = false;
+        $("seikatsuCardsView").hidden = false;
+        $("seikatsuQuiz").hidden = true;
+        $("seikatsuResult").hidden = true;
+        $("seikatsuLenRow").hidden = true;
+        $("seikatsuStartRow").hidden = true;
+        $("seikatsuModeChoices").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", x.getAttribute("data-lmode") === "cards");
+        });
         if (typeof progStopAll === "function") progStopAll();
         $("progHome").hidden = false;
         $("progMazeHome").hidden = true;
@@ -7645,12 +8379,14 @@
         sansu.best = gradeRecords[grade].bestSansu;
         kanjiQuiz.best = gradeRecords[grade].bestKanji;
         englishQuiz.best = gradeRecords[grade].bestEnglish;
+        seikatsuQuiz.best = gradeRecords[grade].bestSeikatsu;
         sansu.op = gradeRecords[grade].op;
         sansu.level = gradeRecords[grade].level;
         sansu.streakMode = gradeRecords[grade].sansuStreak;
         if (grade === 1 && sansu.op === "mul") sansu.op = "add";
         kanjiQuiz.streakMode = gradeRecords[grade].kanjiStreak;
         englishQuiz.streakMode = gradeRecords[grade].englishStreak;
+        seikatsuQuiz.streakMode = gradeRecords[grade].seikatsuStreak;
         refreshSansuChoices();
         refreshLenChoices();
         buildKanjiGrid();
@@ -7675,7 +8411,7 @@
         resetAllViews();
         document.body.classList.add("entered");
         var t = saveData.tab;
-        switchTab(t === "kanji" || t === "english" || t === "prog" ? t : "sansu");
+        switchTab(t === "kanji" || t === "english" || t === "prog" || t === "seikatsu" ? t : "sansu");
         persistSave();
         window.scrollTo({ top: 0 });
       }
@@ -7693,8 +8429,8 @@
         kanaCloseOverlay();
         abcSongStop();
         if (typeof progStopAll === "function") progStopAll();
-        ["sansuFeedback", "kanjiFeedback", "englishFeedback"].forEach(function (id) { $(id).className = "feedback"; });
-        sansu.busy = false; kanjiQuiz.busy = false; englishQuiz.busy = false;
+        ["sansuFeedback", "kanjiFeedback", "englishFeedback", "seikatsuFeedback"].forEach(function (id) { $(id).className = "feedback"; });
+        sansu.busy = false; kanjiQuiz.busy = false; englishQuiz.busy = false; seikatsuQuiz.busy = false;
         updateGateStamps();
         document.body.classList.remove("entered");
         window.scrollTo({ top: 0 });

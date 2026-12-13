@@ -15,15 +15,17 @@
            background: var(--hatch-widget-accent); color: var(--hatch-widget-on-accent); }
   button.sub { background: var(--hatch-widget-surface); color: var(--hatch-widget-text); }
   .note { text-align: center; font-size: 12px; color: var(--hatch-widget-muted); margin-top: 10px; }
+  .status { text-align: center; font-size: 12px; color: var(--hatch-widget-muted); margin-top: 6px; min-height: 16px; word-break: break-all; }
 </style>
 <div class="wrap">
-  <div class="title">ABCのうた（試作品）</div>
+  <div class="title">ABCのうた（試作品 v2）</div>
   <div class="letters" id="letters"></div>
   <div class="lines"><span id="line1">Now I know my ABCs.</span><br><span id="line2">Next time won&#39;t you sing with me?</span></div>
   <div class="btns">
     <button id="playBtn" type="button">▶ うたう</button>
     <button id="stopBtn" type="button" class="sub">■ とめる</button>
   </div>
+  <div class="status" id="status"></div>
   <div class="note">メロディはブラウザ合成、文字の声は録音音声です</div>
 </div>
 <script>
@@ -36,6 +38,8 @@ const MELODY = ["C","C","G","G","A","A","G","G","F","F","E","E","D","D","C","C",
 const BASS = {0:130.81, 8:174.61, 16:98.00, 24:98.00, 32:130.81, 40:174.61};
 const LETTER_AT = {A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:8,I:9,J:10,K:11,L:12,M:12.5,N:13,O:13.5,P:14,
                    Q:16,R:17,S:18,T:19,U:20,V:21,W:24,X:25,Y:26,Z:27};
+const statusEl = document.getElementById("status");
+function setStatus(s) { statusEl.textContent = s; }
 const lettersEl = document.getElementById("letters");
 const ltEls = {};
 "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(ch => {
@@ -43,18 +47,27 @@ const ltEls = {};
   d.className = "lt"; d.textContent = ch;
   lettersEl.appendChild(d); ltEls[ch] = d;
 });
-let ctx = null, buffers = {}, playing = false, timers = [], sources = [];
+let ctx = null, buffers = {}, failed = [], playing = false, timers = [], sources = [];
 
 async function ensureCtx() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
+  // iOS unlock: play a silent buffer inside the gesture
+  try {
+    const sb = ctx.createBuffer(1, 1, 22050);
+    const ss = ctx.createBufferSource(); ss.buffer = sb; ss.connect(ctx.destination); ss.start(0);
+  } catch(e) {}
   const keys = Object.keys(CLIPS);
-  for (const k of keys) {
-    const bin = atob(CLIPS[k]);
-    const arr = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    buffers[k] = await ctx.decodeAudioData(arr.buffer.slice(0));
-  }
+  await Promise.all(keys.map(async k => {
+    try {
+      const bin = atob(CLIPS[k]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      buffers[k] = await ctx.decodeAudioData(arr.buffer.slice(0));
+    } catch(e) {
+      failed.push(k + ":" + (e && e.message ? e.message : "decode error"));
+    }
+  }));
 }
 function tone(freq, t, dur, type, gainVal) {
   const o = ctx.createOscillator(), g = ctx.createGain();
@@ -67,6 +80,7 @@ function tone(freq, t, dur, type, gainVal) {
   sources.push(o);
 }
 function playClip(key, t) {
+  if (!buffers[key]) return;
   const src = ctx.createBufferSource();
   src.buffer = buffers[key];
   const g = ctx.createGain(); g.gain.value = 0.95;
@@ -86,26 +100,33 @@ function stopAll() {
 }
 document.getElementById("stopBtn").addEventListener("click", stopAll);
 document.getElementById("playBtn").addEventListener("click", async () => {
-  await ensureCtx();
-  if (ctx.state === "suspended") await ctx.resume();
-  stopAll(); playing = true;
-  const t0 = ctx.currentTime + 0.15;
-  MELODY.forEach((n, beat) => {
-    const hold = (beat % 8 === 6) ? BEAT * 2 : BEAT;
-    tone(FREQ[n], t0 + beat * BEAT, hold * 0.95, "triangle", 0.16);
-    if (BASS[beat] !== undefined) tone(BASS[beat], t0 + beat * BEAT, BEAT * 6, "sine", 0.10);
-  });
-  Object.keys(LETTER_AT).forEach(ch => {
-    const beat = LETTER_AT[ch];
-    playClip(ch.toLowerCase(), t0 + beat * BEAT);
-    timers.push(setTimeout(() => {
-      resetHi(); if (playing) ltEls[ch].classList.add("on");
-    }, 150 + beat * BEAT * 1000));
-  });
-  playClip("line1", t0 + 32 * BEAT);
-  playClip("line2", t0 + 40 * BEAT);
-  timers.push(setTimeout(() => { resetHi(); document.getElementById("line1").classList.add("on"); }, 150 + 32 * BEAT * 1000));
-  timers.push(setTimeout(() => { resetHi(); document.getElementById("line2").classList.add("on"); }, 150 + 40 * BEAT * 1000));
-  timers.push(setTimeout(() => { playing = false; resetHi(); }, 150 + 48 * BEAT * 1000));
+  try {
+    setStatus("じゅんびちゅう…");
+    await ensureCtx();
+    if (ctx.state === "suspended") await ctx.resume();
+    stopAll(); playing = true;
+    const okCount = Object.keys(buffers).length;
+    setStatus("AudioContext: " + ctx.state + " / 音声OK " + okCount + "件" + (failed.length ? " / 失敗: " + failed.join(", ") : ""));
+    const t0 = ctx.currentTime + 0.15;
+    MELODY.forEach((n, beat) => {
+      const hold = (beat % 8 === 6) ? BEAT * 2 : BEAT;
+      tone(FREQ[n], t0 + beat * BEAT, hold * 0.95, "triangle", 0.16);
+      if (BASS[beat] !== undefined) tone(BASS[beat], t0 + beat * BEAT, BEAT * 6, "sine", 0.10);
+    });
+    Object.keys(LETTER_AT).forEach(ch => {
+      const beat = LETTER_AT[ch];
+      playClip(ch.toLowerCase(), t0 + beat * BEAT);
+      timers.push(setTimeout(() => {
+        resetHi(); if (playing) ltEls[ch].classList.add("on");
+      }, 150 + beat * BEAT * 1000));
+    });
+    playClip("line1", t0 + 32 * BEAT);
+    playClip("line2", t0 + 40 * BEAT);
+    timers.push(setTimeout(() => { resetHi(); document.getElementById("line1").classList.add("on"); }, 150 + 32 * BEAT * 1000));
+    timers.push(setTimeout(() => { resetHi(); document.getElementById("line2").classList.add("on"); }, 150 + 40 * BEAT * 1000));
+    timers.push(setTimeout(() => { playing = false; resetHi(); }, 150 + 48 * BEAT * 1000));
+  } catch(e) {
+    setStatus("エラー: " + (e && e.message ? e.message : e));
+  }
 });
 </script>

@@ -57,14 +57,14 @@
 
   <div class="main">
     <div class="stageBox">
-      <svg class="stage" viewBox="0 0 800 450" role="img" aria-label="ウサギとカメのアニメーション">
+      <svg class="stage" viewBox="0 0 800 450" role="img" aria-label="ウサギとカメのレース全体が連続して動くアニメーション">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#aee3ff"/><stop offset="1" stop-color="#e8f9ff"/>
           </linearGradient>
+          <clipPath id="stageClip"><rect x="0" y="0" width="800" height="450"/></clipPath>
         </defs>
         <rect x="0" y="0" width="800" height="450" fill="url(#sky)"/>
-        <!-- sun -->
         <g id="sun"><circle cx="716" cy="56" r="26" fill="#ffd94d"/>
           <g stroke="#ffd94d" stroke-width="4" stroke-linecap="round">
             <line x1="716" y1="16" x2="716" y2="24"/><line x1="716" y1="88" x2="716" y2="96"/>
@@ -72,153 +72,155 @@
             <line x1="688" y1="28" x2="694" y2="34"/><line x1="738" y1="78" x2="744" y2="84"/>
             <line x1="744" y1="28" x2="738" y2="34"/><line x1="694" y1="78" x2="688" y2="84"/>
           </g></g>
-        <g id="clouds" fill="#ffffff" opacity="0.95">
-          <g id="cloud1"><ellipse cx="120" cy="58" rx="42" ry="16"/><ellipse cx="150" cy="48" rx="30" ry="14"/></g>
-          <g id="cloud2"><ellipse cx="420" cy="38" rx="36" ry="13"/><ellipse cx="446" cy="30" rx="24" ry="11"/></g>
-          <g id="cloud3"><ellipse cx="600" cy="86" rx="30" ry="11"/><ellipse cx="622" cy="79" rx="20" ry="9"/></g>
-        </g>
-        <!-- hills & ground -->
-        <path d="M0,300 Q200,238 420,292 T800,282 V450 H0 Z" fill="#9ed69a"/>
-        <path d="M0,330 Q260,286 520,322 T800,318 V450 H0 Z" fill="#7cc474"/>
-        <!-- race path -->
-        <path d="M0,352 L800,336 L800,404 L0,420 Z" fill="#e8cf9f"/>
-        <path d="M0,386 L800,370" stroke="#fff" stroke-width="4" stroke-dasharray="16 14" opacity="0.8"/>
-        <!-- start line & flag -->
-        <g>
-          <rect x="104" y="330" width="6" height="86" fill="#ffffff" opacity="0.9"/>
-          <line x1="70" y1="338" x2="70" y2="262" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
-          <polygon points="70,262 104,272 70,284" fill="#ef6461"/>
-          <text x="52" y="256" font-size="15" font-weight="700" fill="#243447">START</text>
-        </g>
-        <!-- goal -->
-        <g>
-          <rect x="690" y="322" width="6" height="86" fill="#ffffff" opacity="0.9"/>
-          <line x1="724" y1="330" x2="724" y2="240" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
-          <g id="goalFlag">
-            <rect x="724" y="240" width="52" height="34" fill="#ffffff" stroke="#243447" stroke-width="2"/>
-            <g fill="#243447">
-              <rect x="724" y="240" width="13" height="11"/><rect x="750" y="240" width="13" height="11"/>
-              <rect x="737" y="251" width="13" height="12"/><rect x="763" y="251" width="13" height="12"/>
-              <rect x="724" y="263" width="13" height="11"/><rect x="750" y="263" width="13" height="11"/>
+
+        <g clip-path="url(#stageClip)">
+          <!-- distant repeating layer: slow parallax -->
+          <g id="farLayer" opacity="0.9"></g>
+          <!-- middle repeating layer: faster parallax -->
+          <g id="midLayer"></g>
+
+          <!-- continuous race world -->
+          <g id="world">
+            <path d="M-120,306 Q360,252 900,292 T1900,282 T2540,292 V450 H-120 Z" fill="#9ed69a"/>
+            <path d="M-120,334 Q420,292 1100,326 T2540,318 V450 H-120 Z" fill="#7cc474"/>
+            <rect x="-120" y="340" width="2660" height="76" fill="#e8cf9f"/>
+            <line x1="-120" y1="378" x2="2540" y2="378" stroke="#fff" stroke-width="4" stroke-dasharray="18 16" opacity="0.82"/>
+
+            <g id="startMark">
+              <rect x="134" y="326" width="7" height="92" fill="#ffffff" opacity="0.95"/>
+              <line x1="104" y1="338" x2="104" y2="258" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+              <polygon points="104,258 140,269 104,281" fill="#ef6461"/>
+              <text x="76" y="250" font-size="16" font-weight="800" fill="#243447">START</text>
             </g>
+
+            <g id="goalMark">
+              <rect x="2174" y="326" width="7" height="92" fill="#ffffff" opacity="0.95"/>
+              <line x1="2208" y1="330" x2="2208" y2="238" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+              <g id="goalFlag">
+                <rect x="2208" y="238" width="54" height="35" fill="#ffffff" stroke="#243447" stroke-width="2"/>
+                <g fill="#243447">
+                  <rect x="2208" y="238" width="13" height="11"/><rect x="2235" y="238" width="13" height="11"/>
+                  <rect x="2221" y="249" width="14" height="12"/><rect x="2248" y="249" width="14" height="12"/>
+                  <rect x="2208" y="261" width="13" height="12"/><rect x="2235" y="261" width="13" height="12"/>
+                </g>
+              </g>
+              <text x="2182" y="228" font-size="16" font-weight="800" fill="#243447">GOAL</text>
+            </g>
+
+            <g id="worldTrees"></g>
+            <g id="worldFlowers"></g>
+
+            <!-- nap tree: placed exactly at the hare's sleeping point -->
+            <g id="napTree">
+              <path d="M1218,356 Q1226,300 1219,258 L1240,258 Q1235,306 1243,354 Z" fill="#8a5a2b"/>
+              <circle cx="1228" cy="232" r="48" fill="#57a773"/>
+              <circle cx="1188" cy="254" r="32" fill="#6bbf8a"/>
+              <circle cx="1268" cy="252" r="34" fill="#4c9a64"/>
+              <circle cx="1212" cy="218" r="7" fill="#ef6461"/><circle cx="1254" cy="238" r="7" fill="#ef6461"/>
+            </g>
+
+            <g id="podium" opacity="0">
+              <rect x="2138" y="354" width="82" height="34" rx="4" fill="#f2a541"/>
+              <rect x="2150" y="330" width="58" height="26" rx="4" fill="#ffc65c"/>
+              <text x="2179" y="350" font-size="18" font-weight="800" fill="#7a4b12" text-anchor="middle">1</text>
+            </g>
+
+            <!-- FOX -->
+            <g id="fox" opacity="0">
+              <path d="M-22,-28 Q-56,-34 -54,-6 Q-38,4 -20,-10 Z" fill="#e8873a"/>
+              <path d="M-54,-6 Q-50,-16 -42,-14 Q-46,-4 -54,-6 Z" fill="#fff"/>
+              <ellipse cx="0" cy="-24" rx="26" ry="16" fill="#e8873a"/>
+              <rect x="-16" y="-12" width="7" height="12" rx="3" fill="#c96a24"/>
+              <rect x="10" y="-12" width="7" height="12" rx="3" fill="#c96a24"/>
+              <circle cx="24" cy="-44" r="13" fill="#e8873a"/>
+              <polygon points="14,-52 10,-68 24,-58" fill="#e8873a"/>
+              <polygon points="30,-54 32,-70 40,-56" fill="#e8873a"/>
+              <polygon points="32,-42 50,-36 32,-30" fill="#f7b267"/>
+              <circle cx="49" cy="-36" r="3" fill="#243447"/>
+              <circle cx="27" cy="-46" r="2.4" fill="#243447"/>
+              <g id="foxFlag">
+                <line x1="36" y1="-40" x2="36" y2="-96" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="36,-96 66,-88 36,-78" fill="#2f9e6e"/>
+              </g>
+            </g>
+
+            <!-- TORTOISE -->
+            <g id="tortoise">
+              <rect id="torLegBack" x="-25" y="-9" width="10" height="11" rx="3" fill="#5f9c49"/>
+              <rect id="torLegFront" x="12" y="-9" width="10" height="11" rx="3" fill="#6aa84f"/>
+              <path d="M-32,-2 A32,25 0 0 1 32,-2 Z" fill="#5da85f"/>
+              <path d="M-32,-2 A32,25 0 0 1 32,-2" fill="none" stroke="#3f7d43" stroke-width="2"/>
+              <polygon points="-14,-24 4,-24 10,-8 -6,-4 -18,-10" fill="#74bd77" stroke="#3f7d43" stroke-width="1.6"/>
+              <ellipse cx="0" cy="-1" rx="34" ry="6" fill="#a1884f"/>
+              <g id="torHead">
+                <circle cx="40" cy="-11" r="9.5" fill="#8bc98e"/>
+                <circle cx="43" cy="-13" r="1.9" fill="#243447"/>
+                <path d="M44,-6 Q47,-5 49,-7" stroke="#3f7d43" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              </g>
+              <g id="medal" opacity="0">
+                <line x1="30" y1="-16" x2="38" y2="-4" stroke="#ef6461" stroke-width="3"/>
+                <polygon points="38,-8 41,-2 47,-2 42,2 44,8 38,5 32,8 34,2 29,-2 35,-2" fill="#ffd94d" stroke="#d9a514" stroke-width="1.2"/>
+              </g>
+            </g>
+
+            <!-- HARE -->
+            <g id="hare">
+              <g id="hareDust" fill="#d9c49a">
+                <circle id="dust1" r="4" opacity="0"/><circle id="dust2" r="5" opacity="0"/>
+                <circle id="dust3" r="6" opacity="0"/><circle id="dust4" r="7" opacity="0"/>
+                <circle id="dust5" r="8" opacity="0"/>
+              </g>
+              <ellipse id="hareLegBack" cx="-14" cy="-8" rx="16" ry="6" fill="#93a7b7"/>
+              <ellipse id="hareLegFront" cx="17" cy="-8" rx="14" ry="5.5" fill="#a7bac8"/>
+              <circle cx="-29" cy="-30" r="8.5" fill="#ffffff"/>
+              <ellipse cx="0" cy="-27" rx="30" ry="20" fill="#b8c4ce"/>
+              <ellipse cx="7" cy="-21" rx="17" ry="11" fill="#eef3f6"/>
+              <rect x="14" y="-15" width="7" height="14" rx="3.5" fill="#9fb2c1"/>
+              <g id="hareEars">
+                <ellipse cx="22" cy="-76" rx="5.5" ry="19" fill="#b8c4ce" transform="rotate(-8 22 -76)"/>
+                <ellipse cx="22" cy="-76" rx="2.4" ry="12" fill="#ffb7c5" transform="rotate(-8 22 -76)"/>
+                <ellipse cx="37" cy="-74" rx="5.5" ry="19" fill="#aebfcc" transform="rotate(7 37 -74)"/>
+                <ellipse cx="37" cy="-74" rx="2.4" ry="12" fill="#ffb7c5" transform="rotate(7 37 -74)"/>
+              </g>
+              <circle cx="29" cy="-47" r="15" fill="#b8c4ce"/>
+              <circle id="hareEyeOpen" cx="35" cy="-49" r="2.3" fill="#243447"/>
+              <path id="hareEyeClosed" d="M31,-48 Q35,-45.5 39,-48" stroke="#243447" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+              <polygon points="42,-45 47,-42.5 42,-40" fill="#ff8fab"/>
+              <path d="M36,-38 Q40,-36 43,-38" stroke="#5b7186" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <g id="speed" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0">
+                <line x1="-58" y1="-38" x2="-94" y2="-38"/><line x1="-54" y1="-22" x2="-82" y2="-22"/><line x1="-56" y1="-54" x2="-78" y2="-54"/>
+              </g>
+            </g>
+
+            <g id="zzz" opacity="0" font-weight="800" fill="#5b7186">
+              <text id="z1" x="0" y="0" font-size="19">Z</text>
+              <text id="z2" x="0" y="0" font-size="24">Z</text>
+              <text id="z3" x="0" y="0" font-size="30">Z</text>
+            </g>
+
+            <g id="bubbleHare" opacity="0">
+              <rect x="-64" y="-128" width="104" height="34" rx="12" fill="#ffffff" stroke="#cfe0ee" stroke-width="2"/>
+              <polygon points="-6,-94 -14,-80 -22,-94" fill="#ffffff"/>
+              <text x="-12" y="-105" font-size="17" font-weight="800" fill="#243447" text-anchor="middle">Ha! Ha!</text>
+            </g>
+            <g id="bubbleTor" opacity="0">
+              <rect x="-18" y="-92" width="128" height="34" rx="12" fill="#ffffff" stroke="#cfe0ee" stroke-width="2"/>
+              <polygon points="34,-58 26,-44 18,-58" fill="#ffffff"/>
+              <text x="46" y="-69" font-size="16" font-weight="800" fill="#243447" text-anchor="middle">Let's race!</text>
+            </g>
+            <text id="bang" font-size="34" font-weight="800" fill="#ef6461" opacity="0">!</text>
+
+            <g id="stars" opacity="0" fill="#ffd94d" stroke="#d9a514" stroke-width="1.2">
+              <polygon points="0,-14 3.5,-4.5 13.5,-4.5 5.5,2 8.5,12 0,6 -8.5,12 -5.5,2 -13.5,-4.5 -3.5,-4.5" transform="translate(2110,302)"/>
+              <polygon points="0,-10 2.5,-3 9.5,-3 4,1.5 6,8.5 0,4.5 -6,8.5 -4,1.5 -9.5,-3 -2.5,-3" transform="translate(2186,282)"/>
+              <polygon points="0,-8 2,-2.5 8,-2.5 3,1 5,7 0,3.5 -5,7 -3,1 -8,-2.5 -2,-2.5" transform="translate(2062,272)"/>
+            </g>
+            <g id="confetti" opacity="0"></g>
           </g>
-          <text x="700" y="232" font-size="15" font-weight="700" fill="#243447">GOAL</text>
-        </g>
-        <!-- tree (nap spot) -->
-        <g>
-          <path d="M556,352 Q562,300 556,262 L574,262 Q570,306 576,350 Z" fill="#8a5a2b"/>
-          <circle cx="565" cy="238" r="44" fill="#57a773"/>
-          <circle cx="528" cy="258" r="30" fill="#6bbf8a"/>
-          <circle cx="604" cy="256" r="32" fill="#4c9a64"/>
-          <circle cx="552" cy="222" r="7" fill="#ef6461"/><circle cx="592" cy="240" r="7" fill="#ef6461"/>
-        </g>
-        <!-- flowers -->
-        <g fill="#ff8fab">
-          <circle cx="150" cy="428" r="4"/><circle cx="330" cy="436" r="4"/><circle cx="470" cy="428" r="4"/><circle cx="640" cy="434" r="4"/>
-        </g>
-        <g fill="#ffd94d">
-          <circle cx="210" cy="434" r="4"/><circle cx="400" cy="426" r="4"/><circle cx="560" cy="436" r="4"/><circle cx="740" cy="426" r="4"/>
-        </g>
 
-        <!-- podium (moral scene) -->
-        <g id="podium" opacity="0">
-          <rect x="606" y="352" width="76" height="34" rx="4" fill="#f2a541"/>
-          <rect x="618" y="330" width="52" height="24" rx="4" fill="#ffc65c"/>
-          <text x="644" y="348" font-size="17" font-weight="800" fill="#7a4b12" text-anchor="middle">1</text>
+          <!-- near-ground repeating layer: fastest parallax -->
+          <g id="foreLayer"></g>
         </g>
-
-        <!-- FOX -->
-        <g id="fox" opacity="0">
-          <path d="M-22,-28 Q-56,-34 -54,-6 Q-38,4 -20,-10 Z" fill="#e8873a"/>
-          <path d="M-54,-6 Q-50,-16 -42,-14 Q-46,-4 -54,-6 Z" fill="#fff"/>
-          <ellipse cx="0" cy="-24" rx="26" ry="16" fill="#e8873a"/>
-          <rect x="-16" y="-12" width="7" height="12" rx="3" fill="#c96a24"/>
-          <rect x="10" y="-12" width="7" height="12" rx="3" fill="#c96a24"/>
-          <circle cx="24" cy="-44" r="13" fill="#e8873a"/>
-          <polygon points="14,-52 10,-68 24,-58" fill="#e8873a"/>
-          <polygon points="30,-54 32,-70 40,-56" fill="#e8873a"/>
-          <polygon points="32,-42 50,-36 32,-30" fill="#f7b267"/>
-          <circle cx="49" cy="-36" r="3" fill="#243447"/>
-          <circle cx="27" cy="-46" r="2.4" fill="#243447"/>
-          <g id="foxFlag">
-            <line x1="36" y1="-40" x2="36" y2="-96" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/>
-            <polygon points="36,-96 66,-88 36,-78" fill="#2f9e6e"/>
-          </g>
-        </g>
-
-        <!-- TORTOISE -->
-        <g id="tortoise">
-          <g id="torLegs" fill="#6aa84f">
-            <rect x="-24" y="-8" width="9" height="9" rx="3"/>
-            <rect x="12" y="-8" width="9" height="9" rx="3"/>
-          </g>
-          <path d="M-32,-2 A32,25 0 0 1 32,-2 Z" fill="#5da85f"/>
-          <path d="M-32,-2 A32,25 0 0 1 32,-2" fill="none" stroke="#3f7d43" stroke-width="2"/>
-          <polygon points="-14,-24 4,-24 10,-8 -6,-4 -18,-10" fill="#74bd77" stroke="#3f7d43" stroke-width="1.6"/>
-          <ellipse cx="0" cy="-1" rx="34" ry="6" fill="#a1884f"/>
-          <g id="torHead">
-            <circle cx="40" cy="-11" r="9.5" fill="#8bc98e"/>
-            <circle cx="43" cy="-13" r="1.9" fill="#243447"/>
-            <path d="M44,-6 Q47,-5 49,-7" stroke="#3f7d43" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-          </g>
-          <g id="medal" opacity="0">
-            <line x1="30" y1="-16" x2="38" y2="-4" stroke="#ef6461" stroke-width="3"/>
-            <polygon points="38,-8 41,-2 47,-2 42,2 44,8 38,5 32,8 34,2 29,-2 35,-2" fill="#ffd94d" stroke="#d9a514" stroke-width="1.2"/>
-          </g>
-        </g>
-
-        <!-- HARE -->
-        <g id="hare">
-          <circle cx="-29" cy="-30" r="8.5" fill="#ffffff"/>
-          <ellipse cx="-6" cy="-5" rx="17" ry="6" fill="#9fb2c1"/>
-          <ellipse cx="0" cy="-27" rx="30" ry="20" fill="#b8c4ce"/>
-          <ellipse cx="7" cy="-21" rx="17" ry="11" fill="#eef3f6"/>
-          <rect x="14" y="-14" width="7" height="13" rx="3.5" fill="#9fb2c1"/>
-          <g id="hareEars">
-            <ellipse cx="22" cy="-76" rx="5.5" ry="19" fill="#b8c4ce" transform="rotate(-8 22 -76)"/>
-            <ellipse cx="22" cy="-76" rx="2.4" ry="12" fill="#ffb7c5" transform="rotate(-8 22 -76)"/>
-            <ellipse cx="37" cy="-74" rx="5.5" ry="19" fill="#aebfcc" transform="rotate(7 37 -74)"/>
-            <ellipse cx="37" cy="-74" rx="2.4" ry="12" fill="#ffb7c5" transform="rotate(7 37 -74)"/>
-          </g>
-          <circle cx="29" cy="-47" r="15" fill="#b8c4ce"/>
-          <circle id="hareEyeOpen" cx="35" cy="-49" r="2.3" fill="#243447"/>
-          <path id="hareEyeClosed" d="M31,-48 Q35,-45.5 39,-48" stroke="#243447" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
-          <polygon points="42,-45 47,-42.5 42,-40" fill="#ff8fab"/>
-          <path d="M36,-38 Q40,-36 43,-38" stroke="#5b7186" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-        </g>
-
-        <!-- speed lines -->
-        <g id="speed" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0">
-          <line x1="-58" y1="-38" x2="-92" y2="-38"/><line x1="-54" y1="-22" x2="-80" y2="-22"/><line x1="-56" y1="-52" x2="-76" y2="-52"/>
-        </g>
-
-        <!-- Zzz -->
-        <g id="zzz" opacity="0" font-weight="800" fill="#5b7186">
-          <text x="0" y="0" font-size="19">Z</text>
-          <text x="15" y="-15" font-size="24">Z</text>
-          <text x="34" y="-34" font-size="30">Z</text>
-        </g>
-
-        <!-- speech bubbles -->
-        <g id="bubbleHare" opacity="0">
-          <rect x="-64" y="-128" width="104" height="34" rx="12" fill="#ffffff" stroke="#cfe0ee" stroke-width="2"/>
-          <polygon points="-6,-94 -14,-80 -22,-94" fill="#ffffff"/>
-          <text x="-12" y="-105" font-size="17" font-weight="800" fill="#243447" text-anchor="middle">Ha! Ha!</text>
-        </g>
-        <g id="bubbleTor" opacity="0">
-          <rect x="-18" y="-92" width="128" height="34" rx="12" fill="#ffffff" stroke="#cfe0ee" stroke-width="2"/>
-          <polygon points="34,-58 26,-44 18,-58" fill="#ffffff"/>
-          <text x="46" y="-69" font-size="16" font-weight="800" fill="#243447" text-anchor="middle">Let's race!</text>
-        </g>
-        <text id="bang" font-size="34" font-weight="800" fill="#ef6461" opacity="0">!</text>
-
-        <!-- goal stars -->
-        <g id="stars" opacity="0" fill="#ffd94d" stroke="#d9a514" stroke-width="1.2">
-          <polygon points="0,-14 3.5,-4.5 13.5,-4.5 5.5,2 8.5,12 0,6 -8.5,12 -5.5,2 -13.5,-4.5 -3.5,-4.5" transform="translate(668,300)"/>
-          <polygon points="0,-10 2.5,-3 9.5,-3 4,1.5 6,8.5 0,4.5 -6,8.5 -4,1.5 -9.5,-3 -2.5,-3" transform="translate(716,282)"/>
-          <polygon points="0,-8 2,-2.5 8,-2.5 3,1 5,7 0,3.5 -5,7 -3,1 -8,-2.5 -2,-2.5" transform="translate(640,272)"/>
-        </g>
-        <g id="confetti" opacity="0"></g>
       </svg>
     </div>
 
@@ -238,13 +240,70 @@
   </div>
 
   <footer>
-    音源：LibriVox「The Aesop for Children」（1919年、Milo Winter 編）より「The Hare and the Tortoise」。LibriVox の録音はパブリックドメインです。冒頭・末尾のアナウンスは除き、子ども向けに再生速度を 0.92 倍に調整しています。<br>
+    音源：LibriVox「The Aesop for Children」（1919年、Milo Winter 編）より「The Hare and the Tortoise」。LibriVox の録音はパブリックドメインです。冒頭・末尾のアナウンスは除き、子ども向けに再生速度を 0.92 倍に調整しています。アニメーションは場面ごとの静止画ではなく、レース全体を1本のコースとして、朗読の再生時刻に連動して2匹が連続して走り続けます。<br>
     Source: LibriVox recording of <i>The Aesop for Children</i> (public domain). Announcements trimmed; playback tempo adjusted to 0.92x.
   </footer>
 </div>
 
 <audio id="player" preload="auto"></audio>
 
+
+<script>
+"use strict";
+/* Pure race timeline: maps the whole narration time (seconds) to course positions.
+   Course distance d: 0 = start line, 1 = goal. World x = 140 + d * 2040. */
+const StoryTimeline = (() => {
+  const OFFSETS = [0, 4.66, 16.07, 29.86, 45.17, 53.74, 66.50];
+  const TOTAL = 70.13;
+  const START_X = 140, COURSE = 2040;
+  const HARE_KEYS = [
+    [0,0.015],[28.20,0.000],[30.50,0.160],[33.00,0.340],[36.00,0.520],
+    [42.00,0.520],[58.00,0.520],[61.00,0.660],[64.00,0.800],[66.50,0.885],[70.13,0.885]
+  ];
+  const TOR_KEYS = [
+    [0,0.070],[20.00,0.070],[28.20,0.012],[62.50,1.000],[70.13,1.000]
+  ];
+  const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+  function interp(keys,t){
+    if(t<=keys[0][0]) return keys[0][1];
+    for(let i=1;i<keys.length;i++){
+      if(t<=keys[i][0]){
+        const [t0,v0]=keys[i-1], [t1,v1]=keys[i];
+        return v0 + (v1-v0) * ((t-t0)/(t1-t0));
+      }
+    }
+    return keys[keys.length-1][1];
+  }
+  function positionAt(t){
+    t = clamp(t,0,TOTAL);
+    const hareD = interp(HARE_KEYS,t), torD = interp(TOR_KEYS,t);
+    const e = 0.09;
+    const hareVel = (interp(HARE_KEYS,Math.min(TOTAL,t+e))-interp(HARE_KEYS,Math.max(0,t-e))) * COURSE / (Math.min(TOTAL,t+e)-Math.max(0,t-e));
+    const torVel  = (interp(TOR_KEYS ,Math.min(TOTAL,t+e))-interp(TOR_KEYS ,Math.max(0,t-e))) * COURSE / (Math.min(TOTAL,t+e)-Math.max(0,t-e));
+    return {
+      t, hareD, torD,
+      hareX: START_X + hareD*COURSE, torX: START_X + torD*COURSE,
+      hareVel, torVel,
+      sleeping: t>=42 && t<58,
+      raceStarted: t>=28.2,
+      finished: t>=62.5,
+      moral: t>=66.5
+    };
+  }
+  function focusX(t,pos){
+    if(t<20) return 215;
+    if(t<28.2) return 180;
+    if(t<45.17) return pos.hareX + 30;
+    if(t<62.5) return pos.torX + 35;
+    if(t<66.5) return (pos.hareX + pos.torX)/2;
+    return 2145;
+  }
+  function cameraFor(t,pos){
+    return clamp(focusX(t,pos)-390, 0, 1600);
+  }
+  return {OFFSETS, TOTAL, START_X, COURSE, HARE_KEYS, TOR_KEYS, positionAt, focusX, cameraFor, clamp};
+})();
+</script>
 <script>
 "use strict";
 const SCENES = [
@@ -267,129 +326,200 @@ const AUDIO = ["data:audio/mpeg;base64,SUQzBAAAAAAAcFRYWFgAAABDAAADY29tbWVudABod
 const DURS = [4.66,11.41,13.79,15.31,8.57,12.76,3.63];
 
 const $ = id => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
 const player = $("player"), enEl = $("enText"), jaEl = $("jaText"),
       noEl = $("sceneNo"), dotsEl = $("dots"), playBtn = $("playBtn"), sideBox = $("sideBox");
+const world = $("world"), farLayer = $("farLayer"), midLayer = $("midLayer"), foreLayer = $("foreLayer");
 const hare = $("hare"), tor = $("tortoise"), fox = $("fox"), zzz = $("zzz"),
-      speed = $("speed"), bHare = $("bubbleHare"), bTor = $("bubbleTor"),
-      bang = $("bang"), stars = $("stars"), podium = $("podium"),
-      medal = $("medal"), confetti = $("confetti"), clouds = $("clouds"),
-      torLegs = $("torLegs"), torHead = $("torHead"),
+      bHare = $("bubbleHare"), bTor = $("bubbleTor"), bang = $("bang"),
+      stars = $("stars"), podium = $("podium"), medal = $("medal"), confetti = $("confetti"),
+      torLegBack = $("torLegBack"), torLegFront = $("torLegFront"), torHead = $("torHead"),
+      hareLegBack = $("hareLegBack"), hareLegFront = $("hareLegFront"), hareEars = $("hareEars"),
+      hareDust = $("hareDust"), speed = $("speed"),
       eyeOpen = $("hareEyeOpen"), eyeClosed = $("hareEyeClosed"),
       foxFlag = $("foxFlag"), goalFlag = $("goalFlag");
+const zEls = [$("z1"), $("z2"), $("z3")];
+const dustEls = [$("dust1"), $("dust2"), $("dust3"), $("dust4"), $("dust5")];
+
+function svgEl(name, attrs, parent){
+  const el = document.createElementNS(SVGNS, name);
+  for(const k in attrs) el.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(el);
+  return el;
+}
+/* Repeating parallax scenery (patterns repeat, so modulo offsets loop seamlessly). */
+(function buildScenery(){
+  for(let base=-760; base<3000; base+=720){
+    const g = svgEl("g", {}, farLayer);
+    svgEl("ellipse", {cx:base+110, cy:58, rx:44, ry:16, fill:"#ffffff", opacity:.92}, g);
+    svgEl("ellipse", {cx:base+142, cy:48, rx:30, ry:14, fill:"#ffffff", opacity:.92}, g);
+    svgEl("ellipse", {cx:base+470, cy:40, rx:36, ry:13, fill:"#ffffff", opacity:.85}, g);
+    svgEl("ellipse", {cx:base+498, cy:32, rx:24, ry:11, fill:"#ffffff", opacity:.85}, g);
+    svgEl("path", {d:`M${base-40},318 Q${base+170},262 ${base+380},306 T${base+780},300 V452 H${base-40} Z`, fill:"#a8dba2", opacity:.75}, g);
+  }
+  for(let base=-300; base<1500; base+=300){
+    const g = svgEl("g", {}, midLayer);
+    svgEl("path", {d:`M${base+36},336 Q${base+42},302 ${base+38},282 L${base+52},282 Q${base+49},308 ${base+54},334 Z`, fill:"#7d9b6a"}, g);
+    svgEl("circle", {cx:base+45, cy:266, r:27, fill:"#79b473", opacity:.9}, g);
+    svgEl("circle", {cx:base+24, cy:280, r:18, fill:"#8cc184", opacity:.9}, g);
+    svgEl("circle", {cx:base+196, cy:318, r:13, fill:"#79b473", opacity:.85}, g);
+    svgEl("circle", {cx:base+214, cy:322, r:10, fill:"#8cc184", opacity:.85}, g);
+  }
+  const treeSpots = [430, 760, 1580, 1900, 2330];
+  treeSpots.forEach((x,i)=>{
+    const g = svgEl("g", {}, $("worldTrees"));
+    svgEl("path", {d:`M${x},352 Q${x+6},306 ${x+1},272 L${x+18},272 Q${x+14},310 ${x+19},350 Z`, fill:"#8a5a2b"}, g);
+    svgEl("circle", {cx:x+9, cy:250, r:34, fill: i%2? "#6bbf8a":"#57a773"}, g);
+    svgEl("circle", {cx:x-18, cy:266, r:22, fill:"#6bbf8a"}, g);
+    svgEl("circle", {cx:x+36, cy:264, r:24, fill:"#4c9a64"}, g);
+  });
+  const flowerCols = ["#ff8fab", "#ffd94d", "#ffffff", "#c39bff"];
+  for(let i=0;i<34;i++){
+    const x = 190 + i*62 + (i%3)*13, y = 424 + (i%4)*6;
+    svgEl("circle", {cx:x, cy:y, r:3.6, fill:flowerCols[i%4]}, $("worldFlowers"));
+    svgEl("circle", {cx:x+7, cy:y+3, r:2.6, fill:flowerCols[(i+1)%4]}, $("worldFlowers"));
+  }
+  for(let base=-110; base<980; base+=92){
+    const g = svgEl("g", {stroke:"#4c9a64", "stroke-width":3, "stroke-linecap":"round", opacity:.6}, foreLayer);
+    svgEl("line", {x1:base+10, y1:448, x2:base+5, y2:434}, g);
+    svgEl("line", {x1:base+20, y1:448, x2:base+21, y2:432}, g);
+    svgEl("line", {x1:base+30, y1:448, x2:base+37, y2:435}, g);
+    svgEl("circle", {cx:base+58, cy:440, r:3.4, fill:"#ff8fab", stroke:"none"}, g);
+  }
+})();
 
 SCENES.forEach((s,i)=>{
   const d=document.createElement("span"); d.className="dot"+(i===0?" on":""); dotsEl.appendChild(d);
 });
-// confetti pieces
 const CONF_COLORS=["#ef6461","#f2a541","#2f9e6e","#4d96ff","#ff8fab"];
 let confPieces=[];
 for(let i=0;i<26;i++){
-  const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  c.setAttribute("r", 3+(i%3)); c.setAttribute("fill", CONF_COLORS[i%CONF_COLORS.length]);
-  confetti.appendChild(c);
-  confPieces.push({el:c, x:600+((i*37)%170), off:(i*53)%200, sp:26+(i%5)*7, sway:(i%7)-3});
+  const c=svgEl("circle", {r:3+(i%3), fill:CONF_COLORS[i%CONF_COLORS.length]}, confetti);
+  confPieces.push({el:c, x:2050+((i*37)%190), off:(i*53)%220, sp:30+(i%5)*8, sway:(i%7)-3});
 }
 
 let cur = 0, playing = false, rafId = null;
+let camX = 0, snapCam = true;
 
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const seg = (p,a,b) => clamp01((p-a)/(b-a));
 const lerp = (a,b,t) => a+(b-a)*t;
 const ease = t => t*t*(3-2*t);
-function T(el,x,y,rot,sx){
-  el.setAttribute("transform",`translate(${x} ${y}) rotate(${rot||0}) scale(${sx||1} 1)`);
+function T(el,x,y,rot,sx,sy){
+  el.setAttribute("transform",`translate(${x} ${y}) rotate(${rot||0}) scale(${sx===undefined?1:sx} ${sy===undefined?1:sy})`);
 }
 function show(el,on){ el.setAttribute("opacity", on?1:0); }
+function globalTime(){ return StoryTimeline.OFFSETS[cur] + Math.min(player.currentTime||0, DURS[cur]); }
 
-function draw(p, t){
-  const i = cur;
-  // defaults
-  show(fox,false); show(podium,false); show(medal,false); show(stars,false);
-  show(bHare,false); show(bTor,false); show(zzz,false); show(speed,false);
-  bang.setAttribute("opacity",0); confetti.setAttribute("opacity",0);
-  eyeOpen.setAttribute("opacity",1); eyeClosed.setAttribute("opacity",0);
-  goalFlag.setAttribute("transform","");
-  clouds.setAttribute("transform",`translate(${Math.sin(t*0.05)*8} 0)`);
-  const walk = Math.sin(p*40)*2.2;           // leg wiggle from progress
-  torLegs.setAttribute("transform",`translate(0 ${Math.abs(Math.sin(p*40))*1.2})`);
+function draw(gt){
+  const pos = StoryTimeline.positionAt(gt);
+  const targetCam = StoryTimeline.cameraFor(gt, pos);
+  if(snapCam){ camX = targetCam; snapCam = false; }
+  else camX += (targetCam - camX) * 0.08;
+  if(Math.abs(targetCam-camX) < 0.4) camX = targetCam;
 
-  if(i===0){ // hare mocks the slow tortoise
-    const hop = Math.abs(Math.sin(p*Math.PI*5))*7;
-    T(hare, 300, 356-hop, Math.sin(p*Math.PI*5)*3);
-    T(bHare, 300, 356-hop);
-    show(bHare, p>0.08 && p<0.92);
-    T(tor, 452, 388, 0, -1); // facing hare
-    torHead.setAttribute("transform",`translate(${Math.sin(p*Math.PI*3)*1.5} 0)`);
+  world.setAttribute("transform", `translate(${-camX} 0)`);
+  farLayer.setAttribute("transform", `translate(${-(((camX*0.28 + gt*5) % 720) + 720) % 720} 0)`);
+  midLayer.setAttribute("transform", `translate(${-(((camX*0.58) % 300) + 300) % 300} 0)`);
+  foreLayer.setAttribute("transform", `translate(${-(((camX*1.15) % 92) + 92) % 92} 0)`);
+
+  const sleeping = pos.sleeping;
+  const hareMoving = Math.abs(pos.hareVel) > 12 && !sleeping;
+  const torMoving = Math.abs(pos.torVel) > 4 && gt >= 20;
+  const harePhase = pos.hareX / 34 * Math.PI * 2;
+  const torPhase = pos.torX / 15 * Math.PI * 2;
+
+  /* --- hare --- */
+  let hareY = 356, hareRot = 0, hareSY = 1;
+  const lie = (gt>=41 && gt<58) ? seg(gt,41,42.3) : 0;
+  if(gt>=41 && gt<58){
+    hareY = lerp(356, 366, lie); hareRot = lerp(0, -9, lie);
+    hareSY = 1 + Math.sin(gt * Math.PI*2 / 2.6) * 0.028 * lie;   // breathing once lying
+  } else if(pos.moral){
+    hareY = 366; hareRot = -5;
+  } else if(hareMoving){
+    hareY = 352 - Math.abs(Math.sin(harePhase)) * Math.min(7, 2 + Math.abs(pos.hareVel)/90);
+    hareRot = Math.sin(harePhase) * 2.2;
+  } else if(gt < 4.66){
+    hareY = 356 - Math.abs(Math.sin(gt*Math.PI*2.4)) * 4;  // laughing hops while teasing
   }
-  else if(i===1){ // tortoise answers, proposes the race
-    T(hare, 300, 356, 0);
-    T(tor, 452, 388, 0, -1);
-    const nod = seg(p,0.30,0.45)*(1-seg(p,0.85,1));
-    torHead.setAttribute("transform",`translate(0 ${Math.sin(p*Math.PI*8)*1.6*nod})`);
-    show(bTor, p>0.28 && p<0.97); T(bTor, 452, 388);
-    if(p>0.10 && p<0.30){ bang.setAttribute("x",322); bang.setAttribute("y",262); bang.setAttribute("opacity",1); }
-  }
-  else if(i===2){ // fox the judge starts the race
-    show(fox,true); T(fox, 205, 372, 0);
-    foxFlag.setAttribute("transform",`rotate(${p<0.78? -6 : lerp(-6,38,ease(seg(p,0.78,0.88)))} 36 -40)`);
-    const go = ease(seg(p,0.88,1));
-    T(hare, 108+go*46, 352-Math.abs(Math.sin(p*50))*go*4, 0);
-    T(tor, 150+go*14, 390, 0);
-    torHead.setAttribute("transform","");
-  }
-  else if(i===3){ // hare dashes off, then naps under the tree
-    const dash = ease(seg(p,0.02,0.30));
-    const hx = lerp(150, 520, dash);
-    const moving = p>0.02 && p<0.30;
-    const lie = seg(p,0.52,0.66);
-    T(hare, hx, lerp(352, 360, lie), lerp(0,-10,lie));
-    if(moving){ T(speed, hx, 352); show(speed,true); }
-    if(lie>0.5){ eyeOpen.setAttribute("opacity",0); eyeClosed.setAttribute("opacity",1); }
-    if(p>0.62){ show(zzz,true); T(zzz, 548, 316); zzz.setAttribute("opacity", 0.5+0.5*Math.abs(Math.sin(t*1.4))); }
-    T(tor, lerp(40,170,seg(p,0.1,1)), 390, 0);
-    torHead.setAttribute("transform","");
-  }
-  else if(i===4){ // tortoise plods past the sleeping hare
-    T(hare, 520, 360, -10);
-    eyeOpen.setAttribute("opacity",0); eyeClosed.setAttribute("opacity",1);
-    show(zzz,true); T(zzz, 548, 316); zzz.setAttribute("opacity", 0.5+0.5*Math.abs(Math.sin(t*1.4)));
-    T(tor, lerp(150, 655, ease(seg(p,0.02,0.98))), 390, 0);
-    torHead.setAttribute("transform",`translate(0 ${Math.sin(p*Math.PI*22)*0.8})`);
-  }
-  else if(i===5){ // hare wakes, sprints, too late; tortoise reaches the goal
-    const tx = lerp(600, 700, ease(seg(p,0.05,0.55)));
-    T(tor, tx, 390, 0);
-    torHead.setAttribute("transform","");
-    const crossed = p>0.55;
-    show(stars, crossed);
-    if(crossed) goalFlag.setAttribute("transform",`rotate(${Math.sin(t*6)*4} 724 240)`);
-    const wake = seg(p,0.30,0.40);
-    if(wake<1){
-      T(hare, 520, 360, -10*(1-wake));
-      if(wake<0.4){ eyeOpen.setAttribute("opacity",0); eyeClosed.setAttribute("opacity",1); }
-      if(p>0.33){ bang.setAttribute("x",540); bang.setAttribute("y",268); bang.setAttribute("opacity",1); }
-      show(zzz, p<0.30); T(zzz, 548, 316);
-    } else {
-      const dash = ease(seg(p,0.45,0.85));
-      const hx = lerp(520, 636, dash);
-      T(hare, hx, 352-Math.abs(Math.sin(p*46))*4*(p<0.85?1:0), p>0.9? 4:0);
-      if(p>0.45 && p<0.85){ T(speed, hx, 352); show(speed,true); }
-    }
-  }
-  else { // moral: tortoise wins
-    show(podium,true); show(medal,true); show(fox,true);
-    T(fox, 742, 386, 0, -1);
-    foxFlag.setAttribute("transform",`rotate(${Math.sin(t*2.2)*7} 36 -40)`);
-    T(tor, 644, 330+Math.sin(t*2)*1.5, 0);
-    torHead.setAttribute("transform",`rotate(${Math.sin(t*2)*4} 40 -11)`);
-    T(hare, 545, 366, -6);
-    confetti.setAttribute("opacity", 0.9);
+  const hareSX = (gt>=66.5) ? 1 : 1;
+  T(hare, pos.hareX, hareY, hareRot, hareSX, hareSY);
+  const legSwing = hareMoving ? Math.sin(harePhase) * 27 : (sleeping ? 18 : 0);
+  hareLegBack.setAttribute("transform", `rotate(${legSwing} -14 -8)`);
+  hareLegFront.setAttribute("transform", `rotate(${-legSwing} 17 -8)`);
+  const earSway = hareMoving ? Math.sin(harePhase - 0.8) * (4 + Math.min(9, Math.abs(pos.hareVel)/45))
+                             : Math.sin(gt*1.4) * 2;
+  hareEars.setAttribute("transform", `rotate(${sleeping? 14 : earSway} 29 -55)`);
+  const eyesClosed = gt>=41.6 && gt<58;
+  eyeOpen.setAttribute("opacity", eyesClosed?0:1);
+  eyeClosed.setAttribute("opacity", eyesClosed?1:0);
+  const dustOn = Math.abs(pos.hareVel) > 60;
+  dustEls.forEach((d,i)=>{
+    if(!dustOn){ d.setAttribute("opacity",0); return; }
+    const cyc = ((gt*2.1 + i/5) % 1 + 1) % 1;
+    d.setAttribute("cx", -40 - cyc*58);
+    d.setAttribute("cy", -4 - cyc*11 + Math.sin(cyc*9+i)*2);
+    d.setAttribute("r", 3 + cyc*7);
+    d.setAttribute("opacity", (1-cyc)*0.5);
+  });
+  speed.setAttribute("opacity", Math.abs(pos.hareVel) > 100 ? 0.55 + 0.3*Math.sin(gt*31) : 0);
+
+  /* --- tortoise --- */
+  let torY = 390, torSX = 1;
+  if(pos.moral){ torY = 330; }
+  else if(torMoving){ torY = 390 - Math.abs(Math.sin(torPhase)) * 1.3; }
+  if(gt < 20) torSX = -1;                       // facing the hare while they talk
+  else if(gt < 27.4) torSX = pos.torVel < 0 ? -1 : 1;
+  T(tor, pos.torX, torY + (pos.moral ? Math.sin(gt*2.1)*1.4 : 0), 0, torSX, 1);
+  const torSwing = torMoving && !pos.moral ? Math.sin(torPhase) * 19 : 0;
+  torLegBack.setAttribute("transform", `rotate(${torSwing} -20 -9)`);
+  torLegFront.setAttribute("transform", `rotate(${-torSwing} 17 -9)`);
+  torHead.setAttribute("transform", torMoving && !pos.moral
+      ? `translate(${Math.sin(torPhase)*2.3} ${Math.abs(Math.cos(torPhase))*0.8})`
+      : (pos.moral ? `rotate(${Math.sin(gt*2.1)*4} 40 -11)` : `translate(0 ${Math.sin(gt*1.8)*0.7})`));
+  show(medal, pos.moral);
+  show(podium, pos.moral);
+
+  /* --- fox: judge at the start, then waiting at the goal --- */
+  const foxAtGoal = gt >= 60;
+  show(fox, gt < 29.5 || foxAtGoal);
+  if(foxAtGoal) T(fox, 2268, 388, 0, -1); else T(fox, 92, 374, 0);
+  let flagRot = Math.sin(gt*2.0)*5;
+  if(gt>26.6 && gt<28.2) flagRot = lerp(-8, 42, ease(seg(gt,26.9,28.05)));  // start signal
+  if(foxAtGoal) flagRot = Math.sin(gt*3.0)*9;
+  foxFlag.setAttribute("transform", `rotate(${flagRot} 36 -40)`);
+  goalFlag.setAttribute("transform", pos.finished ? `rotate(${Math.sin(gt*5.2)*4} 2208 238)` : "");
+
+  /* --- sleeping Zzz: each letter floats up and fades --- */
+  if(sleeping){
+    zzz.setAttribute("opacity", 1);
+    T(zzz, pos.hareX + 26, 292);
+    zEls.forEach((z,i)=>{
+      const cyc = (((gt*0.42 + i/3) % 1) + 1) % 1;
+      z.setAttribute("transform", `translate(${cyc*22 + i*7} ${-cyc*40}) scale(${0.65 + cyc*0.6})`);
+      z.setAttribute("opacity", Math.sin(cyc*Math.PI) * 0.95);
+    });
+  } else zzz.setAttribute("opacity", 0);
+
+  /* --- story beats --- */
+  show(bHare, gt>0.35 && gt<4.25); T(bHare, pos.hareX, hareY);
+  show(bTor, gt>6.2 && gt<15.6);  T(bTor, pos.torX, 390);
+  if((gt>5.0 && gt<6.1) || (gt>57.7 && gt<58.8)){
+    bang.setAttribute("x", gt<20 ? pos.hareX+24 : pos.hareX+22);
+    bang.setAttribute("y", gt<20 ? 262 : 268);
+    bang.setAttribute("opacity", 1);
+  } else bang.setAttribute("opacity", 0);
+
+  show(stars, pos.finished);
+  if(pos.finished){
+    confetti.setAttribute("opacity", 0.92);
     confPieces.forEach(cp=>{
-      const y = 240 + ((t*cp.sp + cp.off) % 130);
-      const x = cp.x + Math.sin(t*1.3 + cp.off)*cp.sway*2;
+      const y = 238 + ((gt*cp.sp + cp.off) % 138);
+      const x = cp.x + Math.sin(gt*1.25 + cp.off)*cp.sway*2;
       cp.el.setAttribute("cx", x); cp.el.setAttribute("cy", y);
     });
-  }
+  } else confetti.setAttribute("opacity", 0);
 }
 
 function setScene(i, autoplay){
@@ -402,7 +532,8 @@ function setScene(i, autoplay){
   noEl.textContent = `ばめん ${cur+1} / ${SCENES.length}` + (SCENES[cur].moral ? "（きょうくん）" : "");
   sideBox.classList.toggle("moral", !!SCENES[cur].moral);
   [...dotsEl.children].forEach((d,j)=>d.classList.toggle("on", j===cur));
-  draw(0, 0);
+  snapCam = true;
+  draw(StoryTimeline.OFFSETS[cur]);
   if(autoplay) startPlay(); else { playing=false; playBtn.textContent="▶ さいせい"; }
 }
 function startPlay(){
@@ -412,17 +543,16 @@ function startPlay(){
 function loop(){
   cancelAnimationFrame(rafId);
   const tick = ()=>{
-    const d = player.duration || DURS[cur];
-    draw(d? clamp01(player.currentTime/d) : 0, player.currentTime + performance.now()/1000*0 + performance.now()/1000);
+    draw(globalTime());
     if(playing) rafId = requestAnimationFrame(tick);
   };
   tick();
 }
 player.addEventListener("ended", ()=>{
   if(cur < SCENES.length-1){ setScene(cur+1, true); }
-  else { playing=false; playBtn.textContent="▶ さいせい"; draw(1, performance.now()/1000); }
+  else { playing=false; playBtn.textContent="▶ さいせい"; snapCam = true; draw(StoryTimeline.TOTAL); }
 });
-player.addEventListener("pause", ()=>{ if(playing){ playing=false; playBtn.textContent="▶ さいせい"; draw(player.duration? clamp01(player.currentTime/player.duration):0, performance.now()/1000);} });
+player.addEventListener("pause", ()=>{ if(playing){ playing=false; playBtn.textContent="▶ さいせい"; cancelAnimationFrame(rafId); draw(globalTime()); } });
 playBtn.addEventListener("click", ()=>{
   if(playing){ player.pause(); }
   else {

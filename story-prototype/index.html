@@ -21,7 +21,15 @@
   .main{display:flex;gap:14px;align-items:stretch;}
   .stageBox{flex:1.5;background:var(--surface);border:2px solid var(--line);
     border-radius:18px;padding:10px;display:flex;flex-direction:column;}
-  video.stage{width:100%;height:auto;display:block;border-radius:12px;background:#bfe7ff;aspect-ratio:16/9;}
+  /* Double-buffered stage: two stacked videos crossfade on scene change so
+     the outgoing scene's frame stays visible until the next clip can play. */
+  .stageWrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;
+    overflow:hidden;background:#bfe7ff;}
+  video.stage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    display:block;opacity:0;transition:opacity .25s ease;}
+  video.stage.front{opacity:1;z-index:1;}
+  .preloadBox{position:absolute;width:1px;height:1px;overflow:hidden;
+    opacity:0;pointer-events:none;}
   .side{flex:1;background:var(--surface);border:2px solid var(--line);border-radius:18px;
     padding:16px;display:flex;flex-direction:column;gap:12px;min-width:280px;}
   .sceneNo{font-size:13px;color:var(--ink-soft);font-weight:700;letter-spacing:.08em;}
@@ -57,8 +65,12 @@
 
   <div class="main">
     <div class="stageBox">
-      <video class="stage" id="vid" muted playsinline preload="auto"
-             aria-label="ウサギとカメのアニメーション動画"></video>
+      <div class="stageWrap">
+        <video class="stage front" id="vidA" muted playsinline preload="auto"
+               aria-label="ウサギとカメのアニメーション動画"></video>
+        <video class="stage" id="vidB" muted playsinline preload="auto" aria-hidden="true"></video>
+      </div>
+      <div class="preloadBox" id="preloadBox" aria-hidden="true"></div>
     </div>
 
     <div class="side" id="sideBox">
@@ -107,8 +119,14 @@ const VIDEOS = ["data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wN
 const VDURS = [10,10,10,10,10,10,5];
 
 const $ = id => document.getElementById(id);
-const player = $("player"), vid = $("vid"), enEl = $("enText"), jaEl = $("jaText"),
+const player = $("player"), enEl = $("enText"), jaEl = $("jaText"),
       noEl = $("sceneNo"), dotsEl = $("dots"), playBtn = $("playBtn"), sideBox = $("sideBox");
+
+/* Double-buffered video stage. `front` is the visible element; `back` is
+   preloaded with the next scene and only crossfaded in once it can play,
+   so a scene change never shows a blank/black gap. */
+let front = $("vidA"), back = $("vidB");
+let frontScene = -1, backScene = -1, swapSeq = 0;
 
 /* Playback rate that stretches/compresses each clip to its narration length.
    Clamped so motion never looks absurd; if a clip still ends early, the
@@ -124,16 +142,63 @@ SCENES.forEach((s,i)=>{
 
 let cur = 0, wantPlay = false;
 
+/* Warm every clip at page load (hidden preloaders) so scene changes —
+   manual or automatic — never wait on a fresh load. */
+VIDEOS.forEach(src=>{
+  const v = document.createElement("video");
+  v.muted = true; v.preload = "auto"; v.src = src;
+  $("preloadBox").appendChild(v);
+});
+
+/* Crossfade the back buffer in for scene `target`. The front element keeps
+   showing its current frame until the back one reports it can play. */
+function swapTo(target){
+  if(frontScene === target){
+    ++swapSeq; /* cancel any pending swap to a different scene */
+    front.currentTime = 0;
+    front.playbackRate = rateFor(target);
+    if(wantPlay){ const vp = front.play(); if(vp && vp.catch) vp.catch(()=>{}); }
+    else front.pause();
+    return;
+  }
+  const seq = ++swapSeq;
+  backScene = target;
+  if(back.dataset.scene !== String(target)){
+    back.src = VIDEOS[target];
+    back.dataset.scene = String(target);
+    back.load();
+  }
+  back.playbackRate = rateFor(target);
+  try{ back.currentTime = 0; }catch(e){}
+  const doSwap = ()=>{
+    if(seq !== swapSeq) return; /* a newer scene change superseded this one */
+    const old = front;
+    front = back; back = old;
+    frontScene = target; backScene = -1;
+    front.classList.add("front");
+    back.classList.remove("front");
+    front.playbackRate = rateFor(target);
+    if(wantPlay){ const vp = front.play(); if(vp && vp.catch) vp.catch(()=>{}); }
+    else front.pause();
+    /* Let the fade finish, then park the old front element. Pausing is
+       delayed so its last frame stays up during the crossfade. */
+    const parked = back;
+    setTimeout(()=>{ parked.pause(); }, 300);
+  };
+  if(back.readyState >= 3) doSwap();
+  else {
+    const onReady = ()=>{ back.removeEventListener("canplay", onReady); doSwap(); };
+    back.addEventListener("canplay", onReady);
+  }
+}
+
 function setScene(i, autoplay){
   cur = Math.max(0, Math.min(SCENES.length-1, i));
   wantPlay = !!autoplay;
   player.pause();
-  vid.pause();
   player.src = AUDIO[cur];
   player.load();
-  vid.src = VIDEOS[cur];
-  vid.load();
-  vid.playbackRate = rateFor(cur);
+  swapTo(cur);
   enEl.textContent = SCENES[cur].en;
   jaEl.textContent = SCENES[cur].ja;
   noEl.textContent = `ばめん ${cur+1} / ${SCENES.length}` + (SCENES[cur].moral ? "（きょうくん）" : "");
@@ -144,27 +209,34 @@ function setScene(i, autoplay){
 }
 function startPlay(){
   wantPlay = true;
-  vid.playbackRate = rateFor(cur);
-  const vp = vid.play(); if(vp && vp.catch) vp.catch(()=>{});
+  front.playbackRate = rateFor(cur);
+  const vp = front.play(); if(vp && vp.catch) vp.catch(()=>{});
   player.play().then(()=>{ playBtn.textContent="⏸ とめる"; })
                .catch(()=>{ wantPlay=false; playBtn.textContent="▶ さいせい"; });
 }
-vid.addEventListener("loadedmetadata", ()=>{ vid.playbackRate = rateFor(cur); });
-/* Clip ended before the narration: loop it rather than freezing/black. */
-vid.addEventListener("ended", ()=>{
-  if(wantPlay && !player.ended && !player.paused){
-    vid.currentTime = 0;
-    const vp = vid.play(); if(vp && vp.catch) vp.catch(()=>{});
-  }
+[front, back].forEach(el=>{
+  el.addEventListener("loadedmetadata", ()=>{
+    if(el === front && frontScene >= 0) el.playbackRate = rateFor(frontScene);
+    if(el === back && backScene >= 0) el.playbackRate = rateFor(backScene);
+  });
+  /* Clip ended before the narration: loop it within the same element
+     (seek + play, no src change) so the restart cannot flicker either. */
+  el.addEventListener("ended", ()=>{
+    if(el !== front) return;
+    if(wantPlay && !player.ended && !player.paused){
+      el.currentTime = 0;
+      const vp = el.play(); if(vp && vp.catch) vp.catch(()=>{});
+    }
+  });
 });
 player.addEventListener("pause", ()=>{
-  vid.pause();
+  front.pause();
   if(wantPlay && !player.ended){ wantPlay=false; }
   playBtn.textContent = "▶ さいせい";
 });
 player.addEventListener("ended", ()=>{
   if(cur < SCENES.length-1){ setScene(cur+1, true); }
-  else { wantPlay=false; vid.pause(); playBtn.textContent="▶ さいせい"; }
+  else { wantPlay=false; front.pause(); playBtn.textContent="▶ さいせい"; }
 });
 playBtn.addEventListener("click", ()=>{
   if(wantPlay || !player.paused && !player.ended){ player.pause(); }

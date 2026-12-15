@@ -1702,10 +1702,37 @@
       .obs-card {
         border-radius: 16px; border: 3px solid var(--line); background: var(--surface);
         box-shadow: var(--shadow); padding: 12px 10px 10px; text-align: center;
+        transition: transform 100ms ease-out;
       }
       .obs-card .opic { display: block; font-size: 2.6rem; line-height: 1.15; }
       .obs-card .oname { display: block; font-size: 1.2rem; margin-top: 4px; }
       .obs-card .onote { display: block; font-size: 0.92rem; color: var(--ink-soft); margin-top: 3px; line-height: 1.5; }
+
+      /* ============ 操作の層（fluid）：押した瞬間の反応とドラッグ ============
+         ・全ボタン／カード／選択肢は、押した瞬間（pointerdown）に
+           scale(0.97) で沈む（100ms ease-out）。実際の適用は JS が
+           .pressing を付ける（:active の translateY と併用できるよう
+           transform だけを !important で上書きする）
+         ・タップハイライトは全要素で消し、ボタンは touch-action:
+           manipulation（上の button ルール）で遅延をなくす */
+      * { -webkit-tap-highlight-color: transparent; }
+      button { transition: transform 100ms ease-out; }
+      .pressing { transform: scale(0.97) !important; }
+      /* めいれいパズルのブロックはチップ／くりかえしの見出しを
+         つかんでドラッグする。touch-action:none でブラウザの
+         スクロールに奪われず、Pointer Events が 1:1 で追える。
+         それ以外の場所（盤面・余白など）からのスクロールは今まで通り */
+      .prog-chip { touch-action: none; }
+      .prog-rep-head { touch-action: none; }
+      .prog-block.dragging, .prog-rep.dragging {
+        position: relative; z-index: 6;
+        user-select: none; -webkit-user-select: none;
+      }
+      .prog-block.dragging .prog-chip { box-shadow: 0 12px 26px rgba(36, 52, 71, 0.3); }
+      .prog-rep.dragging { box-shadow: 0 12px 26px rgba(36, 52, 71, 0.3); }
+      @media (prefers-color-scheme: dark) {
+        .prog-block.dragging .prog-chip, .prog-rep.dragging { box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55); }
+      }
 
       [hidden] { display: none !important; }
     </style>
@@ -2518,6 +2545,213 @@
       }
       window.addEventListener("scroll", lockScroll, { passive: true });
       document.addEventListener("scroll", lockScroll, { passive: true });
+
+      /* ================= 操作の層：バネと押下フィードバック =================
+         apple-design（fluid-interface-design）の原則を、外部ライブラリなしの
+         自前コードで実装する。内容・データ・保存形式には触らない。
+         ・動きは画面上の現在値から始まり、目標を変えるだけで割り込める
+         ・ジェスチャ駆動の動きに CSS の固定時間 transition は使わない
+         ・動きを減らす設定では、スライド／バネを短いクロスフェードに置き換える */
+      var fluidReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+      /* --- 小さなバネエンジン（rAF、damping ratio と response で指定） --- */
+      var fluidActive = [];
+      var fluidRafId = null;
+      var fluidLastT = 0;
+      function fluidWake() {
+        if (fluidRafId === null) fluidRafId = requestAnimationFrame(fluidStep);
+      }
+      function fluidStep(t) {
+        fluidRafId = null;
+        var dt = fluidLastT ? Math.min((t - fluidLastT) / 1000, 0.05) : 0.016;
+        fluidLastT = t;
+        for (var i = fluidActive.length - 1; i >= 0; i--) {
+          var s = fluidActive[i];
+          var steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+          var h = dt / steps;
+          for (var j = 0; j < steps; j++) {
+            var a = -s.k * (s.x - s.target) - s.c * s.v;
+            s.v += a * h;
+            s.x += s.v * h;
+          }
+          s.apply(s.x);
+          if (Math.abs(s.x - s.target) < s.eps && Math.abs(s.v) < s.veps) {
+            s.x = s.target;
+            s.apply(s.x);
+            fluidActive.splice(i, 1);
+            var done = s.onSettle;
+            s.onSettle = null;
+            if (done) done();
+          }
+        }
+        if (fluidActive.length) fluidWake();
+        else fluidLastT = 0;
+      }
+      /* 要素の channel にバネを作る／目標だけを変える。
+         既存のバネは現在値と速度を引き継ぐので、途中で掴んで逆方向に
+         動かしても速度が途切れない */
+      function fluidRun(el, channel, initX, initV, target, damping, response, apply, eps, veps, onSettle) {
+        if (!el._fluid) el._fluid = {};
+        var s = el._fluid[channel];
+        var w = 2 * Math.PI / response;
+        if (s) {
+          s.target = target; s.k = w * w; s.c = 2 * damping * w;
+          s.apply = apply; s.eps = eps; s.veps = veps; s.onSettle = onSettle;
+        } else {
+          s = { x: initX, v: initV, target: target, k: w * w, c: 2 * damping * w, apply: apply, eps: eps, veps: veps, onSettle: onSettle };
+          el._fluid[channel] = s;
+        }
+        if (fluidActive.indexOf(s) < 0) fluidActive.push(s);
+        s.apply(s.x);
+        fluidWake();
+        return s;
+      }
+      function fluidCurrent(el, channel, fallback) {
+        var s = el._fluid && el._fluid[channel];
+        return s ? s.x : fallback;
+      }
+      function fluidCancel(el, channel) {
+        var s = el._fluid && el._fluid[channel];
+        if (!s) return;
+        var i = fluidActive.indexOf(s);
+        if (i >= 0) fluidActive.splice(i, 1);
+        delete el._fluid[channel];
+      }
+
+      /* --- 画面・パネルの遷移（damping 1.0 / response 0.35） ---
+         表示された要素に、うっすら沈んでいた位置から浮き上がる動きを付ける。
+         hidden の付け替えを監視するので、既存の表示切替は全部そのまま使える */
+      function fluidViewApply(el) {
+        return function (x) {
+          el.style.opacity = String(x);
+          el.style.transform = fluidReduced ? "" : "translateY(" + ((1 - x) * 12).toFixed(2) + "px)";
+        };
+      }
+      function fluidViewIn(el) {
+        if (!el) return;
+        fluidRun(el, "view", fluidCurrent(el, "view", 0), 0, 1, 1.0, fluidReduced ? 0.18 : 0.35,
+          fluidViewApply(el), 0.004, 0.05, function () {
+            el.style.opacity = "";
+            el.style.transform = "";
+          });
+      }
+      var FLUID_VIEW_IDS = [
+        "panelSansu", "panelKanji", "panelEnglish", "panelSeikatsu", "panelProg",
+        "sansuHome", "sansuQuiz", "sansuResult",
+        "kanjiHome", "kanjiListView", "kanjiQuiz", "kanjiResult",
+        "englishHome", "englishListView", "englishQuiz", "englishResult",
+        "seikatsuHome", "seikatsuCardsView", "seikatsuQuiz", "seikatsuResult",
+        "textbookView", "tableView", "kanjiBookView", "englishBookView", "abcView", "kanaView",
+        "progHome", "progMazeHome", "progPlay", "progGame", "progGameFeedback"
+      ];
+      if (window.MutationObserver) {
+        var fluidObs = new MutationObserver(function (muts) {
+          muts.forEach(function (m) { if (!m.target.hidden) fluidViewIn(m.target); });
+        });
+        FLUID_VIEW_IDS.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) fluidObs.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+        });
+      }
+
+      /* --- シート状パネル（全画面オーバーレイ）の出入り ---
+         下からせり上がるシートとして、damping 0.8 / response 0.3 の
+         バネで開閉する。閉じる途中にもう一度開けば、現在値から逆転する */
+      function fluidSheetApply(el) {
+        return function (x) {
+          el.style.opacity = String(0.15 + 0.85 * x);
+          el.style.transform = fluidReduced ? "" : "translateY(" + ((1 - x) * 100).toFixed(2) + "%)";
+        };
+      }
+      function sheetIn(el) {
+        if (!el) return;
+        el._sheetClosing = false;
+        if (el.hidden) el.hidden = false;
+        fluidRun(el, "sheet", fluidCurrent(el, "sheet", 0), 0, 1, 0.8, fluidReduced ? 0.18 : 0.3,
+          fluidSheetApply(el), 0.003, 0.03, function () {
+            el.style.opacity = "";
+            el.style.transform = "";
+          });
+      }
+      function sheetOut(el) {
+        if (!el || el.hidden) return;
+        el._sheetClosing = true;
+        fluidRun(el, "sheet", fluidCurrent(el, "sheet", 1), 0, 0, 0.8, fluidReduced ? 0.18 : 0.3,
+          fluidSheetApply(el), 0.003, 0.03, function () {
+            if (el._sheetClosing) {
+              el.hidden = true;
+              el.style.opacity = "";
+              el.style.transform = "";
+            }
+          });
+      }
+
+      /* --- 押した瞬間のフィードバック（pointerdown） ---
+         タップできる要素は全部（ボタン、設定の選択チップ .choice、
+         生活科の観察カード .obs-card のようなボタンでないカード、
+         めいれいの .prog-chip / .prog-rep）、指が触れた瞬間に
+         .pressing で沈む。
+         回答の選択肢は、指を離す click を待たず pointerdown の時点で
+         そのまま click として反応させ、次の本物の click は1回だけ止める。
+         設定の選択チップ（.choice）は、沈み込みに加えて選択表示も先に出す */
+      var pressedEl = null;
+      function clearPressed() {
+        if (pressedEl) { pressedEl.classList.remove("pressing"); pressedEl = null; }
+      }
+      var earlyClickEl = null;
+      var earlyClickAt = 0;
+      /* .choice の先行選択表示。click が続かなかった（指を滑らせて
+         スクロールした等）ときは、pointerup 後に元の表示へ戻す */
+      var choicePreview = null;
+      function restoreChoicePreview() {
+        if (!choicePreview) return;
+        var p = choicePreview;
+        choicePreview = null;
+        if (p.el.isConnected) p.el.classList.remove("selected");
+        if (p.prev && p.prev.isConnected) p.prev.classList.add("selected");
+      }
+      document.addEventListener("click", function (e) {
+        if (choicePreview && (e.target === choicePreview.el || choicePreview.el.contains(e.target))) choicePreview = null;
+        if (earlyClickEl && e.isTrusted && e.target === earlyClickEl && Date.now() - earlyClickAt < 2000) {
+          earlyClickEl = null;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+      document.addEventListener("pointerdown", function (e) {
+        if (e.button !== undefined && e.button > 0) return;
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var el = t.closest("button, .choice, .obs-card, .prog-chip, .prog-rep");
+        if (el && !el.disabled) {
+          clearPressed();
+          pressedEl = el;
+          el.classList.add("pressing");
+        }
+        var ch = t.closest(".choice");
+        if (ch && ch.parentElement) {
+          var prevSel = ch.parentElement.querySelector(".choice.selected");
+          choicePreview = { el: ch, prev: prevSel && prevSel !== ch ? prevSel : null };
+          ch.parentElement.querySelectorAll(".choice.selected").forEach(function (x) {
+            if (x !== ch) x.classList.remove("selected");
+          });
+          ch.classList.add("selected");
+        }
+        var ans = t.closest(".answer-choices button, .prog-choice, .prog-bug-cmd, .prog-fix-choice");
+        if (ans && !ans.disabled) {
+          earlyClickEl = ans;
+          earlyClickAt = Date.now();
+          ans.click();
+        }
+      }, true);
+      window.addEventListener("pointerup", function () {
+        clearPressed();
+        if (choicePreview) setTimeout(restoreChoicePreview, 0);
+      }, true);
+      window.addEventListener("pointercancel", function () {
+        clearPressed();
+        restoreChoicePreview();
+      }, true);
       /* ================= データ：1ねんせいで ならう かんじ 80じ ================= */
       /* [かんじ, おんよみ, くんよみ, かくすう, ことば, ことばのよみ] */
       var KANJI = [
@@ -5428,7 +5662,7 @@
           card.parentNode.replaceChild(cardHome, card);
           $(p + "OverlaySlot").appendChild(card);
           $(p + "OverlayGrade").textContent = grade + "ねんせい";
-          $(p + "Overlay").hidden = false;
+          sheetIn($(p + "Overlay"));
           try {
             var ov = $(p + "Overlay");
             if (ov.requestFullscreen) { var r = ov.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
@@ -5441,7 +5675,7 @@
           stop();
           var card = $(p + "Card");
           cardHome.parentNode.replaceChild(card, cardHome);
-          $(p + "Overlay").hidden = true;
+          sheetOut($(p + "Overlay"));
           try {
             if (document.fullscreenElement && document.exitFullscreen) {
               var r2 = document.exitFullscreen();
@@ -6216,7 +6450,7 @@
         abc.idx = i;
         /* 先に オーバーレイを 表示してから 場面を 組む
            （画の 長さの 計測が 表示状態で 正しく 取れるように） */
-        $("abcOverlay").hidden = false;
+        sheetIn($("abcOverlay"));
         try {
           var ov = $("abcOverlay");
           if (ov.requestFullscreen) { var r = ov.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
@@ -6228,7 +6462,7 @@
       function abcCloseOverlay() {
         abcStopAnim();
         if ($("abcOverlay").hidden) return;
-        $("abcOverlay").hidden = true;
+        sheetOut($("abcOverlay"));
         stopSpeak();
         try {
           if (document.fullscreenElement && document.exitFullscreen) {
@@ -6442,7 +6676,7 @@
         kana.idx = i;
         /* 先に オーバーレイを 表示してから 場面を 組む
            （画の 長さの 計測が 表示状態で 正しく 取れるように） */
-        $("kanaOverlay").hidden = false;
+        sheetIn($("kanaOverlay"));
         try {
           var ov = $("kanaOverlay");
           if (ov.requestFullscreen) { var r = ov.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
@@ -6454,7 +6688,7 @@
       function kanaCloseOverlay() {
         kanaStopAnim();
         if ($("kanaOverlay").hidden) return;
-        $("kanaOverlay").hidden = true;
+        sheetOut($("kanaOverlay"));
         stopSpeak();
         try {
           if (document.fullscreenElement && document.exitFullscreen) {
@@ -7289,7 +7523,7 @@
         detailIndex = i;
         /* 先に オーバーレイを 表示してから 場面を 組む
            （画の 長さの 計測が 表示状態で 正しく 取れるように） */
-        $("ksOverlay").hidden = false;
+        sheetIn($("ksOverlay"));
         try {
           var ov = $("ksOverlay");
           if (ov.requestFullscreen) { var r = ov.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
@@ -7300,7 +7534,7 @@
       function ksCloseOverlay() {
         ksStopAnim();
         if ($("ksOverlay").hidden) return;
-        $("ksOverlay").hidden = true;
+        sheetOut($("ksOverlay"));
         try {
           if (document.fullscreenElement && document.exitFullscreen) {
             var r2 = document.exitFullscreen();
@@ -7487,7 +7721,7 @@
         card.parentNode.replaceChild(tbCardHome, card);
         $("tbOverlaySlot").appendChild(card);
         $("tbOverlayGrade").textContent = grade + "ねんせい";
-        $("tbOverlay").hidden = false;
+        sheetIn($("tbOverlay"));
         /* 本物の フルスクリーンが 使える 環境では ついでに 使う。
            使えなくても オーバーレイだけで 画面いっぱいに なる */
         try {
@@ -7505,7 +7739,7 @@
         tbStop();
         var card = $("tbCard");
         tbCardHome.parentNode.replaceChild(card, tbCardHome);
-        $("tbOverlay").hidden = true;
+        sheetOut($("tbOverlay"));
         try {
           if (document.fullscreenElement && document.exitFullscreen) {
             var r2 = document.exitFullscreen();
@@ -8090,6 +8324,7 @@
         sansu.busy = false; kanjiQuiz.busy = false; englishQuiz.busy = false; seikatsuQuiz.busy = false;
         updateGateStamps();
         document.body.classList.remove("entered");
+        fluidViewIn($("gradeGate"));
         window.scrollTo({ top: 0 });
       });
       updateGateStamps();
@@ -8288,6 +8523,7 @@
         if (b.t === "REP") {
           var box = document.createElement("div");
           box.className = "prog-rep" + (prog.sel === b ? " selected" : "");
+          box._block = b; box._arr = arr;
           var head = document.createElement("div");
           head.className = "prog-rep-head";
           var title = document.createElement("button");
@@ -8322,6 +8558,7 @@
         }
         var row = document.createElement("div");
         row.className = "prog-block";
+        row._block = b; row._arr = arr;
         var chip = document.createElement("div");
         chip.className = "prog-chip " + b.t.toLowerCase();
         chip.id = "pb" + b.id;
@@ -8345,6 +8582,164 @@
         if (prog.sel === b) prog.sel = null;
         progRenderList();
       }
+
+      /* ---------- ブロックの ドラッグ ならびかえ ----------
+         Pointer Events + setPointerCapture で、ブロックが指に 1:1 で
+         ついてくる。移動は指の移動量（デルタ）で数えるので、つかんだ
+         位置のオフセットがそのまま保たれる。タッチでは少し長く押さえて
+         から持ち上がる（スクロールと取り違えないため。持ち上がる前は
+         チップが .pressing で沈んで知らせる）。
+         離したときは、直近の速度履歴から静止位置を投影して行き先の
+         スロットを決め、指の速度を初速度としてバネで滑り込ませる。
+         リストの端より外は、ゴムバンド抵抗（超過分の 35%）で重くする。
+         並び替えの確定は今まで通り progRenderList() の再描画で行い、
+         ↑↓ボタンでの並び替えもそのまま使える */
+      var progDrag = null;
+      function progProject(v) { return (v / 1000) * 0.99 / (1 - 0.99); }
+      function progDragActivate(d) {
+        if (d.active || d.dead) return;
+        d.active = true;
+        if (d.holdTimer) { clearTimeout(d.holdTimer); d.holdTimer = null; }
+        d.row.classList.add("dragging");
+        d.row.classList.remove("pressing");
+        var pc = d.row.querySelector(".pressing");
+        if (pc) pc.classList.remove("pressing");
+        if (pressedEl && d.row.contains(pressedEl)) pressedEl = null;
+        try { d.row.setPointerCapture(d.pointerId); } catch (err) { /* 取れなくても window で追う */ }
+        var base = d.row.parentElement.getBoundingClientRect().top;
+        d.sibs = Array.prototype.filter.call(d.row.parentElement.children, function (el) {
+          return el.classList && (el.classList.contains("prog-block") || el.classList.contains("prog-rep"));
+        });
+        d.tops = [];
+        d.heights = [];
+        d.sibs.forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          d.tops.push(r.top - base);
+          d.heights.push(r.height);
+        });
+        d.index = d.sibs.indexOf(d.row);
+        d.rowH = d.heights[d.index];
+        d.gap = 6;
+        var lastI = d.sibs.length - 1;
+        d.minDy = d.tops[0] - d.tops[d.index];
+        d.maxDy = (d.tops[lastI] + d.heights[lastI]) - (d.tops[d.index] + d.rowH);
+        d.target = d.index;
+      }
+      function progDragTargetIndex(d, dy) {
+        var projCenter = d.tops[d.index] + d.rowH / 2 + dy + progProject(d.vy);
+        var best = d.index, bestDist = Infinity;
+        for (var i = 0; i < d.tops.length; i++) {
+          var dist = Math.abs(d.tops[i] + d.heights[i] / 2 - projCenter);
+          if (dist < bestDist) { bestDist = dist; best = i; }
+        }
+        return best;
+      }
+      function progDragShiftSiblings(d, target) {
+        d.sibs.forEach(function (el, j) {
+          if (el === d.row) return;
+          var off = 0;
+          if (d.index < target && j > d.index && j <= target) off = -(d.rowH + d.gap);
+          else if (d.index > target && j < d.index && j >= target) off = d.rowH + d.gap;
+          fluidRun(el, "sibY", fluidCurrent(el, "sibY", 0), 0, off, 1.0, 0.3, function (x) {
+            el.style.transform = "translateY(" + x.toFixed(1) + "px)";
+          }, 0.1, 2, null);
+        });
+      }
+      function progDragCleanup(d) {
+        d.sibs.forEach(function (el) {
+          if (el !== d.row) { fluidCancel(el, "sibY"); el.style.transform = ""; }
+        });
+        d.row.classList.remove("dragging");
+        d.row.style.transform = "";
+      }
+      function progDragFinish(cancelled) {
+        var d = progDrag;
+        if (!d) return;
+        progDrag = null;
+        if (d.holdTimer) clearTimeout(d.holdTimer);
+        if (!d.active) return;
+        var target = cancelled ? d.index : progDragTargetIndex(d, d.dy);
+        var slotDy = d.tops[target] - d.tops[d.index];
+        d.sibs.forEach(function (el) {
+          if (el === d.row) return;
+          fluidRun(el, "sibY", fluidCurrent(el, "sibY", 0), 0, 0, 1.0, 0.3, function (x) {
+            el.style.transform = "translateY(" + x.toFixed(1) + "px)";
+          }, 0.1, 2, null);
+        });
+        fluidRun(d.row, "dragY", d.dy, cancelled ? 0 : d.vy, slotDy, 1.0, 0.3, function (x) {
+          d.row.style.transform = "translateY(" + x.toFixed(1) + "px)";
+        }, 0.1, 2, function () {
+          progDragCleanup(d);
+          if (!cancelled && target !== d.index) {
+            var item = d.arr.splice(d.index, 1)[0];
+            d.arr.splice(target, 0, item);
+          }
+          progRenderList();
+        });
+      }
+      $("progList").addEventListener("pointerdown", function (e) {
+        if (progDrag || prog.running) return;
+        if (e.button !== undefined && e.button > 0) return;
+        if (!e.target.closest || e.target.closest("button")) return;
+        var row = e.target.closest(".prog-block, .prog-rep");
+        if (!row || !row._block) return;
+        if (row.classList.contains("prog-block") && !e.target.closest(".prog-chip")) return;
+        if (row.classList.contains("prog-rep") && !e.target.closest(".prog-rep-head")) return;
+        var d = {
+          row: row, block: row._block, arr: row._arr,
+          pointerId: e.pointerId, type: e.pointerType || "touch",
+          startY: e.clientY, dy: 0, vy: 0,
+          samples: [{ t: performance.now(), y: e.clientY }],
+          active: false, dead: false, holdTimer: null,
+          sibs: null, tops: null, heights: null, index: -1, target: -1
+        };
+        progDrag = d;
+        if (d.type === "touch") {
+          d.holdTimer = setTimeout(function () {
+            if (progDrag === d) progDragActivate(d);
+          }, 240);
+        }
+      });
+      window.addEventListener("pointermove", function (e) {
+        var d = progDrag;
+        if (!d || e.pointerId !== d.pointerId) return;
+        if (!d.row.isConnected) { progDrag = null; return; }
+        var now = performance.now();
+        d.samples.push({ t: now, y: e.clientY });
+        while (d.samples.length > 2 && now - d.samples[0].t > 120) d.samples.shift();
+        var first = d.samples[0], last = d.samples[d.samples.length - 1];
+        d.vy = last.t > first.t ? (last.y - first.y) / ((last.t - first.t) / 1000) : 0;
+        var rawDy = e.clientY - d.startY;
+        if (!d.active) {
+          if (d.type === "touch") {
+            if (Math.abs(rawDy) > 12) {
+              d.dead = true;
+              if (d.holdTimer) clearTimeout(d.holdTimer);
+              progDrag = null;
+            }
+            return;
+          }
+          if (Math.abs(rawDy) < 6) return;
+          progDragActivate(d);
+          if (!d.active) return;
+        }
+        var dy = rawDy;
+        if (dy < d.minDy) dy = d.minDy + (dy - d.minDy) * 0.35;
+        else if (dy > d.maxDy) dy = d.maxDy + (dy - d.maxDy) * 0.35;
+        d.dy = dy;
+        d.row.style.transform = "translateY(" + dy + "px)";
+        var target = progDragTargetIndex(d, dy);
+        if (target !== d.target) {
+          d.target = target;
+          progDragShiftSiblings(d, target);
+        }
+      }, { passive: true });
+      window.addEventListener("pointerup", function (e) {
+        if (progDrag && e.pointerId === progDrag.pointerId) progDragFinish(false);
+      });
+      window.addEventListener("pointercancel", function (e) {
+        if (progDrag && e.pointerId === progDrag.pointerId) progDragFinish(true);
+      });
       function progAdd(t) {
         if (prog.running || prog.stage < 0) return;
         var st = PROG_STAGES[prog.stage];
@@ -8837,13 +9232,13 @@
         else if (kind === "pattern") progBuildPatternHelp(body);
         else if (kind === "ifgame") progBuildIfHelp(body);
         else progBuildBugHelp(body);
-        $("progHelpOverlay").hidden = false;
+        sheetIn($("progHelpOverlay"));
         body.scrollTop = 0;
         $("progHelpClose").focus();
       }
       function progCloseHelp() {
         progStopHelpDemo();
-        $("progHelpOverlay").hidden = true;
+        sheetOut($("progHelpOverlay"));
       }
       $("progHelpClose").addEventListener("click", progCloseHelp);
       document.addEventListener("keydown", function (e) {
